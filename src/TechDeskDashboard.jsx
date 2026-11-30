@@ -15,6 +15,7 @@ import { Menu, Building2, LogOut, LayoutGrid, Users, Boxes, ListChecks, Settings
 import {
   loadOrgData, saveShows, deleteShows, savePeople, deletePeople,
   scheduleSignUp, scheduleWithdraw,
+  loadAvailability, saveAvailabilityRow, deleteAvailabilityRow,
   saveInventory, deleteInventory, saveCueSheetForShow, saveSettings, subscribeToOrgChanges,
   uploadScriptPdf, downloadScriptPdf, deleteScriptPdf,
 } from './persistence.js';
@@ -224,6 +225,7 @@ import { InventoryModule } from './Inventory.jsx';
 import { PropsModule } from './Props.jsx';
 import { CostumesModule } from './Costumes.jsx';
 import { LinksModule } from './Links.jsx';
+import { AvailabilityModule } from './Availability.jsx';
 import { StubPanel } from './ui.jsx';
 
 
@@ -314,7 +316,7 @@ import {
 // Section ids, kept here so the URL hash can be validated against them. The
 // sidebar builds its own list with labels and icons from the same ids.
 const SECTION_IDS = [
-  'dashboard', 'schedule', 'scenes', 'characters', 'crew', 'actors', 'musicians', 'staff',
+  'dashboard', 'schedule', 'availability', 'scenes', 'characters', 'crew', 'actors', 'musicians', 'staff',
   'choreography', 'costumes', 'props', 'audio', 'inventory', 'set',
   'runofshow', 'script', 'links', 'settings',
 ];
@@ -672,6 +674,43 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     };
   }, [hydrated, orgId]);
 
+  // Availability (migration 26). Its own state and its own load, deliberately
+  // outside loadOrgData and the synced-collection machinery: it belongs to a
+  // person rather than a show, every write is an explicit save from the
+  // Availability screen, and a database that has not run the migration must
+  // leave the rest of the app untouched. `ready: false` means "table absent".
+  const [availability, setAvailability] = useState({ rows: [], ready: null });
+  useEffect(() => {
+    if (!hydrated) return undefined;
+    // Re-read on the two screens that show it, so a stage manager sees an
+    // answer that came in since they last looked, without a realtime channel.
+    if (active !== 'availability' && active !== 'schedule' && availability.ready !== null) return undefined;
+    let cancelled = false;
+    loadAvailability(orgId)
+      .then((res) => { if (!cancelled) setAvailability(res); })
+      .catch(() => { if (!cancelled) setAvailability((prev) => ({ rows: prev.rows, ready: prev.ready === null ? false : prev.ready })); });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, orgId, active]);
+
+  async function handleSaveAvailability(row) {
+    const saved = await saveAvailabilityRow(orgId, row);
+    setAvailability((prev) => ({
+      ready: true,
+      rows: prev.rows.some((r) => r.id === saved.id) ? prev.rows.map((r) => (r.id === saved.id ? saved : r)) : [...prev.rows, saved],
+    }));
+    return saved;
+  }
+  async function handleDeleteAvailability(id) {
+    await deleteAvailabilityRow(id);
+    setAvailability((prev) => ({ ...prev, rows: prev.rows.filter((r) => r.id !== id) }));
+  }
+  // Same test migration 26 applies in the database, so the person picker only
+  // appears for people it will actually work for: an admin, or anyone who can
+  // write the schedule on at least one show. The database is the one that decides.
+  const canManageAvailability =
+    isAdmin === true || Object.values(canWrite?.byShow || {}).some((mods) => mods.has('schedule'));
+
   // Per-device session state (not shared) — still IndexedDB, still debounced.
   useEffect(() => {
     if (!hydrated) return undefined;
@@ -875,6 +914,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
           title: `${(currentShow.links || []).length} Link${(currentShow.links || []).length === 1 ? '' : 's'} on File`,
         }
       : { eyebrow: 'LINKS', title: 'No Show Selected' },
+    availability: { eyebrow: 'AVAILABILITY', title: "When You Can and Can't Work" },
     settings: { eyebrow: 'SHOP SETTINGS', title: 'Board Configuration' },
   };
   const header = headerConfig[active] || headerConfig.dashboard;
@@ -1093,6 +1133,20 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
           </>
         )}
 
+        {active === 'availability' && (
+          <AvailabilityModule
+            rows={availability.rows}
+            ready={availability.ready !== false}
+            rosters={{ crew, actors, staff, musicians }}
+            shows={shows}
+            currentShow={currentShow}
+            myUserId={authUserId}
+            canManage={canManageAvailability}
+            onSave={handleSaveAvailability}
+            onDelete={handleDeleteAvailability}
+          />
+        )}
+
         {active === 'schedule' &&
           (currentShow ? (
             <ScheduleModule
@@ -1116,6 +1170,8 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
               onWithdrawRequest={handleWithdraw}
               view={scheduleView}
               myUserId={authUserId}
+              availability={availability.ready ? availability.rows : null}
+              allShows={shows}
               canEdit={sectionWritable}
               CAST_TYPES={castTypes}
               CAST_TYPE_ORDER={castTypeOrder}

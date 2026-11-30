@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { PanelLeftClose, PanelLeftOpen, ArrowDown, ArrowUp, ArrowUpDown, Drama, Box, Boxes, Briefcase, Building2, CalendarDays, ChevronDown, Clapperboard, FileText, Footprints, KeyRound, LayoutGrid, Link2, ListChecks, LogOut, Mail, Music, Package, Radio, Search, Settings, Shirt, Star, Users } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, ArrowDown, ArrowUp, ArrowUpDown, Drama, Box, Boxes, Briefcase, Building2, CalendarCheck, CalendarDays, ChevronDown, Clapperboard, FileText, Footprints, KeyRound, LayoutGrid, Link2, ListChecks, LogOut, Mail, Music, Package, Radio, Search, Settings, Shirt, Star, Users } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { supabase } from './supabaseClient.js';
 import { STATUS_META, byName, assignmentFor } from './shared.jsx';
@@ -913,6 +913,7 @@ export function Sidebar({ active, setActive, shows, currentShowId, setCurrentSho
   const items = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
     { id: 'schedule', label: 'Schedule', icon: CalendarDays },
+    { id: 'availability', label: 'Availability', icon: CalendarCheck },
     { id: 'scenes', label: 'Scenes', icon: Clapperboard },
     { id: 'characters', label: 'Characters', icon: Drama },
     { id: 'crew', label: 'Crew', icon: Users },
