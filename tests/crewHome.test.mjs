@@ -92,4 +92,51 @@ t('isCrewOnly: only when we know there are no grants', () => {
 });
 
 function normalizeLike(e) { return { ...e }; }
+
+
+// ---- offline copy ----------------------------------------------------------
+import { rolesFor, snapshotFromBuckets, parseSnapshot, upcomingFromSnapshot, savedAgo } from '../src/crewHome.js';
+{
+  const me2 = new Set(['p1']);
+  const e = (o) => ({ id: 'e', date: '2026-12-05', time: '18:00', durationMinutes: 120, breaks: [{ durationMinutes: 30 }], label: 'Load in', location: 'Main stage', called: {}, slots: [], ...o });
+  const got = (o) => snapshotFromBuckets({ mine: [{ show: { title: '1776' }, entry: e(o), via: 'called' }], personName: 'Ann', userId: 'u1', orgId: 'o1', nowIso: '2026-12-01T12:00:00Z', personIds: me2 });
+
+  t('rolesFor lists only my positions, de-duplicated', () => {
+    const en = e({ slots: [{ role: 'Deck', signups: [{ personId: 'p1' }] }, { role: 'Deck', signups: [{ personId: 'p1' }] }, { role: 'Sound', signups: [{ personId: 'p9' }] }, { role: '', signups: [{ personId: 'p1' }] }] });
+    assert.deepEqual(rolesFor(en, me2), ['Deck']);
+  });
+  t('snapshot carries minimal fields and an end time that includes breaks', () => {
+    const s = got({});
+    assert.equal(s.calls[0].endTime, '20:30'); assert.equal(s.calls[0].location, 'Main stage');
+    assert.deepEqual(Object.keys(s.calls[0]).sort(), ['date', 'endTime', 'label', 'location', 'roles', 'showTitle', 'time', 'via']);
+  });
+  t('no start time means no end time', () => assert.equal(got({ time: '' }).calls[0].endTime, ''));
+  t('zero-length call has no end time', () => assert.equal(got({ durationMinutes: 0, breaks: [] }).calls[0].endTime, ''));
+  t('parse round-trips', () => assert.deepEqual(parseSnapshot(JSON.stringify(got({}))).calls.length, 1));
+  t('parse rejects junk, other versions and missing fields', () => {
+    for (const bad of [null, '', 'nope', '{}', JSON.stringify({ v: 2, calls: [], savedAt: 'x' }), JSON.stringify({ v: 1, savedAt: 'x' }), JSON.stringify({ v: 1, calls: [] })]) assert.equal(parseSnapshot(bad), null);
+  });
+  t('parse drops malformed calls but keeps good ones', () => {
+    const s = parseSnapshot(JSON.stringify({ v: 1, savedAt: 'x', calls: [{ date: '2026-12-05' }, { date: 'soon' }, null, { date: 5 }] }));
+    assert.equal(s.calls.length, 1);
+  });
+  t('upcoming is judged against today, sorted', () => {
+    const snap = { calls: [{ date: '2026-12-09', time: '09:00' }, { date: '2026-11-20', time: '09:00' }, { date: '2026-12-02', time: '20:00' }, { date: '2026-12-02', time: '08:00' }] };
+    assert.deepEqual(upcomingFromSnapshot(snap, '2026-12-01').map((c) => c.date + c.time), ['2026-12-0208:00', '2026-12-0220:00', '2026-12-0909:00']);
+    assert.deepEqual(upcomingFromSnapshot(null, '2026-12-01'), []);
+    // a call dated today is still upcoming; yesterday is not
+    assert.deepEqual(upcomingFromSnapshot({ calls: [{ date: '2026-12-01', time: '09:00' }, { date: '2026-11-30', time: '09:00' }] }, '2026-12-01').length, 1);
+  });
+  t('savedAgo', () => {
+    const now = Date.parse('2026-12-01T12:00:00Z');
+    assert.equal(savedAgo('2026-12-01T12:00:00Z', now), 'just now');
+    assert.equal(savedAgo('2026-12-01T11:59:00Z', now), '1 minute ago');
+    assert.equal(savedAgo('2026-12-01T11:00:00Z', now), '1 hour ago');
+    assert.equal(savedAgo('2026-11-29T12:00:00Z', now), '2 days ago');
+    assert.equal(savedAgo('2026-12-01T10:30:00Z', now), '1 hour ago');   // 90 min is one hour, not two
+    assert.equal(savedAgo('2026-11-30T00:00:00Z', now), '1 day ago');
+    assert.equal(savedAgo('garbage', now), 'at an unknown time');
+    assert.equal(savedAgo('2026-12-01T13:00:00Z', now), 'just now');
+  });
+}
 console.log(`${passed} crew home tests passed`);

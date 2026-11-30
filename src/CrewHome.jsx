@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { CalendarCheck, CalendarDays, Hand, LayoutGrid, LogOut, UserCircle } from 'lucide-react';
+import { CalendarCheck, CalendarDays, Download, Hand, LayoutGrid, LogOut, UserCircle } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { TODAY_STR, formatShortDate, formatTime12h } from './shared.jsx';
 import { ScheduleEntryCard, myPersonIdsFor, myRolesForEntry } from './Schedule.jsx';
 import { AvailabilityModule } from './Availability.jsx';
 import { StubPanel } from './ui.jsx';
 import { crewBuckets, whenLabel } from './crewHome.js';
+import { useInstall } from './pwa.js';
 
 // ---------------------------------------------------------------------------
 // CREW HOME — what someone who runs no part of the schedule sees on their phone.
@@ -117,6 +118,7 @@ export default function CrewHome({
   const { mine, open, next } = useMemo(() => crewBuckets({ shows, personIds, todayStr: TODAY_STR }), [shows, personIds]);
   const [tab, setTab] = useState('open');
   const [error, setError] = useState('');
+  const install = useInstall();
 
   // A sign-up can fail for ordinary reasons (the last place just went); say so
   // in words, above the list, instead of swallowing it.
@@ -241,9 +243,22 @@ export default function CrewHome({
               <LogOut size={16} aria-hidden /> Sign out
             </button>
           </div>
-          <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textSubtle, marginTop: 18, lineHeight: 1.55 }}>
-            Tip: in your phone's browser menu, choose “Add to Home Screen” to open TechDesk like an app.
-          </div>
+          {!install.standalone && (
+            <div style={{ marginTop: 18 }}>
+              {install.canPrompt ? (
+                <button type="button" className="td-focusable" onClick={install.prompt} style={{ ...meBtn, borderColor: COLOR.amber, color: COLOR.amber }}>
+                  <Download size={16} aria-hidden /> Install TechDesk on this phone
+                </button>
+              ) : (
+                <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textSubtle, lineHeight: 1.55 }}>
+                  {install.ios
+                    ? 'To install: tap the Share button in Safari, then “Add to Home Screen”.'
+                    : "To install: open your browser's menu and choose “Install app” or “Add to Home Screen”."}{' '}
+                  Installed, it opens full-screen and your upcoming calls stay readable with no signal.
+                </div>
+              )}
+            </div>
+          )}
         </section>
       )}
 

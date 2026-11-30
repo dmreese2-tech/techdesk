@@ -218,7 +218,7 @@ import { CrewModule } from './Crew.jsx';
 import { ActorsModule, StaffModule, MusiciansModule } from './People.jsx';
 import { SetModule } from './Set.jsx';
 import { ChoreographyModule } from './Choreography.jsx';
-import { ScheduleModule, ScheduleViewSwitch } from './Schedule.jsx';
+import { ScheduleModule, ScheduleViewSwitch, myPersonIdsFor } from './Schedule.jsx';
 import { AudioModule } from './Audio.jsx';
 import { RunOfShowModule } from './RunOfShow.jsx';
 import { InventoryModule } from './Inventory.jsx';
@@ -227,7 +227,9 @@ import { CostumesModule } from './Costumes.jsx';
 import { LinksModule } from './Links.jsx';
 import { AvailabilityModule } from './Availability.jsx';
 import CrewHome from './CrewHome.jsx';
-import { isCrewOnly } from './crewHome.js';
+import OfflineCalls from './OfflineCalls.jsx';
+import { crewBuckets, isCrewOnly, snapshotFromBuckets } from './crewHome.js';
+import { clearSnapshot, loadSnapshot, saveSnapshot } from './pwa.js';
 import { StubPanel } from './ui.jsx';
 
 
@@ -718,6 +720,23 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
   }, [hydrated]);
   const permsPending = hydrated && !permsWaited && (isAdmin === null || canWrite === null);
 
+  // Keep a small copy of a crew member's upcoming calls on the device, so they
+  // can still read them with no signal. Only for crew-only accounts, only from
+  // real loaded data (never the demo seed after a failed load), and removed
+  // the moment the account turns out to be something else.
+  const permsKnown = isAdmin !== null && canWrite !== null;
+  useEffect(() => {
+    if (!hydrated || !permsKnown || persistenceError) return;
+    if (!crewOnly) { clearSnapshot(); return; }
+    if (!authUserId) return;
+    const personIds = myPersonIdsFor({ crew, actors, staff, musicians }, authUserId);
+    const { mine } = crewBuckets({ shows, personIds, todayStr: TODAY_STR });
+    saveSnapshot(snapshotFromBuckets({ mine, personName: me?.name || '', userId: authUserId, orgId, nowIso: new Date().toISOString(), personIds }));
+  }, [hydrated, permsKnown, persistenceError, crewOnly, authUserId, shows, crew, actors, staff, musicians, me, orgId]);
+  // If the server can't be reached at all, the data on screen is the demo seed:
+  // show the saved copy instead of pretending that is the company's schedule.
+  const offlineCopy = useMemo(() => (persistenceError ? loadSnapshot() : null), [persistenceError]);
+
   async function handleSaveAvailability(row) {
     const saved = await saveAvailabilityRow(orgId, row);
     setAvailability((prev) => ({
@@ -958,6 +977,10 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
 
   if (hydrated && onNoProductions) {
     return <NoProductions personName={me.name} onSignOut={onSignOut} />;
+  }
+
+  if (hydrated && persistenceError && offlineCopy && offlineCopy.orgId === orgId) {
+    return <OfflineCalls snapshot={offlineCopy} reason="unreachable" onRetry={() => window.location.reload()} />;
   }
 
   if (!hydrated || permsPending) {

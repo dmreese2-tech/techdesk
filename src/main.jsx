@@ -1,9 +1,13 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import './upstage.css';
 import Auth from './Auth.jsx';
 import { supabase } from './supabaseClient.js';
 import TechDeskDashboard from './TechDeskDashboard.jsx';
+import OfflineCalls from './OfflineCalls.jsx';
+import { clearSnapshot, loadSnapshot, registerServiceWorker, useOnline } from './pwa.js';
+
+registerServiceWorker();
 
 function Root() {
   const [orgId, setOrgId] = useState(null);
@@ -12,6 +16,13 @@ function Root() {
   // back in. This tells it to show the picker regardless, so you can also join
   // or start another company from there.
   const [picking, setPicking] = useState(false);
+  // No signal: the sign-in gate and the dashboard both need the server, so
+  // above them sits the saved copy of this person's calls, if there is one.
+  const online = useOnline();
+  const saved = useMemo(() => loadSnapshot(), [online]);
+  if (!online && saved) {
+    return <OfflineCalls snapshot={saved} reason="offline" onRetry={() => window.location.reload()} />;
+  }
 
   if (!orgId) {
     return (
@@ -31,6 +42,7 @@ function Root() {
       onSignOut={() => {
         setPicking(false);
         setOrgId(null);
+        clearSnapshot();
         supabase.auth.signOut();
       }}
       onChangeCompany={() => {
