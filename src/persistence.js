@@ -1,4 +1,6 @@
 import { supabase } from './supabaseClient.js';
+import { DEFAULT_TIMEZONE } from './ics.js';
+import { OPTIONAL_SETTINGS_COLUMNS, missingOptionalColumn } from './settingsColumns.js';
 import { venueList } from './shared.jsx';
 import { normalizeRow as normalizeAvailabilityRow } from './availability.js';
 
@@ -192,7 +194,7 @@ function rowsToCueSheets(rows) {
 const DEFAULT_TAXONOMY_JSON = { departments: {}, departmentOrder: [], castTypes: {}, castTypeOrder: [] };
 
 function settingsRowToJs(row) {
-  if (!row) return { venues: [], locations: [], instruments: [], logoUrl: '', positions: { crew: [], musician: [], staff: [] }, ...DEFAULT_TAXONOMY_JSON };
+  if (!row) return { venues: [], locations: [], instruments: [], logoUrl: '', timezone: DEFAULT_TIMEZONE, positions: { crew: [], musician: [], staff: [] }, ...DEFAULT_TAXONOMY_JSON };
   return {
     // Places became objects when they gained addresses. normalizeVenue reads
     // either shape, so a project still holding bare strings loads fine.
@@ -200,6 +202,7 @@ function settingsRowToJs(row) {
     locations: row.locations || [],
     instruments: row.instruments || [],
     logoUrl: row.logo_url || '',
+    timezone: row.timezone || DEFAULT_TIMEZONE,
     positions: {
       crew: row.crew_positions || [],
       musician: row.musician_positions || [],
@@ -368,6 +371,7 @@ export async function saveSettings(settings, orgId) {
     locations: settings.locations,
     instruments: settings.instruments,
     logo_url: settings.logoUrl || null,
+    timezone: settings.timezone || DEFAULT_TIMEZONE,
     crew_positions: settings.positions?.crew || [],
     musician_positions: settings.positions?.musician || [],
     staff_positions: settings.positions?.staff || [],
@@ -376,18 +380,19 @@ export async function saveSettings(settings, orgId) {
     cast_types: settings.castTypes,
     cast_type_order: settings.castTypeOrder,
   };
-  const { error } = await supabase.from('org_settings').upsert(row);
-  if (!error) return;
-  // If 03-company-logo.sql hasn't been run on this project yet, PostgREST
-  // rejects the whole row for the one column it doesn't know about. Everything
-  // else in Settings is more important than the logo, so save it without.
-  if (error.code === 'PGRST204' || /logo_url/.test(error.message || '')) {
-    delete row.logo_url;
-    const retry = await supabase.from('org_settings').upsert(row);
-    if (retry.error) throw retry.error;
-    return;
+  let { error } = await supabase.from('org_settings').upsert(row);
+  // If 03-company-logo.sql or 27-org-timezone.sql hasn't been run on this
+  // project yet, PostgREST rejects the whole row for the one column it doesn't
+  // know about. Everything else in Settings is more important than either, so
+  // drop the column it names and save the rest. A refusal for any other reason
+  // (a bad value, a permission) is a real failure and is thrown.
+  for (let i = 0; error && i < OPTIONAL_SETTINGS_COLUMNS.length; i++) {
+    const missing = missingOptionalColumn(row, error);
+    if (!missing) break;
+    delete row[missing];
+    ({ error } = await supabase.from('org_settings').upsert(row));
   }
-  throw error;
+  if (error) throw error;
 }
 
 // ---------------------------------------------------------------------------

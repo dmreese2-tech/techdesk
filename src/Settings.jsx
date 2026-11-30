@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { COMMON_TIMEZONES, nowInZone } from './ics.js';
 import { Briefcase, Building2, Check, Image as ImageIcon, KeyRound, Layers, MapPin, Pencil, Plus, RotateCcw, Star, Upload, Users, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { supabase } from './supabaseClient.js';
@@ -785,6 +786,7 @@ export function SettingsModule({
   setPositions,
   roster, show,
   orgLogo, setOrgLogo,
+  timezone, setTimezone,
   venues, setVenues, locations, setLocations,
   DEPARTMENTS, setDEPARTMENTS, DEPARTMENT_ORDER, setDEPARTMENT_ORDER,
   CAST_TYPES, setCAST_TYPES, CAST_TYPE_ORDER, setCAST_TYPE_ORDER,
@@ -914,6 +916,25 @@ export function SettingsModule({
               <CompanyLogoPanel orgLogo={orgLogo} setOrgLogo={setOrgLogo} heading={false} canEdit={isAdmin !== false} />
             </div>
             <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textPrimary, marginTop: 9 }}>{orgName}</div>
+          </SettingCard>
+
+          <SettingCard label="Time zone">
+            <div style={adminOnly}>
+              <select
+                aria-label="Company time zone"
+                className="td-focusable"
+                value={timezone}
+                onChange={(e) => setTimezone(e.target.value)}
+                style={{ width: '100%', minHeight: 40, background: COLOR.void, border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textPrimary, fontSize: 13, padding: '0 8px', fontFamily: "'Inter', sans-serif" }}
+              >
+                {(COMMON_TIMEZONES.some((z) => z.id === timezone) ? COMMON_TIMEZONES : [{ id: timezone, label: timezone }, ...COMMON_TIMEZONES]).map((z) => (
+                  <option key={z.id} value={z.id}>{z.label}</option>
+                ))}
+              </select>
+            </div>
+            <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, marginTop: 7, lineHeight: 1.5 }}>
+              Where your calls happen. It's {nowInZone(timezone, Date.now()) || 'unknown'} there now. Calendar files and reminders use it, so 6:00 PM on a call means 6:00 PM here.
+            </div>
           </SettingCard>
 
           <SettingCard label="Invite code">

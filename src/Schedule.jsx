@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Briefcase, MapPin, Music, Package, Pencil, Plus, Star, UserCheck, Users, X } from 'lucide-react';
+import React, { useContext, useMemo, useState } from 'react';
+import { Briefcase, CalendarPlus, MapPin, Music, Package, Pencil, Plus, Star, UserCheck, Users, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { ExportCsvButton } from './csv.jsx';
 import { ImportCsvButton } from './csvImport.jsx';
@@ -12,6 +12,8 @@ import {
   slotShortfall, venueAddressLine, venueByName, venueList, venueMapsUrl,
 } from './shared.jsx';
 import { StubPanel } from './ui.jsx';
+import { OrgTimezoneContext } from './orgContext.js';
+import { buildCalendar, eventForEntry, icsFilename } from './ics.js';
 import { signupCheck, describeRow, formatRange } from './availability.js';
 import { AvailabilityPanel } from './AvailabilityPanel.jsx';
 
@@ -389,6 +391,27 @@ function PlacePicker({ venues, value, onChange }) {
       )}
     </div>
   );
+}
+
+// One call as a calendar file. The browser hands it to whatever calendar the
+// phone or computer uses; nothing is sent anywhere.
+function downloadCall({ show, entry, venues, youAre, timezone }) {
+  const venue = venueByName(venues, entry.location);
+  const place = [entry.location, venue ? venueAddressLine(venue) : ''].filter(Boolean).join(', ');
+  const ev = eventForEntry({
+    show, entry, tz: timezone, roles: youAre || [], location: place,
+    url: typeof window !== 'undefined' ? window.location.origin + window.location.pathname : '',
+  });
+  if (!ev) return;
+  const text = buildCalendar({ name: 'Tech Desk', events: [ev], nowMs: Date.now() });
+  const href = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = href;
+  a.download = icsFilename(show, entry);
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 1000);
 }
 
 function PlaceLine({ venues, name }) {
@@ -1290,6 +1313,7 @@ export function ScheduleEntryCard({
   entry, show, rosters, venues, inventory, taxonomies, youAre, actingIds, actingName,
   canManage, canTakeRoll, availability, allShows, onSignUp, onWithdraw, onSetRoll, onEdit, onRemove,
 }) {
+  const timezone = useContext(OrgTimezoneContext);
   const isPast = isPastEntry(entry);
   const breaksTotal = (entry.breaks || []).reduce((s, b) => s + (Number(b.durationMinutes) || 0), 0);
   const endTime = entry.time ? formatTime12h(addMinutesToTime(entry.time, (entry.durationMinutes || 0) + breaksTotal)) : '';
@@ -1346,6 +1370,17 @@ export function ScheduleEntryCard({
         </div>
 
         <PlaceLine venues={venues} name={entry.location} />
+
+        {entry.date && !isPast && (
+          <button
+            type="button"
+            className="td-focusable"
+            onClick={() => downloadCall({ show, entry, venues, youAre, timezone })}
+            style={{ marginTop: 8, minHeight: 40, padding: '0 12px', display: 'inline-flex', alignItems: 'center', gap: 6, background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.blueprint, cursor: 'pointer', fontFamily: "'Inter', sans-serif", fontSize: 12 }}
+          >
+            <CalendarPlus size={13} strokeWidth={1.75} /> Add to calendar
+          </button>
+        )}
 
         {youAre && youAre.length > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8 }}>
