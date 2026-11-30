@@ -1,4 +1,4 @@
-import { ROSTER_KEYS, isFullyCovered, normalizeEntry, slotShortfall } from './shared.jsx';
+import { ROSTER_KEYS, addMinutesToTime, isFullyCovered, normalizeEntry, slotShortfall } from './shared.jsx';
 
 // ---------------------------------------------------------------------------
 // CREW HOME — the questions a crew member opens the app to ask, across every
@@ -96,4 +96,85 @@ export function isCrewOnly({ isAdmin, canWrite, canManageRoster }) {
   const anyShowGrant = Object.values(canWrite.byShow || {}).some((mods) => mods && mods.size > 0);
   const anyInventory = canWrite.inventoryCategories && canWrite.inventoryCategories.size > 0;
   return !anyShowGrant && !anyInventory;
+}
+
+// ---------------------------------------------------------------------------
+// OFFLINE COPY
+//
+// Backstage is where phone signal goes to die. When the app can't reach the
+// server it can still show the person's own upcoming calls from a small copy
+// saved on the device the last time it loaded. Deliberately minimal — date,
+// time, title, place, their roles — because it sits on the phone: no rosters,
+// no contact details, no one else's availability. It is wiped on sign-out.
+// ---------------------------------------------------------------------------
+
+export const OFFLINE_VERSION = 1;
+
+// The positions this person signed up for on an entry ("Deck", "Light Op").
+export function rolesFor(entry, personIds) {
+  const roles = [];
+  (entry.slots || []).forEach((slot) => {
+    if ((slot.signups || []).some((s) => personIds.has(s.personId))) {
+      const role = (slot.role || '').trim();
+      if (role && !roles.includes(role)) roles.push(role);
+    }
+  });
+  return roles;
+}
+
+export function snapshotFromBuckets({ mine, personName, userId, orgId, nowIso, personIds }) {
+  return {
+    v: OFFLINE_VERSION,
+    orgId: orgId || '',
+    userId: userId || '',
+    personName: personName || '',
+    savedAt: nowIso,
+    calls: (mine || []).map(({ show, entry, via }) => {
+      const breaks = (entry.breaks || []).reduce((sum, b) => sum + (Number(b.durationMinutes) || 0), 0);
+      const total = (Number(entry.durationMinutes) || 0) + breaks;
+      return {
+        showTitle: show.title || '',
+        date: entry.date,
+        time: entry.time || '',
+        endTime: entry.time && total > 0 ? addMinutesToTime(entry.time, total) : '',
+        label: entry.label || '',
+        location: entry.location || '',
+        roles: rolesFor(entry, personIds || new Set()),
+        via,
+      };
+    }),
+  };
+}
+
+// Anything unreadable, from another version, or the wrong shape is "no copy":
+// showing half-understood data on a call sheet is worse than showing none.
+export function parseSnapshot(raw) {
+  try {
+    const snap = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!snap || snap.v !== OFFLINE_VERSION || !Array.isArray(snap.calls) || typeof snap.savedAt !== 'string') return null;
+    const calls = snap.calls.filter((c) => c && typeof c.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(c.date));
+    return { ...snap, calls };
+  } catch {
+    return null;
+  }
+}
+
+// What to show now: calls that haven't happened, soonest first. The copy may be
+// days old, so "upcoming" is judged against today, not against when it was saved.
+export function upcomingFromSnapshot(snap, todayStr) {
+  return ((snap && snap.calls) || [])
+    .filter((c) => c.date >= todayStr)
+    .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+}
+
+export function savedAgo(savedAtIso, nowMs) {
+  const t = Date.parse(savedAtIso);
+  if (Number.isNaN(t)) return 'at an unknown time';
+  const mins = Math.max(0, Math.floor((nowMs - t) / 60000));
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} minute${mins === 1 ? '' : 's'} ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+  const days = Math.floor(hours / 24);
+  return `${days} day${days === 1 ? '' : 's'} ago`;
 }
