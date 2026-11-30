@@ -642,7 +642,7 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
       </div>
 
       {versions.length > 0 && (
-        <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint }}>
+        <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle }}>
           {canEdit
             ? `One PDF, marked up as many ways as you need.${base ? ` Every version here reads ${base.fileName || 'the base script'}; only the markers differ.` : ''} Cast see published versions only — the eye tells you which.`
             : 'These are the versions published for this production. You can read and download them.'}
@@ -653,7 +653,7 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
         <div style={{ marginTop: 12, background: COLOR.card, border: `1px solid ${COLOR.lineBright}`, borderRadius: 4, padding: 14 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: 10, marginBottom: 10 }}>
             <div>
-              <label className="td-mono" style={{ fontSize: 9.5, color: COLOR.textFaint, display: 'block', marginBottom: 4 }}>WHICH SCRIPT IS THIS?</label>
+              <label className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, display: 'block', marginBottom: 4 }}>WHICH SCRIPT IS THIS?</label>
               <select className="td-focusable" style={{ ...inputStyle, width: '100%' }} value={newType} onChange={(e) => setNewType(e.target.value)}>
                 {SCRIPT_TYPES.map((t) => (
                   <option key={t.key} value={t.key}>{t.label}</option>
@@ -661,7 +661,7 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
               </select>
             </div>
             <div>
-              <label className="td-mono" style={{ fontSize: 9.5, color: COLOR.textFaint, display: 'block', marginBottom: 4 }}>NAME IT SOMETHING ELSE (OPTIONAL)</label>
+              <label className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, display: 'block', marginBottom: 4 }}>NAME IT SOMETHING ELSE (OPTIONAL)</label>
               <input
                 className="td-focusable"
                 style={{ ...inputStyle, width: '100%' }}
@@ -702,7 +702,7 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
           <div className="td-body" style={{ fontSize: 13.5, color: COLOR.textMuted, marginBottom: 4 }}>
             No script uploaded for {show.title} yet.
           </div>
-          <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint, marginBottom: 18 }}>
+          <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, marginBottom: 18 }}>
             Upload the show's PDF to start placing cues on it.
           </div>
           <input ref={fileInputRef} type="file" accept="application/pdf" onChange={handleUpload} style={{ display: 'none' }} id="script-upload-input" />
@@ -761,7 +761,7 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 10 }}>
           <div>
             <div className="td-body" style={{ fontSize: 13, color: COLOR.textPrimary, fontWeight: 500 }}>{script.fileName}</div>
-            <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.textFaint, marginTop: 2 }}>
+            <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle, marginTop: 2 }}>
               {(script.markers || []).length} cue{(script.markers || []).length === 1 ? '' : 's'} placed · {script.pageCount} page{script.pageCount === 1 ? '' : 's'}
             </div>
           </div>
@@ -797,7 +797,7 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
               title={script === base
                 ? `Delete the base PDF${markups.length ? ` and the ${markups.length} markup${markups.length === 1 ? '' : 's'} over it` : ''}.`
                 : 'Delete this markup. The base PDF stays.'}
-              style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: `1px solid ${COLOR.line}`, color: COLOR.textFaint, borderRadius: 3, padding: '7px 12px', fontSize: 11.5, cursor: 'pointer' }}
+              style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: `1px solid ${COLOR.line}`, color: COLOR.textSubtle, borderRadius: 3, padding: '7px 12px', fontSize: 11.5, cursor: 'pointer' }}
             >
               <Trash2 size={12} /> {script === base ? `Delete base${markups.length ? ` + ${markups.length}` : ''}` : 'Delete markup'}
             </button>
@@ -879,7 +879,7 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
           />
           {rendering && (
             <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(11,14,17,0.6)' }}>
-              <span className="td-mono" style={{ fontSize: 11, color: COLOR.textFaint }}>Rendering page...</span>
+              <span className="td-mono" style={{ fontSize: 11, color: COLOR.textSubtle }}>Rendering page...</span>
             </div>
           )}
           {markersOnPage.map((m) => {
@@ -934,7 +934,7 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
                     {entry ? (entry.name || 'Untitled number') : 'Unlinked entry'}
                     {diagram ? ` \u2014 ${diagram.label}` : ''}
                   </span>
-                  <button onClick={() => removeInsert(ins.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 10, cursor: 'pointer', textDecoration: 'underline' }}>
+                  <button onClick={() => removeInsert(ins.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 10, cursor: 'pointer', textDecoration: 'underline' }}>
                     remove
                   </button>
                 </div>
@@ -956,14 +956,14 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
                 <div key={cue.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px', background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4 }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="td-mono" style={{ fontSize: 11, color: deptColor(cue.dept, CUE_DEPTS) }}>{cueCode(cue, CUE_DEPTS)}</div>
-                    <div className="td-body" style={{ fontSize: 11, color: COLOR.textFaint, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{cue.desc}</div>
+                    <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{cue.desc}</div>
                   </div>
                   {marker ? (
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3, flexShrink: 0 }}>
                       <button onClick={() => setPageNum(marker.page)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.green, fontSize: 10, cursor: 'pointer' }}>
                         p.{marker.page}
                       </button>
-                      <button onClick={() => removeMarker(marker.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 9.5, cursor: 'pointer', textDecoration: 'underline' }}>
+                      <button onClick={() => removeMarker(marker.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 9.5, cursor: 'pointer', textDecoration: 'underline' }}>
                         remove
                       </button>
                     </div>
@@ -1006,12 +1006,12 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textPrimary, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.name || 'Untitled number'}</div>
-                    {n.notes && <div className="td-body" style={{ fontSize: 10.5, color: COLOR.textFaint, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.notes}</div>}
+                    {n.notes && <div className="td-body" style={{ fontSize: 10.5, color: COLOR.textSubtle, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.notes}</div>}
                   </div>
                   {marker ? (
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3, flexShrink: 0 }}>
                       <button onClick={() => setPageNum(marker.page)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.green, fontSize: 10, cursor: 'pointer' }}>p.{marker.page}</button>
-                      <button onClick={() => removeMarker(marker.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 9.5, cursor: 'pointer', textDecoration: 'underline' }}>remove</button>
+                      <button onClick={() => removeMarker(marker.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 9.5, cursor: 'pointer', textDecoration: 'underline' }}>remove</button>
                     </div>
                   ) : (
                     <button
@@ -1031,11 +1031,11 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
                         {ownInserts.length > 0 && (
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginBottom: 4 }}>
                             {ownInserts.map((ins) => (
-                              <div key={ins.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 10, color: COLOR.textFaint }}>
+                              <div key={ins.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 10, color: COLOR.textSubtle }}>
                                 <button onClick={() => setPageNum(ins.afterPage)} className="td-focusable" style={{ background: 'none', border: 'none', color: '#C77DBF', fontSize: 10, cursor: 'pointer' }}>
                                   Insert {ins.refLabel}
                                 </button>
-                                <button onClick={() => removeInsert(ins.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 9.5, cursor: 'pointer', textDecoration: 'underline' }}>remove</button>
+                                <button onClick={() => removeInsert(ins.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 9.5, cursor: 'pointer', textDecoration: 'underline' }}>remove</button>
                               </div>
                             ))}
                           </div>
@@ -1062,7 +1062,7 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
                         </button>
                         {insertPickerFor === n.id && (
                           <div style={{ marginTop: 6, padding: '8px 10px', background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4 }}>
-                            <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.textFaint, marginBottom: 6 }}>WHICH FORMATION(S)?</div>
+                            <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, marginBottom: 6 }}>WHICH FORMATION(S)?</div>
                             {n.diagrams.map((d) => (
                               <label key={d.id} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: COLOR.textMuted, padding: '3px 0', cursor: 'pointer' }}>
                                 <input type="checkbox" checked={insertSelection.includes(d.id)} onChange={() => toggleInsertSelection(d.id)} />
@@ -1078,7 +1078,7 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
                               >
                                 Add {insertSelection.length || ''} page{insertSelection.length === 1 ? '' : 's'}
                               </button>
-                              <button onClick={() => setInsertPickerFor(null)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 10.5, cursor: 'pointer' }}>
+                              <button onClick={() => setInsertPickerFor(null)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 10.5, cursor: 'pointer' }}>
                                 Cancel
                               </button>
                             </div>
@@ -1109,7 +1109,7 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
           <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4, marginBottom: 6 }}>
             <span className="td-body" style={{ flex: 1, fontSize: 11, color: COLOR.textMuted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.text}</span>
             <button onClick={() => setPageNum(m.page)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.green, fontSize: 10, cursor: 'pointer', flexShrink: 0 }}>p.{m.page}</button>
-            <button onClick={() => removeMarker(m.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 9.5, cursor: 'pointer', textDecoration: 'underline', flexShrink: 0 }}>remove</button>
+            <button onClick={() => removeMarker(m.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 9.5, cursor: 'pointer', textDecoration: 'underline', flexShrink: 0 }}>remove</button>
           </div>
         ))}
       </div>

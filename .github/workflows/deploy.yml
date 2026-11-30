@@ -27,6 +27,8 @@ jobs:
 
       - run: npm ci
 
+      - run: node tools/check-tokens.mjs
+
       - run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}

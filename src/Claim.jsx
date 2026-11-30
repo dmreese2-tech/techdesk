@@ -162,7 +162,7 @@ export function ClaimBanner({ orgId }) {
         onClick={dismiss}
         className="td-focusable"
         title="Not me — don't ask again"
-        style={{ background: 'transparent', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }}
+        style={{ background: 'transparent', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }}
       >
         <X size={14} />
       </button>

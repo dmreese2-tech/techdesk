@@ -23,7 +23,7 @@ export function StubPanel({ label, hint }) {
         textAlign: 'center',
       }}
     >
-      <div className="td-display" style={{ color: COLOR.textFaint, fontSize: 22, letterSpacing: '0.05em' }}>
+      <div className="td-display" style={{ color: COLOR.textSubtle, fontSize: 22, letterSpacing: '0.05em' }}>
         {label}
       </div>
       <div
@@ -66,7 +66,7 @@ export function CollapsibleSection({ icon: Icon, title, note, open, onToggle, pr
         <span className="td-display" style={{ fontSize: 13, color: COLOR.textMuted, letterSpacing: '0.05em' }}>{title}</span>
       </button>
       {note && (
-        <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textFaint, marginTop: 5, marginBottom: open ? 14 : 0, maxWidth: proseWidth, marginLeft: 20 }}>
+        <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textSubtle, marginTop: 5, marginBottom: open ? 14 : 0, maxWidth: proseWidth, marginLeft: 20 }}>
           {note}
         </div>
       )}

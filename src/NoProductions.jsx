@@ -1,6 +1,7 @@
 import React from 'react';
 import { CalendarOff, LogOut } from 'lucide-react';
 import { COLOR, FONTS } from './theme.jsx';
+import techdeskMark from './assets/brand/techdesk-mark-on-dark.svg';
 
 // ---------------------------------------------------------------------------
 // NO PRODUCTIONS
@@ -33,6 +34,7 @@ export function NoProductions({ personName, orgName, onSignOut }) {
     >
       {FONTS}
       <div style={{ maxWidth: 460, textAlign: 'center' }}>
+        <img src={techdeskMark} alt="" width={44} height={36} style={{ display: 'block', margin: '0 auto 22px', opacity: 0.9 }} />
         <div
           style={{
             display: 'inline-flex',
@@ -57,7 +59,7 @@ export function NoProductions({ personName, orgName, onSignOut }) {
           {' '}you aren't assigned to any show at the moment, so there's nothing here to show you.
         </p>
 
-        <p className="td-body" style={{ fontSize: 13, color: COLOR.textFaint, lineHeight: 1.6, margin: '0 0 26px' }}>
+        <p className="td-body" style={{ fontSize: 13, color: COLOR.textSubtle, lineHeight: 1.6, margin: '0 0 26px' }}>
           When you're cast or crewed on the next production, this fills itself in — your calls,
           your scenes and the schedule, all waiting when you sign in. Nothing to do until then.
         </p>

@@ -1,13 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" style="color-scheme: dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tech Desk Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Tech Desk · Upstage Systems</title>
+    <meta name="description" content="Production management for theater technical directors and crews — schedule, rosters, props, audio plots and cues." />
+    <meta name="theme-color" content="#0B0E11" />
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <style>
-      /* Kill the browser's default 8px body margin and paint the page itself
-         dark. Lives here rather than in a component so it also covers the
-         sign-in gate, which renders before any app styles exist. */
+      /* Paint the page dark before any script or stylesheet loads, so the
+         sign-in gate never flashes white. Matches --bg in src/upstage.css. */
       html,
       body,
       #root {

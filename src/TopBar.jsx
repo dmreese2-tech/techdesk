@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ExternalLink, HelpCircle, MessageSquare, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { supabase } from './supabaseClient.js';
-import appMark from './assets/upstage-mark.png';
+import appMark from './assets/brand/techdesk-mark-on-dark.svg';
 
 // ---------------------------------------------------------------------------
 // TOP BAR
@@ -47,7 +47,7 @@ function Panel({ title, onClose, children }) {
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <div className="td-display" style={{ fontSize: 16, color: COLOR.textPrimary, letterSpacing: '0.05em' }}>{title}</div>
-          <button onClick={onClose} className="td-focusable" aria-label="Close" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }}>
+          <button onClick={onClose} className="td-focusable" aria-label="Close" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }}>
             <X size={16} />
           </button>
         </div>
@@ -125,10 +125,10 @@ export function TopBar({ orgId, section, orgLogo }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
           <img
             src={appMark}
-            alt="upstage.systems"
-            width={24}
+            alt=""
+            width={29}
             height={24}
-            style={{ width: 24, height: 24, borderRadius: 4, flexShrink: 0, display: 'block' }}
+            style={{ width: 29, height: 24, flexShrink: 0, display: 'block' }}
           />
           <span className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.08em' }}>Tech Desk</span>
           {(orgName || orgLogo) && (
@@ -175,7 +175,7 @@ export function TopBar({ orgId, section, orgLogo }) {
               <div className="td-body" style={{ fontSize: 13, color: COLOR.textMuted, lineHeight: 1.55 }}>{s.body}</div>
             </div>
           ))}
-          <div className="td-body" style={{ fontSize: 12, color: COLOR.textFaint, borderTop: `1px solid ${COLOR.line}`, paddingTop: 12 }}>
+          <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, borderTop: `1px solid ${COLOR.line}`, paddingTop: 12 }}>
             Still stuck, or something here is wrong? Use Questions &amp; Feedback in the bar above — it opens an email with the company and section already filled in.
           </div>
         </Panel>

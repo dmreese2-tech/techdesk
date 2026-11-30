@@ -772,7 +772,7 @@ export const PERSON_TYPES = {
 export const PERSON_TYPE_ORDER = ['crew', 'actor', 'staff', 'musician'];
 
 export const ATTENDANCE_STATUS = {
-  pending: { label: 'Pending', color: COLOR.textFaint },
+  pending: { label: 'Pending', color: COLOR.textSubtle },
   present: { label: 'Present', color: COLOR.green },
   absent: { label: 'Absent', color: COLOR.slate },
 };
@@ -1195,7 +1195,7 @@ export function buildAudioPlot(show, actors, musicians, CAST_TYPE_ORDER, MUSIC_S
 export const UNIT_STATUS_META = {
   broken: { label: 'Broken', color: COLOR.slate },
   repaired: { label: 'Repaired', color: COLOR.green },
-  retired: { label: 'Retired', color: COLOR.textFaint },
+  retired: { label: 'Retired', color: COLOR.textSubtle },
 };
 
 // ---------------------------------------------------------------------------
@@ -1439,7 +1439,7 @@ export function attachedPersonIds(entry) {
 }
 
 export const ROLL_STATUS = {
-  pending: { label: 'Pending', color: COLOR.textFaint },
+  pending: { label: 'Pending', color: COLOR.textSubtle },
   present: { label: 'Present', color: COLOR.green },
   late: { label: 'Late', color: COLOR.amber },
   absent: { label: 'Absent', color: COLOR.slate },

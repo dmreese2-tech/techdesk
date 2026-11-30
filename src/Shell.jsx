@@ -5,6 +5,7 @@ import { supabase } from './supabaseClient.js';
 import { STATUS_META, byName, assignmentFor } from './shared.jsx';
 import { loadPositionPermissions } from './permissions.js';
 import { StubPanel } from './ui.jsx';
+import techdeskMark from './assets/brand/techdesk-mark-on-dark.svg';
 
 // SHELL — the frame around every section: sidebar rail, show switcher, house
 // clock, the members panel in Settings, and the no-show-selected gate.
@@ -304,7 +305,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
               <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 10, background: COLOR.card, border: `1px solid ${COLOR.amber}`, borderRadius: 3, padding: '8px 10px' }}>
                 <span className="td-body" style={{ flex: 1, fontSize: 12.5, color: COLOR.textPrimary }}>
                   {c.email} says they are <strong>{c.person_name}</strong>
-                  <span className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint }}> {String(c.person_kind || '').toUpperCase()}</span>
+                  <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }}> {String(c.person_kind || '').toUpperCase()}</span>
                 </span>
                 <button
                   className="td-focusable"
@@ -331,7 +332,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
       {members === null ? (
         <div className="td-body" style={sectionNote}>Loading…</div>
       ) : members.length === 0 ? (
-        <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textFaint }}>Nobody has an account yet.</div>
+        <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textSubtle }}>Nobody has an account yet.</div>
       ) : (
         <>
           {/* Search plus the two filters that actually come up: who's an
@@ -373,14 +374,14 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
               <option value="unlinked">Not linked</option>
             </select>
             {(query || typeFilter !== 'all' || linkedFilter !== 'all') && (
-              <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.textFaint }}>
+              <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle }}>
                 {visibleMembers.length} of {members.length}
               </span>
             )}
           </div>
 
           {visibleMembers.length === 0 ? (
-            <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textFaint }}>Nobody matches these filters.</div>
+            <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textSubtle }}>Nobody matches these filters.</div>
           ) : (
             // A table, because this is five facts about each of the same kind of
             // thing and the eye wants to read down a column — "who has not been
@@ -400,7 +401,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
                           textAlign: i === 7 ? 'right' : 'left',
                           fontSize: 9.5,
                           fontWeight: 400,
-                          color: COLOR.textFaint,
+                          color: COLOR.textSubtle,
                           letterSpacing: '0.08em',
                           padding: '9px 10px',
                           borderBottom: `1px solid ${COLOR.line}`,
@@ -455,7 +456,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
                           NOT LINKED
                         </span>
                       )}
-                      {isMe && <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textFaint }}> YOU</span>}
+                      {isMe && <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle }}> YOU</span>}
                     </td>
 
                     <td style={{ ...cell, maxWidth: 140 }}>
@@ -464,7 +465,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
                           {position}
                         </span>
                       ) : (
-                        <span className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint }} title={m.person_id ? 'Linked, but holding no position on any production yet.' : 'No roster person is linked to this account.'}>—</span>
+                        <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }} title={m.person_id ? 'Linked, but holding no position on any production yet.' : 'No roster person is linked to this account.'}>—</span>
                       )}
                     </td>
 
@@ -497,7 +498,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
                     </td>
 
                     <td style={{ ...cell, whiteSpace: 'nowrap' }}>
-                      <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.textFaint }}>
+                      <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle }}>
                         {m.joined_at ? new Date(m.joined_at).toLocaleDateString() : '—'}
                       </span>
                     </td>
@@ -558,7 +559,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
                             disabled={busyId === m.user_id}
                             onClick={() => unlink(m)}
                             title={`Detach this account from ${m.person_name}. They stay on the roster and keep their account.`}
-                            style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textFaint, fontSize: 11, padding: '4px 9px', cursor: 'pointer' }}
+                            style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textSubtle, fontSize: 11, padding: '4px 9px', cursor: 'pointer' }}
                           >
                             Unlink
                           </button>
@@ -569,7 +570,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
                             disabled={busyId === m.user_id || lastAdmin}
                             onClick={() => removeMember(m)}
                             title={lastAdmin ? 'The last admin cannot be removed.' : `Remove ${m.email} from this company. Their roster entry stays.`}
-                            style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textFaint, fontSize: 11, padding: '4px 9px', cursor: busyId === m.user_id || lastAdmin ? 'not-allowed' : 'pointer' }}
+                            style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textSubtle, fontSize: 11, padding: '4px 9px', cursor: busyId === m.user_id || lastAdmin ? 'not-allowed' : 'pointer' }}
                           >
                             Remove
                           </button>
@@ -587,11 +588,11 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
       )}
 
       {members !== null && admins.length === 1 && (
-        <div className="td-body" style={{ ...sectionNote, color: COLOR.textFaint, marginTop: 12, maxWidth: 720 }}>
+        <div className="td-body" style={{ ...sectionNote, color: COLOR.textSubtle, marginTop: 12, maxWidth: 720 }}>
           The last admin can't be demoted or removed — promote someone else first.
         </div>
       )}
-      <div className="td-body" style={{ fontSize: 12, color: COLOR.textFaint, marginTop: 10, maxWidth: 720, lineHeight: 1.55 }}>
+      <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 10, maxWidth: 720, lineHeight: 1.55 }}>
         <strong style={{ color: COLOR.textMuted }}>Admin</strong> {TIER_META.admin.note}{' '}
         <strong style={{ color: COLOR.textMuted }}>Staff</strong> {TIER_META.staff.note}{' '}
         <strong style={{ color: COLOR.textMuted }}>Cast</strong> {TIER_META.cast.note}
@@ -690,7 +691,7 @@ export function MyAccountPanel({ sectionTitle, sectionNote, hideHeader = false }
   }
 
   const fieldStyle = { background: COLOR.void, border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textPrimary, fontSize: 12.5, padding: '7px 9px', width: '100%', maxWidth: 280 };
-  const labelStyle = { fontSize: 10.5, color: COLOR.textFaint, letterSpacing: '0.04em', marginBottom: 3 };
+  const labelStyle = { fontSize: 10.5, color: COLOR.textSubtle, letterSpacing: '0.04em', marginBottom: 3 };
   const msgStyle = (tone) => ({ fontSize: 11.5, marginTop: 6, color: tone === 'error' ? '#C4553E' : COLOR.textMuted, maxWidth: 420, lineHeight: 1.4 });
 
   return (
@@ -709,7 +710,7 @@ export function MyAccountPanel({ sectionTitle, sectionNote, hideHeader = false }
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24, maxWidth: 900 }}>
         <form onSubmit={changePassword}>
-          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
+          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
             <KeyRound size={11} strokeWidth={1.75} /> CHANGE PASSWORD
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -733,13 +734,13 @@ export function MyAccountPanel({ sectionTitle, sectionNote, hideHeader = false }
         </form>
 
         <form onSubmit={changeEmail}>
-          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
+          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
             <Mail size={11} strokeWidth={1.75} /> CHANGE EMAIL
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div>
               <div style={labelStyle}>Current email</div>
-              <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textFaint, padding: '7px 0' }}>{email || '…'}</div>
+              <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textSubtle, padding: '7px 0' }}>{email || '…'}</div>
             </div>
             <div>
               <div style={labelStyle}>New email</div>
@@ -787,7 +788,7 @@ export function ShowSwitcher({ shows, currentShowId, setCurrentShowId }) {
         }}
       >
         <div style={{ minWidth: 0 }}>
-          <div className="td-mono" style={{ fontSize: 9, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 3 }}>WORKING ON</div>
+          <div className="td-mono" style={{ fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 3 }}>WORKING ON</div>
           {current ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <span style={{ width: 6, height: 6, borderRadius: '50%', background: meta.color, flexShrink: 0 }} />
@@ -796,7 +797,7 @@ export function ShowSwitcher({ shows, currentShowId, setCurrentShowId }) {
               </span>
             </div>
           ) : (
-            <span className="td-body" style={{ fontSize: 12.5, color: COLOR.textFaint }}>None selected</span>
+            <span className="td-body" style={{ fontSize: 12.5, color: COLOR.textSubtle }}>None selected</span>
           )}
         </div>
         <ChevronDown size={14} color={COLOR.textFaint} style={{ flexShrink: 0, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s ease' }} />
@@ -841,7 +842,7 @@ export function ShowSwitcher({ shows, currentShowId, setCurrentShowId }) {
               >
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: m.color, flexShrink: 0 }} />
                 <span className="td-body" style={{ fontSize: 12.5, color: isSel ? COLOR.amber : COLOR.textPrimary, flex: 1 }}>{s.title}</span>
-                <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textFaint }}>{s.venue}</span>
+                <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle }}>{s.venue}</span>
               </button>
             );
           })}
@@ -957,8 +958,11 @@ export function Sidebar({ active, setActive, shows, currentShowId, setCurrentSho
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: collapsed && !isNarrow ? 'center' : 'space-between', padding: '0 6px 16px', gap: 6 }}>
         {(!collapsed || isNarrow) && (
-          <div className="td-display" style={{ color: COLOR.textPrimary, fontSize: 16, letterSpacing: '0.08em', padding: '0 4px' }}>
-            Tech Desk
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px' }}>
+            <img src={techdeskMark} alt="" width={24} height={20} style={{ display: 'block', flexShrink: 0 }} />
+            <div className="td-display" style={{ color: COLOR.textPrimary, fontSize: 16, letterSpacing: '0.08em' }}>
+              Tech Desk
+            </div>
           </div>
         )}
         {!isNarrow && (
@@ -967,7 +971,7 @@ export function Sidebar({ active, setActive, shows, currentShowId, setCurrentSho
             className="td-focusable"
             title={collapsed ? 'Expand menu' : 'Collapse menu to icons'}
             aria-label={collapsed ? 'Expand menu' : 'Collapse menu to icons'}
-            style={{ background: 'transparent', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex', padding: 4 }}
+            style={{ background: 'transparent', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex', padding: 4 }}
           >
             {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
           </button>
@@ -1037,7 +1041,7 @@ export function HouseClock() {
   return (
     <div style={{ textAlign: 'right' }}>
       <div className="td-mono" style={{ fontSize: 18, color: COLOR.textPrimary, letterSpacing: '0.03em' }}>{time}</div>
-      <div className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em' }}>{date.toUpperCase()}</div>
+      <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>{date.toUpperCase()}</div>
     </div>
   );
 }

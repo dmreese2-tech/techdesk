@@ -27,7 +27,7 @@ export function ChannelRow({ row }) {
       </span>
       <span className="td-body" style={{ fontSize: 13, color: COLOR.textPrimary, flex: 1 }}>{row.name}</span>
       <span className="td-mono" style={{ fontSize: 11, color: COLOR.textMuted }}>{row.detail}</span>
-      <span className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint, width: 90, textAlign: 'right', flexShrink: 0 }}>{row.subtype}</span>
+      <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, width: 90, textAlign: 'right', flexShrink: 0 }}>{row.subtype}</span>
     </div>
   );
 }
@@ -55,7 +55,7 @@ export function SoundEffectRow({ effect, mixBuses, onSave, onRemove }) {
     fontSize: 12.5,
     width: '100%',
   };
-  const labelStyle = { fontSize: 9, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
+  const labelStyle = { fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
   const bus = mixBuses.find((b) => b.id === effect.busId);
 
   if (editing) {
@@ -96,7 +96,7 @@ export function SoundEffectRow({ effect, mixBuses, onSave, onRemove }) {
           <button
             onClick={() => setEditing(false)}
             className="td-focusable"
-            style={{ background: 'transparent', color: COLOR.textFaint, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '6px 14px', fontSize: 11.5, cursor: 'pointer' }}
+            style={{ background: 'transparent', color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '6px 14px', fontSize: 11.5, cursor: 'pointer' }}
           >
             Cancel
           </button>
@@ -116,10 +116,10 @@ export function SoundEffectRow({ effect, mixBuses, onSave, onRemove }) {
         {bus ? `BUS ${bus.number}` : 'NO BUS'}
       </span>
       <span className="td-body" style={{ fontSize: 12, color: COLOR.textMuted, flex: 1 }}>{effect.comments}</span>
-      <button onClick={() => { setDraft(effect); setEditing(true); }} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label={`Edit ${effect.name}`}>
+      <button onClick={() => { setDraft(effect); setEditing(true); }} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label={`Edit ${effect.name}`}>
         <Pencil size={13} strokeWidth={1.75} />
       </button>
-      <button onClick={() => onRemove(effect.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label={`Remove ${effect.name}`}>
+      <button onClick={() => onRemove(effect.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label={`Remove ${effect.name}`}>
         <X size={13} strokeWidth={1.75} />
       </button>
     </div>
@@ -139,13 +139,13 @@ export function NewSoundEffectForm({ mixBuses, onAdd, onClose }) {
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   return (
     <div style={{ background: COLOR.card, border: `1px solid ${COLOR.lineBright}`, borderRadius: 4, padding: 18, marginBottom: 14 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
         <div className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.05em' }}>Add sound effect</div>
-        <button onClick={onClose} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textFaint }} aria-label="Close">
+        <button onClick={onClose} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textSubtle }} aria-label="Close">
           <X size={16} />
         </button>
       </div>
@@ -231,7 +231,7 @@ export function describeLrMainDestination(lrMain, matrices) {
 // more than one matrix at once.
 function MatrixChecklist({ selectedIds, matrices, active, onToggle }) {
   if (matrices.length === 0) {
-    return <span className="td-mono" style={{ fontSize: 11, color: COLOR.textFaint }}>No matrices yet</span>;
+    return <span className="td-mono" style={{ fontSize: 11, color: COLOR.textSubtle }}>No matrices yet</span>;
   }
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', opacity: active ? 1 : 0.4, pointerEvents: active ? 'auto' : 'none' }}>
@@ -279,7 +279,7 @@ export function MixBusRow({ bus, matrices, onSave, onRemove }) {
   const [draft, setDraft] = useState(bus);
 
   const inputStyle = { background: COLOR.void, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '6px 9px', color: COLOR.textPrimary, fontSize: 12.5, width: '100%' };
-  const labelStyle = { fontSize: 9, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
+  const labelStyle = { fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
 
   if (editing) {
     return (
@@ -304,7 +304,7 @@ export function MixBusRow({ bus, matrices, onSave, onRemove }) {
           >
             Save
           </button>
-          <button onClick={() => setEditing(false)} className="td-focusable" style={{ background: 'transparent', color: COLOR.textFaint, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '6px 14px', fontSize: 11.5, cursor: 'pointer' }}>
+          <button onClick={() => setEditing(false)} className="td-focusable" style={{ background: 'transparent', color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '6px 14px', fontSize: 11.5, cursor: 'pointer' }}>
             Cancel
           </button>
         </div>
@@ -317,10 +317,10 @@ export function MixBusRow({ bus, matrices, onSave, onRemove }) {
       <span className="td-mono" style={{ fontSize: 13, color: COLOR.amber, width: 56, flexShrink: 0 }}>BUS {bus.number}</span>
       <span className="td-body" style={{ fontSize: 13, color: COLOR.textPrimary, flex: 1 }}>{bus.name}</span>
       <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.textMuted }}>{describeBusDestination(bus, matrices)}</span>
-      <button onClick={() => { setDraft(bus); setEditing(true); }} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label={`Edit bus ${bus.number}`}>
+      <button onClick={() => { setDraft(bus); setEditing(true); }} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label={`Edit bus ${bus.number}`}>
         <Pencil size={13} strokeWidth={1.75} />
       </button>
-      <button onClick={() => onRemove(bus.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label={`Remove bus ${bus.number}`}>
+      <button onClick={() => onRemove(bus.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label={`Remove bus ${bus.number}`}>
         <X size={13} strokeWidth={1.75} />
       </button>
     </div>
@@ -333,13 +333,13 @@ export function NewMixBusForm({ nextNumber, matrices, onAdd, onClose }) {
   const [draft, setDraft] = useState({ destination: 'direct', matrixIds: [] });
 
   const inputStyle = { background: COLOR.void, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '8px 10px', color: COLOR.textPrimary, fontSize: 13, width: '100%' };
-  const labelStyle = { fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   return (
     <div style={{ background: COLOR.card, border: `1px solid ${COLOR.lineBright}`, borderRadius: 4, padding: 18, marginBottom: 14 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
         <div className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.05em' }}>Add mix bus</div>
-        <button onClick={onClose} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textFaint }} aria-label="Close">
+        <button onClick={onClose} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textSubtle }} aria-label="Close">
           <X size={16} />
         </button>
       </div>
@@ -395,7 +395,7 @@ export function MatrixRow({ matrix, onSave, onRemove }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(matrix);
   const inputStyle = { background: COLOR.void, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '6px 9px', color: COLOR.textPrimary, fontSize: 12.5, width: '100%' };
-  const labelStyle = { fontSize: 9, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
+  const labelStyle = { fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
 
   if (editing) {
     return (
@@ -419,7 +419,7 @@ export function MatrixRow({ matrix, onSave, onRemove }) {
           >
             Save
           </button>
-          <button onClick={() => setEditing(false)} className="td-focusable" style={{ background: 'transparent', color: COLOR.textFaint, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '6px 14px', fontSize: 11.5, cursor: 'pointer' }}>
+          <button onClick={() => setEditing(false)} className="td-focusable" style={{ background: 'transparent', color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '6px 14px', fontSize: 11.5, cursor: 'pointer' }}>
             Cancel
           </button>
         </div>
@@ -431,10 +431,10 @@ export function MatrixRow({ matrix, onSave, onRemove }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '9px 14px', background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4 }}>
       <span className="td-mono" style={{ fontSize: 13, color: COLOR.amber, width: 84, flexShrink: 0 }}>MATRIX {matrix.number}</span>
       <span className="td-body" style={{ fontSize: 13, color: COLOR.textPrimary, flex: 1 }}>{matrix.name}</span>
-      <button onClick={() => { setDraft(matrix); setEditing(true); }} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label={`Edit matrix ${matrix.number}`}>
+      <button onClick={() => { setDraft(matrix); setEditing(true); }} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label={`Edit matrix ${matrix.number}`}>
         <Pencil size={13} strokeWidth={1.75} />
       </button>
-      <button onClick={() => onRemove(matrix.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label={`Remove matrix ${matrix.number}`}>
+      <button onClick={() => onRemove(matrix.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label={`Remove matrix ${matrix.number}`}>
         <X size={13} strokeWidth={1.75} />
       </button>
     </div>
@@ -449,7 +449,7 @@ export function MatrixRow({ matrix, onSave, onRemove }) {
 // ---------------------------------------------------------------------------
 export function LrMainRoutingPanel({ lrMain, matrices, onChange }) {
   const selectedIds = Array.isArray(lrMain.matrixIds) ? lrMain.matrixIds : [];
-  const labelStyle = { fontSize: 9, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
+  const labelStyle = { fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
   function toggleMatrix(id) {
     const next = selectedIds.includes(id) ? selectedIds.filter((x) => x !== id) : [...selectedIds, id];
     onChange({ ...lrMain, matrixIds: next });
@@ -501,13 +501,13 @@ export function NewMatrixForm({ nextNumber, onAdd, onClose }) {
   const [number, setNumber] = useState(nextNumber);
   const [name, setName] = useState('');
   const inputStyle = { background: COLOR.void, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '8px 10px', color: COLOR.textPrimary, fontSize: 13, width: '100%' };
-  const labelStyle = { fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   return (
     <div style={{ background: COLOR.card, border: `1px solid ${COLOR.lineBright}`, borderRadius: 4, padding: 18, marginBottom: 14 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
         <div className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.05em' }}>Add matrix</div>
-        <button onClick={onClose} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textFaint }} aria-label="Close">
+        <button onClick={onClose} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textSubtle }} aria-label="Close">
           <X size={16} />
         </button>
       </div>
@@ -894,12 +894,12 @@ export function AudioModule({ show, actors, musicians, setShows, CAST_TYPE_ORDER
       <LrMainRoutingPanel lrMain={lrMain} matrices={matrices} onChange={saveLrMain} />
 
       <AudioSectionHeader label="OUTPUT PATCH" />
-      <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint, marginBottom: 12, maxWidth: 640 }}>
+      <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, marginBottom: 12, maxWidth: 640 }}>
         Where every Direct Out bus, matrix and L/R Main channel actually comes out — 8 ports on the board, 8 more on the stage box.
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 14 }}>
         <div style={{ background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4, padding: 14 }}>
-          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 10 }}>BOARD OUTPUTS</div>
+          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 10 }}>BOARD OUTPUTS</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {boardPorts.map((port) => {
               const assignment = portAssignments[port.id];
@@ -919,7 +919,7 @@ export function AudioModule({ show, actors, musicians, setShows, CAST_TYPE_ORDER
           </div>
         </div>
         <div style={{ background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4, padding: 14 }}>
-          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 10 }}>STAGE BOX OUTPUTS</div>
+          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 10 }}>STAGE BOX OUTPUTS</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {stagePorts.map((port) => {
               const assignment = portAssignments[port.id];
@@ -940,7 +940,7 @@ export function AudioModule({ show, actors, musicians, setShows, CAST_TYPE_ORDER
         </div>
       </div>
       {!lrIsDirect && (
-        <div className="td-body" style={{ fontSize: 11, color: COLOR.textFaint, marginTop: 8 }}>
+        <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, marginTop: 8 }}>
           L/R Main is routed into {describeLrMainDestination(lrMain, matrices)} above, so it no longer appears as its own output-patch source.
         </div>
       )}

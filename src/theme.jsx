@@ -4,7 +4,9 @@ import React from 'react';
 // DESIGN TOKENS AND GLOBAL TYPE
 //
 // Lifted out of TechDeskDashboard.jsx so every module can reach the palette
-// without importing the whole app. FONTS stays a component because it injects
+// without importing the whole app. Values mirror src/upstage.css (the Upstage
+// Systems tokens); tools/check-tokens.mjs fails the build if they drift.
+// FONTS stays a component because it injects
 // the font @import and the cue-light keyframes once, where the shell renders it.
 // ---------------------------------------------------------------------------
 
@@ -19,8 +21,14 @@ export const COLOR = {
   textPrimary: '#EDEFF2',
   textMuted: '#8A94A3',
   textFaint: '#5B6472',
+  // Text role between muted and faint. textFaint is 3.2:1 on void and 2.8:1 on
+  // cards — borders, disabled states and decoration only. This clears 4.5:1.
+  textSubtle: '#808A99',
   amber: '#E8A33D',
   amberDim: '#5A4426',
+  // Upstage second accent: open / live / yours. Amber stays for actions, focus, attention.
+  signal: '#00A8E8',
+  red: '#C4553E',
   green: '#4CAF6D',
   greenDim: '#254A32',
   slate: '#6B7480',
@@ -29,7 +37,7 @@ export const COLOR = {
 
 export const FONTS = (
   <style>{`
-    @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+    /* Fonts are self-hosted and declared in upstage.css (imported in main.jsx). */
 
     .td-display { font-family: 'Oswald', sans-serif; text-transform: uppercase; }
     .td-body { font-family: 'Inter', sans-serif; }

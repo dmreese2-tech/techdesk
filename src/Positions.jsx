@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { byName, positionList } from './shared.jsx';
+import { COLOR } from './theme.jsx';
 
 // ---------------------------------------------------------------------------
 // POSITIONS — company-level job titles for crew, band and staff, so the same
@@ -12,19 +13,6 @@ import { byName, positionList } from './shared.jsx';
 // be standing in for, before they were folded into positions under Band.
 // ---------------------------------------------------------------------------
 
-const COLOR = {
-  void: '#0B0E11',
-  panel: '#12161B',
-  card: '#181D24',
-  line: '#2A323C',
-  lineBright: '#3C4A58',
-  textPrimary: '#EDEFF2',
-  textMuted: '#8A94A3',
-  textFaint: '#5B6472',
-  amber: '#E8A33D',
-  green: '#4CAF60',
-};
-
 const inputStyle = {
   background: COLOR.void,
   border: `1px solid ${COLOR.line}`,
@@ -36,7 +24,7 @@ const inputStyle = {
 };
 
 const sectionTitle = { fontSize: 13, color: COLOR.textPrimary, letterSpacing: '0.05em' };
-const sectionNote = { fontSize: 11.5, color: COLOR.textFaint, marginTop: 4, marginBottom: 12, maxWidth: 720 };
+const sectionNote = { fontSize: 11.5, color: COLOR.textSubtle, marginTop: 4, marginBottom: 12, maxWidth: 720 };
 
 function smallButton(enabled) {
   return {
@@ -120,14 +108,14 @@ export function PositionsPanel({ positions, setPositions, departments = {}, depa
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 14, alignItems: 'start', maxWidth: 1642 }}>
         {POSITION_KINDS.map(({ key, label, note, placeholder }) => (
           <div key={key} style={{ background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4, padding: 14 }}>
-            <div className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em' }}>
+            <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>
               {label.toUpperCase()}
             </div>
-            <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint, margin: '4px 0 10px' }}>{note}</div>
+            <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, margin: '4px 0 10px' }}>{note}</div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 10 }}>
               {list(key).length === 0 ? (
-                <div className="td-body" style={{ fontSize: 12, color: COLOR.textFaint }}>None yet.</div>
+                <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle }}>None yet.</div>
               ) : (
                 list(key).map((position) => (
                   <div key={position.name} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -159,7 +147,7 @@ export function PositionsPanel({ positions, setPositions, departments = {}, depa
                       className="td-focusable"
                       onClick={() => remove(key, position.name)}
                       aria-label={`Remove ${position.name}`}
-                      style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 13, cursor: 'pointer', padding: '0 4px' }}
+                      style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 13, cursor: 'pointer', padding: '0 4px' }}
                     >
                       ×
                     </button>
@@ -193,10 +181,10 @@ export function PositionsPanel({ positions, setPositions, departments = {}, depa
             standing working group's. */}
         {castEditor && (
           <div style={{ background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4, padding: 14 }}>
-            <div className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em' }}>
+            <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>
               CAST POSITIONS
             </div>
-            <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint, margin: '4px 0 10px' }}>
+            <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, margin: '4px 0 10px' }}>
               How actors are grouped on a cast list: Lead, Ensemble, Understudy.
             </div>
             {castEditor}

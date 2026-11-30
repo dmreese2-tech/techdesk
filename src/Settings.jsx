@@ -68,11 +68,11 @@ export function TaxonomyEditor({ title, note, map, order, setMap, setOrder, defa
   return (
     <div style={bare ? undefined : { border: `1px solid ${COLOR.line}`, borderRadius: 4, padding: '12px 14px' }}>
       {!bare && (
-        <div className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: note ? 4 : 10 }}>
+        <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: note ? 4 : 10 }}>
           {title.toUpperCase()}
         </div>
       )}
-      {!bare && note && <div className="td-body" style={{ fontSize: 10.5, color: COLOR.textFaint, marginBottom: 10, lineHeight: 1.4 }}>{note}</div>}
+      {!bare && note && <div className="td-body" style={{ fontSize: 10.5, color: COLOR.textSubtle, marginBottom: 10, lineHeight: 1.4 }}>{note}</div>}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10 }}>
         {sortKeysByLabel(map, order.filter((key) => map[key])).map((key) => {
@@ -118,7 +118,7 @@ export function TaxonomyEditor({ title, note, map, order, setMap, setOrder, defa
                   <button
                     onClick={() => { setEditingKey(key); setLabelDraft(entry.label); }}
                     className="td-focusable"
-                    style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }}
+                    style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }}
                     aria-label={`Rename ${entry.label}`}
                   >
                     <Pencil size={11} />
@@ -126,7 +126,7 @@ export function TaxonomyEditor({ title, note, map, order, setMap, setOrder, defa
                   <button
                     onClick={() => removeEntry(key)}
                     className="td-focusable"
-                    style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }}
+                    style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }}
                     aria-label={`Remove ${entry.label}`}
                   >
                     <X size={12} />
@@ -137,7 +137,7 @@ export function TaxonomyEditor({ title, note, map, order, setMap, setOrder, defa
           );
         })}
         {order.filter((key) => map[key]).length === 0 && (
-          <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint }}>Nothing here yet.</div>
+          <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle }}>Nothing here yet.</div>
         )}
       </div>
 
@@ -256,7 +256,7 @@ export function DepartmentsEditor({ map, order, setMap, setOrder, defaultIcon })
   // Alphabetical. There is no way to hand-order departments, so insertion
   // order was arbitrary — and thirteen of them in arbitrary order is a hunt.
   const visible = sortKeysByLabel(map, order.filter((key) => map[key]));
-  const headerCell = { fontSize: 9.5, color: COLOR.textFaint, letterSpacing: '0.08em' };
+  const headerCell = { fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.08em' };
   // 14px gaps, not 8: the focus ring is drawn outside the control and would
   // otherwise land on the neighbour. The trailing 30px column separates the
   // remove button from the stock toggle — "change a flag" and "delete a
@@ -354,7 +354,7 @@ export function DepartmentsEditor({ map, order, setMap, setOrder, defaultIcon })
               <button
                 onClick={() => removeEntry(key)}
                 className="td-focusable"
-                style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }}
+                style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }}
                 aria-label={`Remove ${entry.label}`}
               >
                 <X size={12} />
@@ -363,7 +363,7 @@ export function DepartmentsEditor({ map, order, setMap, setOrder, defaultIcon })
           );
         })}
         {visible.length === 0 && (
-          <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint }}>No departments yet.</div>
+          <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle }}>No departments yet.</div>
         )}
       </div>
 
@@ -513,7 +513,7 @@ export function CompanyLogoPanel({ orgLogo, setOrgLogo, sectionTitle, sectionNot
           {orgLogo ? (
             <img src={orgLogo} alt="Company logo" style={{ maxHeight: 36, maxWidth: 180, width: 'auto', display: 'block' }} />
           ) : (
-            <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.textFaint, letterSpacing: '0.08em' }}>NO LOGO</span>
+            <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle, letterSpacing: '0.08em' }}>NO LOGO</span>
           )}
         </div>
 
@@ -548,7 +548,7 @@ export function CompanyLogoPanel({ orgLogo, setOrgLogo, sectionTitle, sectionNot
 function SettingCard({ label, children }) {
   return (
     <div style={{ background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4, padding: '11px 13px' }}>
-      <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.textFaint, letterSpacing: '0.08em', marginBottom: 8 }}>
+      <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.08em', marginBottom: 8 }}>
         {label.toUpperCase()}
       </div>
       {children}
@@ -564,15 +564,15 @@ function ChipEditor({ label, note, items, onRemove, value, setValue, onAdd, plac
   return (
     <div>
       {label && (
-        <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.textFaint, letterSpacing: '0.08em', marginBottom: 3 }}>
+        <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.08em', marginBottom: 3 }}>
           {label.toUpperCase()}
         </div>
       )}
-      <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint, marginBottom: 9 }}>{note}</div>
+      <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, marginBottom: 9 }}>{note}</div>
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
         {sorted.length === 0 && (
-          <span className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint }}>None yet.</span>
+          <span className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle }}>None yet.</span>
         )}
         {sorted.map((item) => (
           <span
@@ -584,7 +584,7 @@ function ChipEditor({ label, note, items, onRemove, value, setValue, onAdd, plac
             <button
               onClick={() => onRemove(item)}
               className="td-focusable"
-              style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }}
+              style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }}
               aria-label={`Remove ${item}`}
             >
               <X size={12} />
@@ -643,7 +643,7 @@ function PlacesEditor({ venues, setVenues, note }) {
     fontSize: 12.5,
     width: '100%',
   };
-  const fieldLabel = { fontSize: 9, color: COLOR.textFaint, letterSpacing: '0.06em', marginBottom: 4, display: 'block' };
+  const fieldLabel = { fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.06em', marginBottom: 4, display: 'block' };
 
   function addPlace() {
     const name = newName.trim();
@@ -663,10 +663,10 @@ function PlacesEditor({ venues, setVenues, note }) {
 
   return (
     <div>
-      <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint, marginBottom: 10 }}>{note}</div>
+      <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, marginBottom: 10 }}>{note}</div>
 
       {places.length === 0 && (
-        <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint, marginBottom: 10 }}>None yet.</div>
+        <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, marginBottom: 10 }}>None yet.</div>
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
@@ -686,16 +686,16 @@ function PlacesEditor({ venues, setVenues, note }) {
                   <MapPin size={12} color={hasAddress(place) ? COLOR.blueprint : COLOR.textFaint} strokeWidth={1.75} />
                   <span className="td-body" style={{ fontSize: 13, color: COLOR.textPrimary, fontWeight: 500 }}>{place.name}</span>
                   {!hasAddress(place) && (
-                    <span className="td-mono" style={{ fontSize: 9, color: COLOR.textFaint, letterSpacing: '0.04em' }}>NO ADDRESS</span>
+                    <span className="td-mono" style={{ fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.04em' }}>NO ADDRESS</span>
                   )}
                 </button>
                 {line && !open && (
-                  <span className="td-body" style={{ fontSize: 11, color: COLOR.textFaint, flexBasis: '100%' }}>{line}</span>
+                  <span className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, flexBasis: '100%' }}>{line}</span>
                 )}
                 <button
                   onClick={() => removePlace(place.name)}
                   className="td-focusable"
-                  style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }}
+                  style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }}
                   aria-label={`Remove ${place.name}`}
                 >
                   <X size={13} />
@@ -737,7 +737,7 @@ function PlacesEditor({ venues, setVenues, note }) {
                       onChange={(e) => updatePlace(place.name, 'notes', e.target.value)}
                       placeholder="Load-in via the alley door on the north side. Cast parking in the rear lot."
                     />
-                    <div className="td-body" style={{ fontSize: 10.5, color: COLOR.textFaint, marginTop: 4 }}>
+                    <div className="td-body" style={{ fontSize: 10.5, color: COLOR.textSubtle, marginTop: 4 }}>
                       Shown on every schedule entry at this place.
                     </div>
                   </div>
@@ -746,7 +746,7 @@ function PlacesEditor({ venues, setVenues, note }) {
                       Check this address on a map
                     </a>
                   )}
-                  <div className="td-body" style={{ fontSize: 10.5, color: COLOR.textFaint, lineHeight: 1.5 }}>
+                  <div className="td-body" style={{ fontSize: 10.5, color: COLOR.textSubtle, lineHeight: 1.5 }}>
                     A place is referred to by its name, so renaming one is not offered here — productions and schedule
                     entries pointing at the old name would stop resolving. Add the new name, repoint what uses it, then
                     remove the old one.
@@ -868,7 +868,7 @@ export function SettingsModule({
   // the two are capped separately rather than the whole page being pinned to
   // the width of its longest paragraph.
   const PROSE = 720;
-  const sectionNote = { fontSize: 12.5, color: COLOR.textFaint, marginBottom: 14, maxWidth: PROSE };
+  const sectionNote = { fontSize: 12.5, color: COLOR.textSubtle, marginBottom: 14, maxWidth: PROSE };
 
   const sectionHeader = (Icon, title, note) => (
     <>
@@ -925,7 +925,7 @@ export function SettingsModule({
                 onClick={() => navigator.clipboard && inviteCode && navigator.clipboard.writeText(inviteCode)}
                 className="td-focusable"
                 title="Copy the code"
-                style={{ background: 'transparent', color: COLOR.textFaint, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '5px 9px', fontSize: 11, cursor: 'pointer' }}
+                style={{ background: 'transparent', color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '5px 9px', fontSize: 11, cursor: 'pointer' }}
               >
                 Copy
               </button>
@@ -941,7 +941,7 @@ export function SettingsModule({
                 </button>
               )}
             </div>
-            <div className="td-body" style={{ fontSize: 11, color: COLOR.textFaint, marginTop: 8, lineHeight: 1.45 }}>
+            <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, marginTop: 8, lineHeight: 1.45 }}>
               Give this to teammates so they can join <strong>{orgName}</strong> from "Join existing". Rotating it stops
               the old one working immediately, which is the point of having one.
             </div>
@@ -965,7 +965,7 @@ export function SettingsModule({
                 </select>
                 {/* The explanation was inside the option label, where a card
                     this narrow cut it in half. */}
-                <div className="td-body" style={{ fontSize: 11, color: COLOR.textFaint, marginTop: 7, lineHeight: 1.45 }}>
+                <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, marginTop: 7, lineHeight: 1.45 }}>
                   {inviteTier === 'staff' ? 'Reads the whole company.' : 'Reads only what concerns them.'}
                 </div>
               </>

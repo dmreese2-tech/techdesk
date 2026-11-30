@@ -146,7 +146,7 @@ export function PermissionDeniedToast({ message, onDismiss }) {
       <button
         onClick={onDismiss}
         className="td-focusable"
-        style={{ background: 'transparent', border: 'none', color: COLOR.textFaint, cursor: 'pointer', fontSize: 12 }}
+        style={{ background: 'transparent', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', fontSize: 12 }}
       >
         Dismiss
       </button>

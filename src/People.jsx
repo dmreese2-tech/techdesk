@@ -132,7 +132,7 @@ function RoleRows({ rows, setRows, roleLabel, rolePlaceholder, roleOptions, cate
               onClick={() => removeRow(i)}
               className="td-focusable"
               aria-label={`Remove role ${i + 1}`}
-              style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', padding: '7px 2px' }}
+              style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', padding: '7px 2px' }}
             >
               <X size={14} />
             </button>
@@ -170,7 +170,7 @@ export function PeopleSignIn({ personLabel, roleLabel, rolePlaceholder, roleOpti
     color: COLOR.textPrimary,
     fontSize: 13,
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   if (currentUser && currentAssignment) {
     return (
@@ -188,14 +188,14 @@ export function PeopleSignIn({ personLabel, roleLabel, rolePlaceholder, roleOpti
       >
         <span className="td-body" style={{ fontSize: 13, color: COLOR.textPrimary }}>
           Signed in as <strong>{currentUser.name}</strong>
-          <span className="td-mono" style={{ fontSize: 11, color: COLOR.textFaint, marginLeft: 8 }}>
+          <span className="td-mono" style={{ fontSize: 11, color: COLOR.textSubtle, marginLeft: 8 }}>
             {currentAssignment.roleTitle} · {categoryMap[currentAssignment.category]?.label} · {show.title}
           </span>
         </span>
         <button
           onClick={() => setCurrentUserId(null)}
           className="td-focusable"
-          style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 11.5, cursor: 'pointer', textDecoration: 'underline' }}
+          style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer', textDecoration: 'underline' }}
         >
           Not you? Sign out
         </button>
@@ -317,7 +317,7 @@ export function PeopleSignIn({ personLabel, roleLabel, rolePlaceholder, roleOpti
             <button
               onClick={() => setStep('name')}
               className="td-focusable"
-              style={{ background: 'transparent', color: COLOR.textFaint, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '8px 16px', fontSize: 12, cursor: 'pointer' }}
+              style={{ background: 'transparent', color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '8px 16px', fontSize: 12, cursor: 'pointer' }}
             >
               Back
             </button>
@@ -356,7 +356,7 @@ function PersonEditForm({ person, assignment, show, shows, categoryMap, category
     fontSize: 12.5,
     width: '100%',
   };
-  const labelStyle = { fontSize: 9, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
+  const labelStyle = { fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
 
   function save() {
     setPeople((prev) =>
@@ -441,7 +441,7 @@ function PersonEditForm({ person, assignment, show, shows, categoryMap, category
             {history.map((a) => {
               const s = shows.find((sh) => sh.id === a.showId);
               return (
-                <span key={a.id} className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '3px 8px' }}>
+                <span key={a.id} className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '3px 8px' }}>
                   {s ? s.title : a.showId} — {a.roleTitle}
                 </span>
               );
@@ -461,7 +461,7 @@ function PersonEditForm({ person, assignment, show, shows, categoryMap, category
         <button
           onClick={onDone}
           className="td-focusable"
-          style={{ background: 'transparent', color: COLOR.textFaint, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '6px 14px', fontSize: 11.5, cursor: 'pointer' }}
+          style={{ background: 'transparent', color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '6px 14px', fontSize: 11.5, cursor: 'pointer' }}
         >
           Cancel
         </button>
@@ -548,7 +548,7 @@ export function PeopleRosterRow({ person, assignment: assignmentProp, show, show
       <div style={{ minWidth: 0, flex: '0 1 auto' }}>
         <div className="td-body" style={{ fontSize: 13.5, color: COLOR.textPrimary, fontWeight: 500, ...truncate }}>{person.name}</div>
         {show && (
-          <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.textFaint, marginTop: 2, fontStyle: assignment ? 'normal' : 'italic', ...truncate }}>
+          <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle, marginTop: 2, fontStyle: assignment ? 'normal' : 'italic', ...truncate }}>
             {assignment ? assignment.roleTitle : `Not on ${show.title}`}
           </div>
         )}
@@ -575,12 +575,12 @@ export function PeopleRosterRow({ person, assignment: assignmentProp, show, show
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
         {person.phone && (
-          <a href={`tel:${person.phone}`} className="td-focusable" style={{ color: COLOR.textFaint }} aria-label={`Call ${person.name}`}>
+          <a href={`tel:${person.phone}`} className="td-focusable" style={{ color: COLOR.textSubtle }} aria-label={`Call ${person.name}`}>
             <Phone size={13} strokeWidth={1.75} />
           </a>
         )}
         {person.email ? (
-          <a href={`mailto:${person.email}`} className="td-focusable" style={{ color: COLOR.textFaint }} aria-label={`Email ${person.name}`}>
+          <a href={`mailto:${person.email}`} className="td-focusable" style={{ color: COLOR.textSubtle }} aria-label={`Email ${person.name}`}>
             <Mail size={13} strokeWidth={1.75} />
           </a>
         ) : (
@@ -615,7 +615,7 @@ export function PeopleRosterRow({ person, assignment: assignmentProp, show, show
           <Trash2 size={13} strokeWidth={1.75} />
         </button>
         {!show || assignment ? (
-          <button onClick={startEdit} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label={`Edit ${person.name}`}>
+          <button onClick={startEdit} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label={`Edit ${person.name}`}>
             <Pencil size={13} strokeWidth={1.75} />
           </button>
         ) : (
@@ -837,7 +837,7 @@ function PeopleTableRow({ person, assignment: assignmentProp, show, shows, categ
               {person.phone}
             </a>
           ) : (
-            <span className="td-mono" style={{ fontSize: 11.5, color: COLOR.textFaint }}>—</span>
+            <span className="td-mono" style={{ fontSize: 11.5, color: COLOR.textSubtle }}>—</span>
           )}
         </td>
         <td style={cellStyle}>
@@ -868,7 +868,7 @@ function PeopleTableRow({ person, assignment: assignmentProp, show, shows, categ
         )}
         {!show && (
           <td style={cellStyle}>
-            <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.textFaint }}>
+            <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle }}>
               {history.length ? `${history.length} show${history.length === 1 ? '' : 's'}` : '—'}
             </span>
           </td>
@@ -896,7 +896,7 @@ function PeopleTableRow({ person, assignment: assignmentProp, show, shows, categ
               <Trash2 size={13} strokeWidth={1.75} />
             </button>
             {!show || assignment ? (
-              <button onClick={() => setEditing(true)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label={`Edit ${person.name}`}>
+              <button onClick={() => setEditing(true)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label={`Edit ${person.name}`}>
                 <Pencil size={13} strokeWidth={1.75} />
               </button>
             ) : (
@@ -961,7 +961,7 @@ export function PeopleTable({ people, show, shows, categoryMap, categoryOrder, r
     padding: '7px 8px',
     fontSize: 9.5,
     letterSpacing: '0.06em',
-    color: COLOR.textFaint,
+    color: COLOR.textSubtle,
     borderBottom: `1px solid ${COLOR.lineBright}`,
     whiteSpace: 'nowrap',
   };
@@ -1045,7 +1045,7 @@ export function NewPersonForm({ show, personLabel, roleLabel, rolePlaceholder, r
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   return (
     <div style={{ background: COLOR.card, border: `1px solid ${COLOR.lineBright}`, borderRadius: 4, padding: 18, marginBottom: 20 }}>
@@ -1053,7 +1053,7 @@ export function NewPersonForm({ show, personLabel, roleLabel, rolePlaceholder, r
         <div className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.05em' }}>
           {show ? `Add to ${show.title}` : `Add to ${personLabel} list`}
         </div>
-        <button onClick={onClose} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textFaint }} aria-label="Close">
+        <button onClick={onClose} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textSubtle }} aria-label="Close">
           <X size={16} />
         </button>
       </div>
@@ -1090,7 +1090,7 @@ export function NewPersonForm({ show, personLabel, roleLabel, rolePlaceholder, r
 
       {show && <AudioOptionsFields audioOptions={audioOptions} value={audioFields} onChange={setAudioFields} />}
 
-      <div className="td-body" style={{ fontSize: 11, color: COLOR.textFaint, marginTop: 12 }}>
+      <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, marginTop: 12 }}>
         {show
           ? `If this name matches someone already on the ${personLabel} list, this just adds them to ${show.title} — it won't create a duplicate person.`
           : 'Adds a baseline entry with no show assigned yet. Pick a show later to give them a role.'}
@@ -1210,7 +1210,7 @@ export function PeopleModule({ show, shows, people, setPeople, currentUserId, se
           setCurrentUserId={setCurrentUserId}
         />
       ) : (
-        <div className="td-body" style={{ fontSize: 12, color: COLOR.textFaint, marginBottom: 16 }}>
+        <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginBottom: 16 }}>
           No show selected — showing the full {personLabel} list. Pick a show from the sidebar to sign in or assign roles here.
         </div>
       )}

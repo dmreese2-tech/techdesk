@@ -33,7 +33,7 @@ export function SetPieceForm({ show, inventory, setInventory, locations, initial
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   function addComponent() {
     setComponents((prev) => [...prev, { id: `spc${Date.now()}`, inventoryItemId: inventory[0]?.id || '', qtyPerUnit: 1 }]);
@@ -91,7 +91,7 @@ export function SetPieceForm({ show, inventory, setInventory, locations, initial
         <div className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.05em' }}>
           {initial ? 'Edit set piece' : 'Add set piece'}
         </div>
-        <button onClick={onCancel} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textFaint }} aria-label="Close">
+        <button onClick={onCancel} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textSubtle }} aria-label="Close">
           <X size={16} />
         </button>
       </div>
@@ -131,7 +131,7 @@ export function SetPieceForm({ show, inventory, setInventory, locations, initial
             <Plus size={12} /> Add component
           </button>
         </div>
-        <div className="td-body" style={{ fontSize: 11, color: COLOR.textFaint, marginBottom: 10 }}>
+        <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, marginBottom: 10 }}>
           Qty is per unit — with {quantity > 1 ? `${quantity} needed, ` : ''}totals are shown once saved. Building something new? Add it to inventory right from here so it's tracked after the show.
         </div>
         {components.length > 0 && (
@@ -163,7 +163,7 @@ export function SetPieceForm({ show, inventory, setInventory, locations, initial
                     >
                       Create & link
                     </button>
-                    <button onClick={() => setCreatingItemFor(null)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 11.5, cursor: 'pointer' }}>
+                    <button onClick={() => setCreatingItemFor(null)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer' }}>
                       Cancel
                     </button>
                   </div>
@@ -185,7 +185,7 @@ export function SetPieceForm({ show, inventory, setInventory, locations, initial
                   >
                     <Plus size={13} />
                   </button>
-                  <button onClick={() => removeComponent(c.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label="Remove component">
+                  <button onClick={() => removeComponent(c.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label="Remove component">
                     <X size={14} />
                   </button>
                 </div>
@@ -228,7 +228,7 @@ export function SetPieceForm({ show, inventory, setInventory, locations, initial
         <button
           onClick={onCancel}
           className="td-focusable"
-          style={{ background: 'transparent', color: COLOR.textFaint, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '9px 16px', fontSize: 12, cursor: 'pointer' }}
+          style={{ background: 'transparent', color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '9px 16px', fontSize: 12, cursor: 'pointer' }}
         >
           Cancel
         </button>
@@ -247,15 +247,15 @@ export function SetPieceCard({ piece, inventory, onEdit, onRemove, onStatusChang
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
         <div>
           <div className="td-display" style={{ fontSize: 16, color: COLOR.textPrimary, letterSpacing: '0.02em' }}>
-            {piece.name}{piece.quantity > 1 ? <span className="td-mono" style={{ fontSize: 12, color: COLOR.textFaint, marginLeft: 6 }}>× {piece.quantity}</span> : null}
+            {piece.name}{piece.quantity > 1 ? <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, marginLeft: 6 }}>× {piece.quantity}</span> : null}
           </div>
           {piece.description && <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textMuted, marginTop: 4 }}>{piece.description}</div>}
         </div>
         <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
-          <button onClick={onEdit} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label={`Edit ${piece.name}`}>
+          <button onClick={onEdit} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label={`Edit ${piece.name}`}>
             <Pencil size={13} />
           </button>
-          <button onClick={onRemove} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label={`Remove ${piece.name}`}>
+          <button onClick={onRemove} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label={`Remove ${piece.name}`}>
             <X size={13} />
           </button>
         </div>
@@ -294,7 +294,7 @@ export function SetPieceCard({ piece, inventory, onEdit, onRemove, onStatusChang
                 <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.blueprint, flex: 1 }}>
                   {item ? `${item.assetNo} — ${item.name}` : 'Unknown item'}
                 </span>
-                <span className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint }}>
+                <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }}>
                   {c.qtyPerUnit}{piece.quantity > 1 ? ` × ${piece.quantity} = ${total}` : ''}
                 </span>
               </div>
@@ -303,7 +303,7 @@ export function SetPieceCard({ piece, inventory, onEdit, onRemove, onStatusChang
         </div>
       )}
 
-      {piece.notes && <div className="td-body" style={{ fontSize: 12, color: COLOR.textFaint, marginTop: 10, lineHeight: 1.5 }}>{piece.notes}</div>}
+      {piece.notes && <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 10, lineHeight: 1.5 }}>{piece.notes}</div>}
       <ReferenceImages
         orgId={orgId}
         showId={show.id}
