@@ -226,6 +226,8 @@ import { PropsModule } from './Props.jsx';
 import { CostumesModule } from './Costumes.jsx';
 import { LinksModule } from './Links.jsx';
 import { AvailabilityModule } from './Availability.jsx';
+import CrewHome from './CrewHome.jsx';
+import { isCrewOnly } from './crewHome.js';
 import { StubPanel } from './ui.jsx';
 
 
@@ -693,6 +695,29 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, orgId, active]);
 
+  // People who can edit nothing get the crew home (open calls, my calls,
+  // availability) instead of the manager's dashboard. They can still open the
+  // full app from the Me tab; that choice lasts for the browser session.
+  const [fullApp, setFullApp] = useState(() => {
+    try { return window.sessionStorage.getItem('td-full-app') === '1'; } catch { return false; }
+  });
+  const chooseFullApp = (on) => {
+    setFullApp(on);
+    try { window.sessionStorage.setItem('td-full-app', on ? '1' : '0'); } catch { /* private mode: lasts until reload */ }
+  };
+  const crewOnly = isCrewOnly({ isAdmin, canWrite, canManageRoster });
+  // Hydration finishes before the permission answers arrive. Without waiting,
+  // crew would see the manager's dashboard for a moment and then be switched
+  // to their own view. Wait for both answers, but never longer than a few
+  // seconds: if one never comes, the familiar dashboard is the safe fallback.
+  const [permsWaited, setPermsWaited] = useState(false);
+  useEffect(() => {
+    if (!hydrated) return undefined;
+    const t = setTimeout(() => setPermsWaited(true), 4000);
+    return () => clearTimeout(t);
+  }, [hydrated]);
+  const permsPending = hydrated && !permsWaited && (isAdmin === null || canWrite === null);
+
   async function handleSaveAvailability(row) {
     const saved = await saveAvailabilityRow(orgId, row);
     setAvailability((prev) => ({
@@ -935,7 +960,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     return <NoProductions personName={me.name} onSignOut={onSignOut} />;
   }
 
-  if (!hydrated) {
+  if (!hydrated || permsPending) {
     return (
       <div style={{ minHeight: '100vh', background: COLOR.void, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {FONTS}
@@ -946,10 +971,47 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     );
   }
 
+  if (crewOnly && !fullApp) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: COLOR.void }}>
+        {FONTS}
+        <TopBar orgId={orgId} section="crew" orgLogo={orgLogo} />
+        <ClaimBanner orgId={orgId} />
+        <CrewHome
+          shows={shows}
+          rosters={{ crew, actors, staff, musicians }}
+          venues={venues}
+          inventory={inventory}
+          taxonomies={{ castTypes: castTypes || {}, castTypeOrder: castTypeOrder || [], departments: departments || {}, departmentOrder: departmentOrder || [] }}
+          me={me}
+          myUserId={authUserId}
+          availability={availability.ready === false ? null : availability.rows}
+          onSaveAvailability={handleSaveAvailability}
+          onDeleteAvailability={handleDeleteAvailability}
+          onSignUp={handleSignUp}
+          onWithdraw={handleWithdraw}
+          onOpenFullApp={() => chooseFullApp(true)}
+          onSignOut={onSignOut}
+          onChangeCompany={onChangeCompany}
+        />
+      </div>
+    );
+  }
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: COLOR.void }}>
       {FONTS}
       <TopBar orgId={orgId} section={active} orgLogo={orgLogo} />
+      {crewOnly && (
+        <button
+          type="button"
+          className="td-focusable"
+          onClick={() => chooseFullApp(false)}
+          style={{ background: COLOR.panel, color: COLOR.amber, border: 'none', borderBottom: `1px solid ${COLOR.line}`, minHeight: 44, fontSize: 13, cursor: 'pointer', textAlign: 'left', padding: '0 16px' }}
+        >
+          ← Back to crew view
+        </button>
+      )}
       <ClaimBanner orgId={orgId} />
       <PermissionDeniedToast message={deniedMessage} onDismiss={() => setDeniedMessage('')} />
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
