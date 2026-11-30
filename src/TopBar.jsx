@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { ExternalLink, HelpCircle, MessageSquare, X } from 'lucide-react';
+import { Download, ExternalLink, HelpCircle, MessageSquare, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { supabase } from './supabaseClient.js';
 import appMark from './assets/brand/techdesk-mark-on-dark.svg';
+import { useInstall } from './pwa.js';
 
 // ---------------------------------------------------------------------------
 // TOP BAR
@@ -83,6 +84,7 @@ const HELP_SECTIONS = [
 export function TopBar({ orgId, section, orgLogo }) {
   const [orgName, setOrgName] = useState('');
   const [help, setHelp] = useState(false);
+  const install = useInstall();
 
   useEffect(() => {
     let cancelled = false;
@@ -169,6 +171,18 @@ export function TopBar({ orgId, section, orgLogo }) {
 
       {help && (
         <Panel title="Help" onClose={() => setHelp(false)}>
+          {!install.standalone && (install.canPrompt || install.ios) && (
+            <div style={{ marginBottom: 16 }}>
+              <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.blueprint, letterSpacing: '0.08em', marginBottom: 5 }}>INSTALL THE APP</div>
+              {install.canPrompt ? (
+                <button type="button" className="td-focusable" onClick={install.prompt} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44, padding: '0 14px', background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: "'Inter', sans-serif" }}>
+                  <Download size={14} aria-hidden /> Install Tech Desk on this device
+                </button>
+              ) : (
+                <div className="td-body" style={{ fontSize: 13, color: COLOR.textMuted, lineHeight: 1.55 }}>Tap the Share button in Safari, then “Add to Home Screen”.</div>
+              )}
+            </div>
+          )}
           {HELP_SECTIONS.map((s) => (
             <div key={s.heading} style={{ marginBottom: 16 }}>
               <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.blueprint, letterSpacing: '0.08em', marginBottom: 5 }}>{s.heading.toUpperCase()}</div>

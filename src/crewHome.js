@@ -178,3 +178,13 @@ export function savedAgo(savedAtIso, nowMs) {
   const days = Math.floor(hours / 24);
   return `${days} day${days === 1 ? '' : 's'} ago`;
 }
+
+// Should the "install the app" banner show on the Open calls tab?
+// Only where it can help and only once: a phone-width screen, not already
+// installed, not dismissed before, and a way to actually install — the browser
+// offered a prompt, or it is iOS (where the instruction is the install). On a
+// desktop browser with no prompt there is nothing useful to say, so say nothing.
+export function shouldNudgeInstall({ standalone, narrow, dismissed, canPrompt, ios }) {
+  if (standalone || dismissed || !narrow) return false;
+  return !!(canPrompt || ios);
+}
