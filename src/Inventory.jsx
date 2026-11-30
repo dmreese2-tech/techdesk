@@ -73,7 +73,7 @@ export function ItemCard({ item, shows, onOpen, INVENTORY_CATEGORIES }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
             <Icon size={12.5} color={COLOR.textFaint} strokeWidth={1.75} />
-            <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textFaint, letterSpacing: '0.05em' }}>
+            <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>
               {String(category.label).toUpperCase()}
             </span>
           </div>
@@ -85,7 +85,7 @@ export function ItemCard({ item, shows, onOpen, INVENTORY_CATEGORIES }) {
         {item.name}
       </div>
 
-      <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.textFaint, marginTop: 6 }}>
+      <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle, marginTop: 6 }}>
         {item.location}
       </div>
 
@@ -115,7 +115,7 @@ export function ItemCard({ item, shows, onOpen, INVENTORY_CATEGORIES }) {
             })}
           </div>
         ) : (
-          <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.textFaint }}>General stock — not assigned to a show</div>
+          <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle }}>General stock — not assigned to a show</div>
         )}
       </div>
 
@@ -163,7 +163,7 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
     color: COLOR.textPrimary,
     fontSize: 12.5,
   };
-  const labelStyle = { fontSize: 9.5, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
+  const labelStyle = { fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
 
   const checkedOut = itemCheckedOut(item);
   const outOfService = itemOutOfService(item);
@@ -234,7 +234,7 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
           <span className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, letterSpacing: '0.06em' }}>{item.assetNo}</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
             <Icon size={13} color={COLOR.textFaint} strokeWidth={1.75} />
-            <span className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em' }}>
+            <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>
               {String(category.label).toUpperCase()}
             </span>
           </div>
@@ -273,7 +273,7 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
       ) : (
         <>
           <h2 className="td-display" style={{ fontSize: 22, color: COLOR.textPrimary, letterSpacing: '0.02em', margin: '10px 0 4px' }}>{item.name}</h2>
-          <div className="td-mono" style={{ fontSize: 11.5, color: COLOR.textFaint }}>{item.location}</div>
+          <div className="td-mono" style={{ fontSize: 11.5, color: COLOR.textSubtle }}>{item.location}</div>
         </>
       )}
 
@@ -309,8 +309,8 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
                 <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber, flex: 1 }}>
                   {s ? s.title : a.showId}{c ? ` · ${c.label} · ${formatShortDate(c.date)}` : ' · whole run'}
                 </span>
-                <span className="td-mono" style={{ fontSize: 11, color: COLOR.textFaint }}>×{a.qty}</span>
-                <button onClick={() => removeAssignment(a.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label="Remove assignment">
+                <span className="td-mono" style={{ fontSize: 11, color: COLOR.textSubtle }}>×{a.qty}</span>
+                <button onClick={() => removeAssignment(a.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label="Remove assignment">
                   <X size={13} />
                 </button>
               </div>
@@ -337,7 +337,7 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
           </select>
           <input className="td-focusable" type="number" min="1" value={newQty} onChange={(e) => setNewQty(e.target.value)} style={{ ...inputStyle, width: 56 }} />
           <button onClick={addAssignment} className="td-focusable" style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '7px 14px', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}>Add</button>
-          <button onClick={() => setAssigning(false)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 11.5, cursor: 'pointer' }}>Cancel</button>
+          <button onClick={() => setAssigning(false)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer' }}>Cancel</button>
         </div>
       ) : (
         shows.length > 0 && (
@@ -358,8 +358,8 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
                   {meta.label.toUpperCase()}
                 </span>
                 <span className="td-body" style={{ fontSize: 12, color: COLOR.textMuted, flex: 1 }}>{u.note || '—'}</span>
-                <span className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint }}>{formatShortDate(u.date)}</span>
-                <button onClick={() => removeUnit(u.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label="Remove unit record">
+                <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }}>{formatShortDate(u.date)}</span>
+                <button onClick={() => removeUnit(u.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label="Remove unit record">
                   <X size={13} />
                 </button>
               </div>
@@ -380,7 +380,7 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
           </select>
           <input className="td-focusable" value={unitNote} onChange={(e) => setUnitNote(e.target.value)} placeholder="What happened?" style={{ ...inputStyle, minWidth: 200 }} />
           <button onClick={addUnit} className="td-focusable" style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '7px 14px', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}>Log it</button>
-          <button onClick={() => setAddingUnit(false)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 11.5, cursor: 'pointer' }}>Cancel</button>
+          <button onClick={() => setAddingUnit(false)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer' }}>Cancel</button>
         </div>
       ) : (
         <button onClick={() => setAddingUnit(true)} className="td-focusable" style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '7px 14px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
@@ -427,11 +427,11 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
               {item.costPerUnit ? ` · $${totalInvestment.toLocaleString()} total` : ''}
             </span>
           </div>
-          <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.textFaint }}>
+          <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle }}>
             {item.purchaseDate ? `Purchased ${formatShortDate(item.purchaseDate)}` : 'No purchase date on file'}
             {item.purchaseSource ? ` from ${item.purchaseSource}` : ''}
           </div>
-          {item.purchaseNotes && <div className="td-body" style={{ fontSize: 12, color: COLOR.textFaint, marginTop: 2 }}>{item.purchaseNotes}</div>}
+          {item.purchaseNotes && <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 2 }}>{item.purchaseNotes}</div>}
         </div>
       )}
     </div>
@@ -454,14 +454,14 @@ export function NewItemForm({ show, locations, onAdd, onClose, INVENTORY_CATEGOR
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
   const sortedEntries = ((show && show.schedule) || []).slice().sort((a, b) => (a.date === b.date ? String(a.time || '').localeCompare(String(b.time || '')) : String(a.date).localeCompare(String(b.date))));
 
   return (
     <div style={{ background: COLOR.card, border: `1px solid ${COLOR.lineBright}`, borderRadius: 4, padding: 18, marginBottom: 20 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
         <div className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.05em' }}>Add inventory item</div>
-        <button onClick={onClose} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textFaint }} aria-label="Close">
+        <button onClick={onClose} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textSubtle }} aria-label="Close">
           <X size={16} />
         </button>
       </div>
@@ -527,7 +527,7 @@ export function NewItemForm({ show, locations, onAdd, onClose, INVENTORY_CATEGOR
         </div>
       )}
 
-      <div className="td-body" style={{ fontSize: 11, color: COLOR.textFaint, marginTop: 10 }}>
+      <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, marginTop: 10 }}>
         Gear can be assigned to more than one show later — this just sets its first assignment.
       </div>
 
@@ -634,7 +634,7 @@ export function InventoryModule({ show, shows, inventory, setInventory, location
         />
       </div>
       {!show && (
-        <div className="td-body" style={{ fontSize: 12, color: COLOR.textFaint, marginBottom: 16 }}>
+        <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginBottom: 16 }}>
           No show selected — adding general shop stock. Pick a show from the sidebar to pull gear for a specific production or call.
         </div>
       )}

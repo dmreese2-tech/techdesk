@@ -77,7 +77,7 @@ export function ShowCard({ show, isCurrent, onSetCurrent, onEdit }) {
               onClick={onEdit}
               title="Edit production"
               aria-label="Edit production"
-              style={{ background: 'none', border: 'none', padding: 0, marginRight: 2, cursor: 'pointer', color: COLOR.textFaint, display: 'flex' }}
+              style={{ background: 'none', border: 'none', padding: 0, marginRight: 2, cursor: 'pointer', color: COLOR.textSubtle, display: 'flex' }}
             >
               <Pencil size={13} />
             </button>
@@ -121,14 +121,14 @@ export function ShowCard({ show, isCurrent, onSetCurrent, onEdit }) {
         }}
       >
         <div>
-          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint, marginBottom: 3 }}>TODAY'S CALL</div>
+          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, marginBottom: 3 }}>TODAY'S CALL</div>
           <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textPrimary }}>{show.crewCallToday}</div>
         </div>
         <div style={{ textAlign: 'right' }}>
           <div className="td-mono" style={{ fontSize: 22, color: dtOpen >= 0 && dtOpen <= 7 ? COLOR.amber : COLOR.textPrimary, lineHeight: 1 }}>
             {dtOpen > 0 ? dtOpen : dtOpen === 0 ? 'OPENS' : '—'}
           </div>
-          <div className="td-mono" style={{ fontSize: 9, color: COLOR.textFaint, letterSpacing: '0.05em' }}>
+          <div className="td-mono" style={{ fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>
             {dtOpen > 0 ? 'DAYS TO OPEN' : dtOpen === 0 ? 'TONIGHT' : 'CLOSED'}
           </div>
         </div>
@@ -192,7 +192,7 @@ export function GetStarted({ steps, onGo, hasShow }) {
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
         <div>
           <div className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.05em' }}>Get started</div>
-          <div className="td-body" style={{ fontSize: 12, color: COLOR.textFaint, marginTop: 4 }}>
+          <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 4 }}>
             Build a show in this order and nothing has to be redone.
             {hasShow ? '' : ' Create a production below to unlock the show-specific steps.'}
           </div>
@@ -220,7 +220,7 @@ export function GetStarted({ steps, onGo, hasShow }) {
               </span>
               <span style={{ flex: 1 }}>
                 <span className="td-body" style={{ display: 'block', fontSize: 13, color: step.done ? COLOR.textMuted : COLOR.textPrimary }}>{step.label}</span>
-                <span className="td-body" style={{ display: 'block', fontSize: 11.5, color: COLOR.textFaint, marginTop: 2 }}>{step.note}</span>
+                <span className="td-body" style={{ display: 'block', fontSize: 11.5, color: COLOR.textSubtle, marginTop: 2 }}>{step.note}</span>
               </span>
             </button>
           ))}
@@ -248,13 +248,13 @@ export function EditShowForm({ show, venues, onSave, onClose }) {
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   return (
     <div style={{ background: COLOR.card, border: `1px solid ${COLOR.lineBright}`, borderRadius: 4, padding: 18, marginBottom: 20 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
         <div className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.05em' }}>Edit production</div>
-        <button onClick={onClose} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textFaint }} aria-label="Close">
+        <button onClick={onClose} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textSubtle }} aria-label="Close">
           <X size={16} />
         </button>
       </div>
@@ -347,13 +347,13 @@ export function NewShowForm({ venues, onAdd, onClose }) {
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   return (
     <div style={{ background: COLOR.card, border: `1px solid ${COLOR.lineBright}`, borderRadius: 4, padding: 18, marginBottom: 20 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
         <div className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.05em' }}>Add production</div>
-        <button onClick={onClose} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textFaint }} aria-label="Close">
+        <button onClick={onClose} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textSubtle }} aria-label="Close">
           <X size={16} />
         </button>
       </div>
@@ -376,7 +376,7 @@ export function NewShowForm({ venues, onAdd, onClose }) {
         </div>
       </div>
 
-      <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint, marginTop: 12 }}>
+      <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, marginTop: 12 }}>
         Load-in, rehearsals, and strike get built out in the Schedule section once this show is on the board.
       </div>
 

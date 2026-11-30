@@ -37,7 +37,7 @@ export function PropForm({ show, showActors, inventory, locations, characters, i
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   function pickInventoryItem(id) {
     setInventoryItemId(id);
@@ -69,7 +69,7 @@ export function PropForm({ show, showActors, inventory, locations, characters, i
         <div className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.05em' }}>
           {initial ? 'Edit prop need' : 'Add prop need'}
         </div>
-        <button onClick={onCancel} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textFaint }} aria-label="Close">
+        <button onClick={onCancel} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textSubtle }} aria-label="Close">
           <X size={16} />
         </button>
       </div>
@@ -203,7 +203,7 @@ export function PropForm({ show, showActors, inventory, locations, characters, i
         >
           {initial ? 'Save changes' : 'Add prop need'}
         </button>
-        <button onClick={onCancel} className="td-focusable" style={{ background: 'transparent', color: COLOR.textFaint, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '9px 16px', fontSize: 12, cursor: 'pointer' }}>
+        <button onClick={onCancel} className="td-focusable" style={{ background: 'transparent', color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '9px 16px', fontSize: 12, cursor: 'pointer' }}>
           Cancel
         </button>
       </div>
@@ -224,15 +224,15 @@ export function PropCard({ prop, show, showActors, inventory, onEdit, onRemove, 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
         <div>
           <div className="td-body" style={{ fontSize: 13, color: COLOR.textPrimary, fontWeight: 500 }}>{prop.description}</div>
-          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint, marginTop: 3 }}>
+          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, marginTop: 3 }}>
             {usedBy ? `Used by ${usedBy.name}` : 'Set prop'}
           </div>
         </div>
         <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-          <button onClick={onEdit} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label="Edit prop need">
+          <button onClick={onEdit} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label="Edit prop need">
             <Pencil size={12} />
           </button>
-          <button onClick={onRemove} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label="Remove prop need">
+          <button onClick={onRemove} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label="Remove prop need">
             <X size={13} />
           </button>
         </div>
@@ -246,7 +246,7 @@ export function PropCard({ prop, show, showActors, inventory, onEdit, onRemove, 
           {prop.acquired ? <Check size={10} /> : <AlertTriangle size={10} />}
           {prop.acquired ? 'ACQUIRED' : 'STILL NEEDED'}
         </span>
-        <span className="td-mono" style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 9.5, color: COLOR.textFaint }}>
+        <span className="td-mono" style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 9.5, color: COLOR.textSubtle }}>
           <SourceIcon size={10} /> {sourceMeta.label.toUpperCase()}
         </span>
         {prop.consumable && (
@@ -254,8 +254,8 @@ export function PropCard({ prop, show, showActors, inventory, onEdit, onRemove, 
             CONSUMABLE
           </span>
         )}
-        {prop.location && <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textFaint }}>· {prop.location}</span>}
-        {prop.cost > 0 && <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textFaint }}>· ${prop.cost}</span>}
+        {prop.location && <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle }}>· {prop.location}</span>}
+        {prop.cost > 0 && <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle }}>· ${prop.cost}</span>}
       </div>
 
       {linkedItem && (
@@ -264,7 +264,7 @@ export function PropCard({ prop, show, showActors, inventory, onEdit, onRemove, 
         </div>
       )}
 
-      {prop.notes && <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint, marginTop: 6, lineHeight: 1.4 }}>{prop.notes}</div>}
+      {prop.notes && <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, marginTop: 6, lineHeight: 1.4 }}>{prop.notes}</div>}
       <ReferenceImages
         orgId={orgId}
         showId={show.id}
@@ -432,7 +432,7 @@ export function PropsModule({ show, actors, inventory, locations, setShows, char
       </div>
 
       {!hasScenes && (
-        <div className="td-body" style={{ fontSize: 12, color: COLOR.textFaint, marginBottom: 16 }}>
+        <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginBottom: 16 }}>
           No scenes set up yet — add Acts and Scenes on the Scenes page to tag props to a specific moment, or log them as "Throughout" for now.
         </div>
       )}

@@ -69,7 +69,7 @@ export function LinkForm({ initial, onSave, onCancel }) {
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   function handleSave() {
     if (!label.trim() || !url.trim()) return;
@@ -89,7 +89,7 @@ export function LinkForm({ initial, onSave, onCancel }) {
         <div className="td-display" style={{ fontSize: 15, color: COLOR.textPrimary, letterSpacing: '0.04em' }}>
           {initial ? 'Edit link' : 'Add link'}
         </div>
-        <button onClick={onCancel} className="td-focusable" style={{ background: 'transparent', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }}>
+        <button onClick={onCancel} className="td-focusable" style={{ background: 'transparent', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }}>
           <X size={16} />
         </button>
       </div>
@@ -192,7 +192,7 @@ export function LinkRow({ link, onEdit, onRemove }) {
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
           <span className="td-body" style={{ fontSize: 13.5, color: COLOR.textPrimary, fontWeight: 600 }}>{link.label}</span>
           {link.audience && link.audience !== 'everyone' && (
-            <span className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em' }}>{audience.label.toUpperCase()}</span>
+            <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>{audience.label.toUpperCase()}</span>
           )}
         </div>
         <a

@@ -82,7 +82,7 @@ export function ChoreographyEntryForm({ show, actors, initial, onSave, onCancel 
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   function addDiagram() {
     setDiagrams((prev) => [...prev, { id: `dg${Date.now()}`, label: `Formation ${prev.length + 1}`, markers: [] }]);
@@ -140,7 +140,7 @@ export function ChoreographyEntryForm({ show, actors, initial, onSave, onCancel 
         <div className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.05em' }}>
           {initial ? 'Edit blocking' : 'Add blocking'}
         </div>
-        <button onClick={onCancel} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textFaint }} aria-label="Close">
+        <button onClick={onCancel} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textSubtle }} aria-label="Close">
           <X size={16} />
         </button>
       </div>
@@ -192,7 +192,7 @@ export function ChoreographyEntryForm({ show, actors, initial, onSave, onCancel 
             <Plus size={12} /> Add formation
           </button>
         </div>
-        <div className="td-body" style={{ fontSize: 11, color: COLOR.textFaint, marginBottom: 10 }}>
+        <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, marginBottom: 10 }}>
           Click the floor to drop a numbered position. Click a marker to remove it.
         </div>
         {diagrams.length > 0 && (
@@ -206,7 +206,7 @@ export function ChoreographyEntryForm({ show, actors, initial, onSave, onCancel 
                     value={d.label}
                     onChange={(e) => renameDiagram(d.id, e.target.value)}
                   />
-                  <button onClick={() => removeDiagram(d.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex', flexShrink: 0 }} aria-label="Remove formation">
+                  <button onClick={() => removeDiagram(d.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex', flexShrink: 0 }} aria-label="Remove formation">
                     <X size={13} />
                   </button>
                 </div>
@@ -228,7 +228,7 @@ export function ChoreographyEntryForm({ show, actors, initial, onSave, onCancel 
             <Plus size={12} /> Add position
           </button>
         </div>
-        <div className="td-body" style={{ fontSize: 11, color: COLOR.textFaint, marginBottom: 10 }}>
+        <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, marginBottom: 10 }}>
           Maps each numbered marker above to who stands there — pick a cast member or type a role for ensemble/swing positions.
         </div>
         {positions.length > 0 && (
@@ -254,7 +254,7 @@ export function ChoreographyEntryForm({ show, actors, initial, onSave, onCancel 
                   onChange={(e) => updatePosition(p.id, 'label', e.target.value)}
                   placeholder="Label, e.g. Ensemble — SR"
                 />
-                <button onClick={() => removePosition(p.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label="Remove position">
+                <button onClick={() => removePosition(p.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label="Remove position">
                   <X size={13} />
                 </button>
               </div>
@@ -285,7 +285,7 @@ export function ChoreographyEntryForm({ show, actors, initial, onSave, onCancel 
         <button
           onClick={onCancel}
           className="td-focusable"
-          style={{ background: 'transparent', color: COLOR.textFaint, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '9px 16px', fontSize: 12, cursor: 'pointer' }}
+          style={{ background: 'transparent', color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '9px 16px', fontSize: 12, cursor: 'pointer' }}
         >
           Cancel
         </button>
@@ -300,7 +300,7 @@ export function PositionKeyTable({ positions, actors }) {
   if (!positions || positions.length === 0) return null;
   return (
     <div style={{ marginTop: 12 }}>
-      <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.textFaint, marginBottom: 6, letterSpacing: '0.04em' }}>POSITION KEY</div>
+      <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, marginBottom: 6, letterSpacing: '0.04em' }}>POSITION KEY</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         {positions.map((p, i) => {
           const actor = p.personId ? actors.find((a) => a.id === p.personId) : null;
@@ -308,7 +308,7 @@ export function PositionKeyTable({ positions, actors }) {
             <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '5px 10px', background: COLOR.panel, borderRadius: 3 }}>
               <span className="td-mono" style={{ fontSize: 11, color: COLOR.amber, width: 18, flexShrink: 0 }}>{i + 1}</span>
               <span className="td-body" style={{ fontSize: 12, color: COLOR.textPrimary, flex: 1 }}>{p.label || (actor ? actor.name : '—')}</span>
-              {actor && <span className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint }}>{(actor.roles || [actor.roleTitle]).join(' / ')}</span>}
+              {actor && <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }}>{(actor.roles || [actor.roleTitle]).join(' / ')}</span>}
             </div>
           );
         })}
@@ -354,17 +354,17 @@ export function ChoreographyEntryCard({ entry, show, actors, onEdit, onRemove })
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3 }}>
             <TypeIcon size={12} color={COLOR.textFaint} strokeWidth={1.75} />
-            <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textFaint, letterSpacing: '0.05em' }}>
+            <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>
               {SCENE_TYPES[type]?.label.toUpperCase()}{scene ? ` · ${scene.actName.toUpperCase()}` : ''}
             </span>
           </div>
           <div className="td-display" style={{ fontSize: 16, color: COLOR.textPrimary, letterSpacing: '0.02em' }}>{scene ? `${scene.number}. ${title}` : title}</div>
         </div>
         <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
-          <button onClick={onEdit} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label={`Edit ${title}`}>
+          <button onClick={onEdit} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label={`Edit ${title}`}>
             <Pencil size={13} />
           </button>
-          <button onClick={onRemove} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label={`Remove ${title}`}>
+          <button onClick={onRemove} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label={`Remove ${title}`}>
             <X size={13} />
           </button>
         </div>
@@ -390,7 +390,7 @@ export function ChoreographyEntryCard({ entry, show, actors, onEdit, onRemove })
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginTop: 12 }}>
           {entry.diagrams.map((d) => (
             <div key={d.id}>
-              <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.textFaint, marginBottom: 4 }}>{d.label.toUpperCase()}</div>
+              <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, marginBottom: 4 }}>{d.label.toUpperCase()}</div>
               <StageDiagram markers={d.markers} onChange={() => {}} editable={false} />
             </div>
           ))}
@@ -452,7 +452,7 @@ export function ChoreographyModule({ show, actors, setShows }) {
         />
       </div>
       {!hasScenes && (
-        <div className="td-body" style={{ fontSize: 12, color: COLOR.textFaint, marginBottom: 16 }}>
+        <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginBottom: 16 }}>
           No scenes set up yet — add Acts and Scenes on the Scenes page before logging blocking.
         </div>
       )}

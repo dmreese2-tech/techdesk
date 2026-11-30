@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from './supabaseClient.js';
+import { COLOR, FONTS } from './theme.jsx';
+import techdeskMark from './assets/brand/techdesk-mark-on-dark.svg';
+import upstageLockup from './assets/brand/lockup-horizontal-on-dark.svg';
 
-const COLOR = {
-  void: '#0B0E11', panel: '#12161B', card: '#181D24', line: '#2A323C', lineBright: '#3C4A58',
-  textPrimary: '#EDEFF2', textMuted: '#8A94A3', textFaint: '#5B6472', amber: '#E8A33D', red: '#C4553E',
-};
 
-const inputStyle = { background: COLOR.void, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '10px 12px', color: COLOR.textPrimary, fontSize: 14, width: '100%' };
-const buttonStyle = { background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '10px 16px', fontSize: 13, fontWeight: 700, cursor: 'pointer', width: '100%' };
+const inputStyle = { background: COLOR.void, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '10px 12px', color: COLOR.textPrimary, fontSize: 14, width: '100%', fontFamily: 'inherit' };
+const buttonStyle = { background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '10px 16px', fontSize: 13, fontWeight: 600, cursor: 'pointer', width: '100%', fontFamily: 'inherit' };
 
 /**
  * Gates the whole app: renders sign-in/sign-up until there's a session,
@@ -222,15 +221,24 @@ export default function Auth({ onReady, forcePicker = false }) {
 
   const wrap = (children) => (
     <div style={{ minHeight: '100vh', background: COLOR.void, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, fontFamily: "'Inter', system-ui, sans-serif" }}>
+      {FONTS}
       <div style={{ width: '100%', maxWidth: 360 }}>
-        <div style={{ fontSize: 11, color: COLOR.amber, letterSpacing: '0.1em', textAlign: 'center', marginBottom: 6, fontFamily: "'IBM Plex Mono', monospace" }}>TECH DESK</div>
+        <div style={{ textAlign: 'center', marginBottom: 18 }}>
+          <img src={techdeskMark} alt="" width={52} height={43} style={{ display: 'block', margin: '0 auto 10px' }} />
+          <div className="td-display" style={{ fontSize: 18, color: COLOR.textPrimary, letterSpacing: '0.08em' }}>Tech Desk</div>
+        </div>
         {children}
-        {error && <div style={{ color: COLOR.red, fontSize: 12.5, marginTop: 12, textAlign: 'center' }}>{error}</div>}
+        {error && <div role="alert" style={{ color: COLOR.red, fontSize: 12.5, marginTop: 12, textAlign: 'center' }}>{error}</div>}
+        <div style={{ marginTop: 32, textAlign: 'center' }}>
+          <a href="https://apps.upstage.systems" aria-label="Upstage Systems — all apps" style={{ display: 'inline-block', opacity: 0.85 }}>
+            <img src={upstageLockup} alt="Upstage Systems" height={28} style={{ display: 'block', height: 28, width: 'auto' }} />
+          </a>
+        </div>
       </div>
     </div>
   );
 
-  if (session === undefined) return wrap(<div style={{ color: COLOR.textFaint, textAlign: 'center', fontSize: 12 }}>Loading…</div>);
+  if (session === undefined) return wrap(<div style={{ color: COLOR.textSubtle, textAlign: 'center', fontSize: 12 }}>Loading…</div>);
 
   // Outranks everything below, session or no session: a recovery link is
   // only ever followed by someone who could not sign in normally, so it
@@ -252,10 +260,10 @@ export default function Auth({ onReady, forcePicker = false }) {
       return wrap(
         <div style={{ background: COLOR.panel, border: `1px solid ${COLOR.line}`, borderRadius: 6, padding: 24, textAlign: 'center' }}>
           <div style={{ color: COLOR.textPrimary, fontSize: 13, marginBottom: 8 }}>Check your email</div>
-          <div style={{ color: COLOR.textFaint, fontSize: 12, lineHeight: 1.5, marginBottom: 16 }}>
+          <div style={{ color: COLOR.textSubtle, fontSize: 12, lineHeight: 1.5, marginBottom: 16 }}>
             If {resetEmail} has an account here, a reset link is on its way.
           </div>
-          <button type="button" onClick={() => { setResetStage(null); setResetEmail(''); }} style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 11.5, cursor: 'pointer', textDecoration: 'underline' }}>
+          <button type="button" onClick={() => { setResetStage(null); setResetEmail(''); }} style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer', textDecoration: 'underline' }}>
             Back to sign in
           </button>
         </div>
@@ -268,7 +276,7 @@ export default function Auth({ onReady, forcePicker = false }) {
           <div style={{ color: COLOR.textMuted, fontSize: 13, textAlign: 'center', marginBottom: 4 }}>Reset your password</div>
           <input type="email" required autoFocus placeholder="Email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} style={inputStyle} />
           <button type="submit" disabled={busy} style={{ ...buttonStyle, opacity: busy ? 0.6 : 1 }}>{busy ? 'Sending…' : 'Send reset link'}</button>
-          <button type="button" onClick={() => setResetStage(null)} style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 11.5, cursor: 'pointer', textDecoration: 'underline' }}>
+          <button type="button" onClick={() => setResetStage(null)} style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer', textDecoration: 'underline' }}>
             Back to sign in
           </button>
         </form>
@@ -299,13 +307,13 @@ export default function Auth({ onReady, forcePicker = false }) {
           <button
             type="button"
             onClick={() => { setResetStage('request'); setResetEmail(email); setError(''); }}
-            style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 11.5, cursor: 'pointer', textDecoration: 'underline', textAlign: 'center' }}
+            style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer', textDecoration: 'underline', textAlign: 'center' }}
           >
             Forgot password?
           </button>
         )}
         {mode === 'signup' && (
-          <div style={{ color: COLOR.textFaint, fontSize: 11, textAlign: 'center' }}>
+          <div style={{ color: COLOR.textSubtle, fontSize: 11, textAlign: 'center' }}>
             Ask your TD or another admin for your company's invite code — an account can't be created without one.
           </div>
         )}
@@ -313,7 +321,7 @@ export default function Auth({ onReady, forcePicker = false }) {
     );
   }
 
-  if (orgs === null) return wrap(<div style={{ color: COLOR.textFaint, textAlign: 'center', fontSize: 12 }}>Loading your companies…</div>);
+  if (orgs === null) return wrap(<div style={{ color: COLOR.textSubtle, textAlign: 'center', fontSize: 12 }}>Loading your companies…</div>);
 
   if (orgs.length === 0 || addMode) {
     return wrap(
@@ -324,13 +332,13 @@ export default function Auth({ onReady, forcePicker = false }) {
         </div>
         {orgMode === 'create' ? (
           <form onSubmit={handleCreateOrg} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ color: COLOR.textFaint, fontSize: 12 }}>Name your company or venue. You'll be its first admin.</div>
+            <div style={{ color: COLOR.textSubtle, fontSize: 12 }}>Name your company or venue. You'll be its first admin.</div>
             <input required placeholder="e.g. Riverside Community Theatre" value={newOrgName} onChange={(e) => setNewOrgName(e.target.value)} style={inputStyle} />
             <button type="submit" disabled={busy} style={{ ...buttonStyle, opacity: busy ? 0.6 : 1 }}>{busy ? 'Creating…' : 'Create company'}</button>
           </form>
         ) : (
           <form onSubmit={handleJoinOrg} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ color: COLOR.textFaint, fontSize: 12 }}>Ask your TD or another admin for your company's ID (Settings → Company) and paste it here.</div>
+            <div style={{ color: COLOR.textSubtle, fontSize: 12 }}>Ask your TD or another admin for your company's ID (Settings → Company) and paste it here.</div>
             <input required placeholder="Invite code, e.g. K4TM-9QXB" value={joinOrgId} onChange={(e) => setJoinOrgId(e.target.value)} style={inputStyle} />
             <button type="submit" disabled={busy} style={{ ...buttonStyle, opacity: busy ? 0.6 : 1 }}>{busy ? 'Joining…' : 'Join company'}</button>
           </form>
@@ -339,12 +347,12 @@ export default function Auth({ onReady, forcePicker = false }) {
           <button
             type="button"
             onClick={() => setAddMode(false)}
-            style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 11.5, marginTop: 16, cursor: 'pointer', textDecoration: 'underline', display: 'block', marginLeft: 'auto', marginRight: 'auto' }}
+            style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, marginTop: 16, cursor: 'pointer', textDecoration: 'underline', display: 'block', marginLeft: 'auto', marginRight: 'auto' }}
           >
             Back to your companies
           </button>
         )}
-        <button type="button" onClick={() => supabase.auth.signOut()} style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 11.5, marginTop: 16, cursor: 'pointer', textDecoration: 'underline', display: 'block', marginLeft: 'auto', marginRight: 'auto' }}>
+        <button type="button" onClick={() => supabase.auth.signOut()} style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, marginTop: 16, cursor: 'pointer', textDecoration: 'underline', display: 'block', marginLeft: 'auto', marginRight: 'auto' }}>
           Sign out
         </button>
       </div>
@@ -355,7 +363,7 @@ export default function Auth({ onReady, forcePicker = false }) {
   // pick one, or go add another.
   return wrap(
     <div style={{ background: COLOR.panel, border: `1px solid ${COLOR.line}`, borderRadius: 6, padding: 24 }}>
-      <div style={{ color: COLOR.textFaint, fontSize: 12, marginBottom: 14 }}>Which company are you working with?</div>
+      <div style={{ color: COLOR.textSubtle, fontSize: 12, marginBottom: 14 }}>Which company are you working with?</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {orgs.map((org) => (
           <button key={org.id} onClick={() => onReady(org.id)} style={{ background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4, padding: '10px 14px', color: COLOR.textPrimary, fontSize: 13, textAlign: 'left', cursor: 'pointer' }}>
@@ -366,14 +374,14 @@ export default function Auth({ onReady, forcePicker = false }) {
       <button
         type="button"
         onClick={() => { setOrgMode('create'); setAddMode(true); }}
-        style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 11.5, marginTop: 16, cursor: 'pointer', textDecoration: 'underline', display: 'block', marginLeft: 'auto', marginRight: 'auto' }}
+        style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, marginTop: 16, cursor: 'pointer', textDecoration: 'underline', display: 'block', marginLeft: 'auto', marginRight: 'auto' }}
       >
         Join or start another company
       </button>
       <button
         type="button"
         onClick={() => supabase.auth.signOut()}
-        style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 11.5, marginTop: 10, cursor: 'pointer', textDecoration: 'underline', display: 'block', marginLeft: 'auto', marginRight: 'auto' }}
+        style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, marginTop: 10, cursor: 'pointer', textDecoration: 'underline', display: 'block', marginLeft: 'auto', marginRight: 'auto' }}
       >
         Sign out
       </button>

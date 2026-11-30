@@ -105,7 +105,7 @@ export function ReferenceImages({ orgId, showId, module, images, onChange, canEd
               {urls[img.id] ? (
                 <img src={urls[img.id]} alt={img.name || 'Reference'} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
               ) : (
-                <span className="td-mono" style={{ fontSize: 8, color: COLOR.textFaint }}>…</span>
+                <span className="td-mono" style={{ fontSize: 8, color: COLOR.textSubtle }}>…</span>
               )}
             </button>
             {canEdit && (
@@ -135,7 +135,7 @@ export function ReferenceImages({ orgId, showId, module, images, onChange, canEd
               title="Add reference images — examples of what this could be"
               style={{
                 width: size, height: size, flexShrink: 0, borderRadius: 3,
-                border: `1px dashed ${COLOR.line}`, background: 'transparent', color: COLOR.textFaint,
+                border: `1px dashed ${COLOR.line}`, background: 'transparent', color: COLOR.textSubtle,
                 cursor: busy ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}
             >

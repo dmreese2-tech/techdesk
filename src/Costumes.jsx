@@ -36,7 +36,7 @@ export function CostumeForm({ show, showActors, inventory, locations, characters
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   function pickInventoryItem(id) {
     setInventoryItemId(id);
@@ -67,7 +67,7 @@ export function CostumeForm({ show, showActors, inventory, locations, characters
         <div className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.05em' }}>
           {initial ? 'Edit costume need' : 'Add costume need'}
         </div>
-        <button onClick={onCancel} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textFaint }} aria-label="Close">
+        <button onClick={onCancel} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textSubtle }} aria-label="Close">
           <X size={16} />
         </button>
       </div>
@@ -195,7 +195,7 @@ export function CostumeForm({ show, showActors, inventory, locations, characters
         >
           {initial ? 'Save changes' : 'Add costume need'}
         </button>
-        <button onClick={onCancel} className="td-focusable" style={{ background: 'transparent', color: COLOR.textFaint, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '9px 16px', fontSize: 12, cursor: 'pointer' }}>
+        <button onClick={onCancel} className="td-focusable" style={{ background: 'transparent', color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '9px 16px', fontSize: 12, cursor: 'pointer' }}>
           Cancel
         </button>
       </div>
@@ -218,10 +218,10 @@ export function CostumeCard({ costume, show, inventory, onEdit, onRemove, orgId,
           <div className="td-mono" style={{ fontSize: 10, color: COLOR.blueprint, marginTop: 3 }}>{sceneLabel(show, costume.sceneId)}</div>
         </div>
         <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-          <button onClick={onEdit} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label="Edit costume need">
+          <button onClick={onEdit} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label="Edit costume need">
             <Pencil size={12} />
           </button>
-          <button onClick={onRemove} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label="Remove costume need">
+          <button onClick={onRemove} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label="Remove costume need">
             <X size={13} />
           </button>
         </div>
@@ -235,11 +235,11 @@ export function CostumeCard({ costume, show, inventory, onEdit, onRemove, orgId,
           {costume.acquired ? <Check size={10} /> : <AlertTriangle size={10} />}
           {costume.acquired ? 'ACQUIRED' : 'STILL NEEDED'}
         </span>
-        <span className="td-mono" style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 9.5, color: COLOR.textFaint }}>
+        <span className="td-mono" style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 9.5, color: COLOR.textSubtle }}>
           <SourceIcon size={10} /> {sourceMeta.label.toUpperCase()}
         </span>
-        {costume.location && <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textFaint }}>· {costume.location}</span>}
-        {costume.cost > 0 && <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textFaint }}>· ${costume.cost}</span>}
+        {costume.location && <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle }}>· {costume.location}</span>}
+        {costume.cost > 0 && <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle }}>· ${costume.cost}</span>}
       </div>
 
       {linkedItem && (
@@ -248,7 +248,7 @@ export function CostumeCard({ costume, show, inventory, onEdit, onRemove, orgId,
         </div>
       )}
 
-      {costume.notes && <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint, marginTop: 6, lineHeight: 1.4 }}>{costume.notes}</div>}
+      {costume.notes && <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, marginTop: 6, lineHeight: 1.4 }}>{costume.notes}</div>}
       <ReferenceImages
         orgId={orgId}
         showId={show.id}
@@ -387,7 +387,7 @@ export function CostumesModule({ show, actors, inventory, locations, setShows, c
       </div>
 
       {showActors.length === 0 && (
-        <div className="td-body" style={{ fontSize: 12, color: COLOR.textFaint, marginBottom: 16 }}>
+        <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginBottom: 16 }}>
           No cast assigned to {show.title} yet — add actors on the Actors page before logging costume needs.
         </div>
       )}
@@ -434,7 +434,7 @@ export function CostumesModule({ show, actors, inventory, locations, setShows, c
               <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 8, flexWrap: 'wrap' }}>
                 <span className="td-display" style={{ fontSize: 14, color: COLOR.textMuted, letterSpacing: '0.03em' }}>{g.title}</span>
                 {g.cast ? (
-                  <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.textFaint }}>{g.cast.name}</span>
+                  <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle }}>{g.cast.name}</span>
                 ) : (
                   // The work is real whether or not the part is filled; this
                   // says which without hiding anything.

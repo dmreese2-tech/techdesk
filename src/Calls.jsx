@@ -57,7 +57,7 @@ export function CallCard({ call, show, rosters, currentIds, inventory, onSignUp,
         }}
       >
         {showDate && (
-          <span className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.04em', marginBottom: 2 }}>
+          <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.04em', marginBottom: 2 }}>
             {formatShortDate(call.date).toUpperCase()}
           </span>
         )}
@@ -71,9 +71,9 @@ export function CallCard({ call, show, rosters, currentIds, inventory, onSignUp,
             {call.label}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint }}>{filledCount}/{call.slots.length} FILLED</span>
+            <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }}>{filledCount}/{call.slots.length} FILLED</span>
             <span className="td-mono" style={{ fontSize: 10, color: COLOR.blueprint, letterSpacing: '0.05em' }}>{call.location.toUpperCase()}</span>
-            <button onClick={onEdit} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label="Edit call">
+            <button onClick={onEdit} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label="Edit call">
               <Pencil size={12} />
             </button>
           </div>
@@ -110,7 +110,7 @@ export function CallCard({ call, show, rosters, currentIds, inventory, onSignUp,
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 5, width: 62, flexShrink: 0 }}>
                   <TypeIcon size={11} color={COLOR.textFaint} strokeWidth={1.75} />
-                  <span className="td-mono" style={{ fontSize: 9, color: COLOR.textFaint, letterSpacing: '0.03em' }}>
+                  <span className="td-mono" style={{ fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.03em' }}>
                     {PERSON_TYPES[slot.personType].label.toUpperCase()}
                   </span>
                 </div>
@@ -149,7 +149,7 @@ export function CallCard({ call, show, rosters, currentIds, inventory, onSignUp,
                     <button
                       onClick={() => onWithdraw(call.id, slot.id)}
                       className="td-focusable"
-                      style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 10.5, cursor: 'pointer', textDecoration: 'underline' }}
+                      style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 10.5, cursor: 'pointer', textDecoration: 'underline' }}
                     >
                       Cancel
                     </button>
@@ -162,7 +162,7 @@ export function CallCard({ call, show, rosters, currentIds, inventory, onSignUp,
                       Sign up
                     </button>
                   ) : !person ? (
-                    <span className="td-mono" style={{ fontSize: 9, color: COLOR.textFaint }}>
+                    <span className="td-mono" style={{ fontSize: 9, color: COLOR.textSubtle }}>
                       Sign in as {PERSON_TYPES[slot.personType].label.toLowerCase()}
                     </span>
                   ) : null}
@@ -174,7 +174,7 @@ export function CallCard({ call, show, rosters, currentIds, inventory, onSignUp,
 
         {linkedGear.length > 0 && (
           <div style={{ marginTop: 10, paddingTop: 10, borderTop: `1px solid ${COLOR.line}` }}>
-            <div className="td-mono" style={{ fontSize: 9, color: COLOR.textFaint, letterSpacing: '0.04em', marginBottom: 6 }}>GEAR PULLED</div>
+            <div className="td-mono" style={{ fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.04em', marginBottom: 6 }}>GEAR PULLED</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {linkedGear.map((item) => (
                 <span
@@ -225,7 +225,7 @@ export function CallCard({ call, show, rosters, currentIds, inventory, onSignUp,
             <button
               onClick={() => setAddingSlot(false)}
               className="td-focusable"
-              style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 11, cursor: 'pointer' }}
+              style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11, cursor: 'pointer' }}
             >
               Cancel
             </button>
@@ -274,7 +274,7 @@ export function CallForm({ show, venues, rosters, inventory, setInventory, initi
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textFaint, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
   const linkedGear = inventory.filter((i) => (i.assignments || []).some((a) => a.callId === callId));
 
   function addSlotRow() {
@@ -380,7 +380,7 @@ export function CallForm({ show, venues, rosters, inventory, setInventory, initi
         <div className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.05em' }}>
           {initial ? 'Edit call' : 'Add call'}
         </div>
-        <button onClick={onCancel} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textFaint }} aria-label="Close">
+        <button onClick={onCancel} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textSubtle }} aria-label="Close">
           <X size={16} />
         </button>
       </div>
@@ -443,7 +443,7 @@ export function CallForm({ show, venues, rosters, inventory, setInventory, initi
             <button onClick={addGroupSlots} disabled={!groupId} className="td-focusable" style={{ background: groupId ? COLOR.amber : COLOR.slateDim, color: groupId ? COLOR.void : COLOR.textFaint, border: 'none', borderRadius: 3, padding: '7px 14px', fontSize: 11.5, fontWeight: 700, cursor: groupId ? 'pointer' : 'not-allowed' }}>
               Add group's slots
             </button>
-            <button onClick={() => setAddingGroup(false)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 11.5, cursor: 'pointer' }}>
+            <button onClick={() => setAddingGroup(false)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer' }}>
               Cancel
             </button>
           </div>
@@ -463,7 +463,7 @@ export function CallForm({ show, venues, rosters, inventory, setInventory, initi
                       ))}
                     </select>
                     <SlotRoleField personType={s.personType} value={s.role} onChange={(v) => updateSlotRow(s.id, 'role', v)} slotOptions={slotOptions} style={inputStyle} placeholder="Role, e.g. Board Op" />
-                    <button onClick={() => removeSlotRow(s.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label="Remove slot">
+                    <button onClick={() => removeSlotRow(s.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label="Remove slot">
                       <X size={14} />
                     </button>
                   </div>
@@ -492,7 +492,7 @@ export function CallForm({ show, venues, rosters, inventory, setInventory, initi
             })}
           </div>
         )}
-        {slots.length === 0 && <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint }}>No slots yet — add who needs to be there.</div>}
+        {slots.length === 0 && <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle }}>No slots yet — add who needs to be there.</div>}
       </div>
 
       <div style={{ marginTop: 16, paddingTop: 14, borderTop: `1px solid ${COLOR.line}` }}>
@@ -501,9 +501,9 @@ export function CallForm({ show, venues, rosters, inventory, setInventory, initi
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {show.acts.map((act) => (
               <div key={act.id}>
-                <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.textFaint, letterSpacing: '0.04em', marginBottom: 5 }}>{act.name.toUpperCase()}</div>
+                <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.04em', marginBottom: 5 }}>{act.name.toUpperCase()}</div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  {(act.scenes || []).length === 0 && <span className="td-body" style={{ fontSize: 11, color: COLOR.textFaint }}>No scenes in this act yet.</span>}
+                  {(act.scenes || []).length === 0 && <span className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle }}>No scenes in this act yet.</span>}
                   {(act.scenes || []).map((sc, i) => (
                     <button
                       key={sc.id}
@@ -529,7 +529,7 @@ export function CallForm({ show, venues, rosters, inventory, setInventory, initi
             ))}
           </div>
         ) : (
-          <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint }}>No scenes set up for {show.title} yet — add Acts and Scenes on the Scenes page.</div>
+          <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle }}>No scenes set up for {show.title} yet — add Acts and Scenes on the Scenes page.</div>
         )}
       </div>
 
@@ -552,8 +552,8 @@ export function CallForm({ show, venues, rosters, inventory, setInventory, initi
               return (
                 <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', background: COLOR.panel, borderRadius: 3 }}>
                   <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.amber, flex: 1 }}>{item.assetNo} — {item.name}</span>
-                  <span className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint }}>×{a?.qty || 1}</span>
-                  <button onClick={() => removeGear(item.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label="Remove gear">
+                  <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }}>×{a?.qty || 1}</span>
+                  <button onClick={() => removeGear(item.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label="Remove gear">
                     <X size={12} />
                   </button>
                 </div>
@@ -561,7 +561,7 @@ export function CallForm({ show, venues, rosters, inventory, setInventory, initi
             })}
           </div>
         )}
-        {linkedGear.length === 0 && !addingGear && <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint }}>No gear pulled for this call yet.</div>}
+        {linkedGear.length === 0 && !addingGear && <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle }}>No gear pulled for this call yet.</div>}
         {addingGear && (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <select className="td-focusable" value={newGearItemId} onChange={(e) => setNewGearItemId(e.target.value)} style={{ ...inputStyle, width: 'auto', flex: 1, minWidth: 180 }}>
@@ -571,7 +571,7 @@ export function CallForm({ show, venues, rosters, inventory, setInventory, initi
             </select>
             <input className="td-focusable" type="number" min="1" value={newGearQty} onChange={(e) => setNewGearQty(e.target.value)} style={{ ...inputStyle, width: 60 }} />
             <button onClick={addGear} className="td-focusable" style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '7px 14px', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}>Add</button>
-            <button onClick={() => setAddingGear(false)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, fontSize: 11.5, cursor: 'pointer' }}>Cancel</button>
+            <button onClick={() => setAddingGear(false)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer' }}>Cancel</button>
           </div>
         )}
       </div>
@@ -595,7 +595,7 @@ export function CallForm({ show, venues, rosters, inventory, setInventory, initi
         >
           {initial ? 'Save changes' : 'Add call'}
         </button>
-        <button onClick={onCancel} className="td-focusable" style={{ background: 'transparent', color: COLOR.textFaint, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '9px 16px', fontSize: 12, cursor: 'pointer' }}>
+        <button onClick={onCancel} className="td-focusable" style={{ background: 'transparent', color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '9px 16px', fontSize: 12, cursor: 'pointer' }}>
           Cancel
         </button>
       </div>
@@ -697,7 +697,7 @@ export function GroupsPanel({ show, rosters, setShows }) {
           <button onClick={addGroup} disabled={!newGroupName.trim()} className="td-focusable" style={{ background: newGroupName.trim() ? COLOR.amber : COLOR.slateDim, color: newGroupName.trim() ? COLOR.void : COLOR.textFaint, border: 'none', borderRadius: 3, padding: '7px 14px', fontSize: 11.5, fontWeight: 700, cursor: newGroupName.trim() ? 'pointer' : 'not-allowed' }}>
             Add
           </button>
-          <button onClick={() => setAddingGroup(false)} className="td-focusable" style={{ background: 'none', border: `1px solid ${COLOR.line}`, color: COLOR.textFaint, borderRadius: 3, padding: '7px 14px', fontSize: 11.5, cursor: 'pointer' }}>
+          <button onClick={() => setAddingGroup(false)} className="td-focusable" style={{ background: 'none', border: `1px solid ${COLOR.line}`, color: COLOR.textSubtle, borderRadius: 3, padding: '7px 14px', fontSize: 11.5, cursor: 'pointer' }}>
             Cancel
           </button>
         </div>
@@ -722,18 +722,18 @@ export function GroupsPanel({ show, rosters, setShows }) {
                 ) : (
                   <>
                     <span className="td-body" style={{ fontSize: 13.5, color: COLOR.textPrimary, fontWeight: 500, flex: 1 }}>{g.name}</span>
-                    <span className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint }}>{g.memberIds.length} {g.memberIds.length === 1 ? 'member' : 'members'}</span>
-                    <button onClick={() => { setEditingNameId(g.id); setNameDraft(g.name); }} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label={`Rename ${g.name}`}>
+                    <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }}>{g.memberIds.length} {g.memberIds.length === 1 ? 'member' : 'members'}</span>
+                    <button onClick={() => { setEditingNameId(g.id); setNameDraft(g.name); }} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label={`Rename ${g.name}`}>
                       <Pencil size={12} />
                     </button>
-                    <button onClick={() => removeGroup(g.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textFaint, cursor: 'pointer', display: 'flex' }} aria-label={`Remove ${g.name}`}>
+                    <button onClick={() => removeGroup(g.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label={`Remove ${g.name}`}>
                       <X size={13} />
                     </button>
                   </>
                 )}
               </div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {showPeople.length === 0 && <span className="td-body" style={{ fontSize: 11, color: COLOR.textFaint }}>No one on {show.title} yet for this roster.</span>}
+                {showPeople.length === 0 && <span className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle }}>No one on {show.title} yet for this roster.</span>}
                 {showPeople.map((p) => (
                   <button
                     key={p.id}
@@ -759,7 +759,7 @@ export function GroupsPanel({ show, rosters, setShows }) {
           ))}
         </div>
       ) : (
-        <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint }}>No {PERSON_TYPES[personType].label.toLowerCase()} groups yet.</div>
+        <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle }}>No {PERSON_TYPES[personType].label.toLowerCase()} groups yet.</div>
       )}
     </div>
   );
@@ -895,7 +895,7 @@ export function CallsModule({ show, venues, calls, setCalls, rosters, currentIds
           );
         })}
       </div>
-      <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint, marginBottom: 20 }}>
+      <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, marginBottom: 20 }}>
         Sign in on the Crew, Actors, Staff, or Musicians page to claim a slot below.
       </div>
 

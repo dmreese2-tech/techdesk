@@ -899,7 +899,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     return (
       <div style={{ minHeight: '100vh', background: COLOR.void, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {FONTS}
-        <div className="td-mono" style={{ fontSize: 11, color: COLOR.textFaint, letterSpacing: '0.08em' }}>
+        <div className="td-mono" style={{ fontSize: 11, color: COLOR.textSubtle, letterSpacing: '0.08em' }}>
           LOADING SAVED DATA…
         </div>
       </div>
@@ -1086,7 +1086,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
               {Object.entries(STATUS_META).map(([key, meta]) => (
                 <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span style={{ width: 7, height: 7, borderRadius: '50%', background: meta.color, display: 'inline-block' }} />
-                  <span className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint }}>{meta.label}</span>
+                  <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }}>{meta.label}</span>
                 </div>
               ))}
             </div>

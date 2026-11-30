@@ -126,7 +126,7 @@ function PositionRow({ orgId, kind, position, deptLabel, value, stockCategories,
         {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
         <span style={{ flex: 1 }}>{position}</span>
         {deptLabel && (
-          <span className="td-mono" title="The department this position belongs to" style={{ fontSize: 9.5, color: COLOR.textFaint, letterSpacing: '0.08em' }}>
+          <span className="td-mono" title="The department this position belongs to" style={{ fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.08em' }}>
             {deptLabel.toUpperCase()}
           </span>
         )}
@@ -153,7 +153,7 @@ function PositionRow({ orgId, kind, position, deptLabel, value, stockCategories,
             </button>
           )}
 
-          <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.textFaint, letterSpacing: '0.08em', marginBottom: 6 }}>CAN EDIT</div>
+          <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.08em', marginBottom: 6 }}>CAN EDIT</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
             {GRANTABLE_MODULES.map((m) => (
               <Pill
@@ -166,16 +166,16 @@ function PositionRow({ orgId, kind, position, deptLabel, value, stockCategories,
             ))}
           </div>
 
-          <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.textFaint, letterSpacing: '0.08em', marginBottom: 6 }}>
+          <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.08em', marginBottom: 6 }}>
             STOCK THEY LOOK AFTER
           </div>
-          <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint, marginBottom: 6 }}>
+          <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, marginBottom: 6 }}>
             Inventory is company stock and is granted category by category. A props master
             keeps the Props shelves; that says nothing about the rest of the warehouse.
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
             {stockCategories.length === 0 ? (
-              <span className="td-body" style={{ fontSize: 11.5, color: COLOR.textFaint }}>
+              <span className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle }}>
                 No department keeps stock yet — tick STOCK on one under Departments above.
               </span>
             ) : (
@@ -247,7 +247,7 @@ export function PositionPermissionsPanel({ orgId, positions, inventoryCategories
       {error && <div className="td-body" style={{ ...sectionNote, color: COLOR.amber }}>{error}</div>}
 
       {!anyPositions ? (
-        <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textFaint, border: `1px dashed ${COLOR.line}`, borderRadius: 4, padding: 14 }}>
+        <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textSubtle, border: `1px dashed ${COLOR.line}`, borderRadius: 4, padding: 14 }}>
           No positions yet. Add them under Positions above — Stage Manager, Props Master,
           Master Electrician — and each one appears here with the permissions that come
           with the job.

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ReactDOM from 'react-dom/client';
+import './upstage.css';
 import Auth from './Auth.jsx';
 import { supabase } from './supabaseClient.js';
 import TechDeskDashboard from './TechDeskDashboard.jsx';

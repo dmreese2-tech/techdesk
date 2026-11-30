@@ -1,0 +1,32 @@
+/* Upstage Systems design tokens. Copied from dmreese2-tech.github.io assets/upstage.css @ f16c357.
+   Edit the hub copy first, then re-copy; tools/check-tokens.mjs fails the build if theme.jsx drifts. */
+@font-face{font-family:"Oswald";font-weight:500;font-display:swap;src:url(./assets/fonts/oswald-500.woff2) format("woff2")}
+@font-face{font-family:"Oswald";font-weight:600;font-display:swap;src:url(./assets/fonts/oswald-600.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url(./assets/fonts/inter-400.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:500;font-display:swap;src:url(./assets/fonts/inter-500.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;font-display:swap;src:url(./assets/fonts/inter-600.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(./assets/fonts/plex-mono-400.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-display:swap;src:url(./assets/fonts/plex-mono-500.woff2) format("woff2")}
+
+:root{
+  --bg:#0B0E11;--bg-raised:#12161B;--surface:#181D24;--surface-hover:#1D232B;
+  --border:#2A323C;--border-strong:#3C4A58;
+  --text:#EDEFF2;--text-muted:#8A94A3;--text-faint:#5B6472;
+  --accent:#E8A33D;--accent-text:#E8A33D;--signal:#00A8E8;--signal-text:#00A8E8;
+  --focus:#E8A33D;--on-accent:#0B0E11;--blueprint:#5B7A8C;
+  --font-display:"Oswald","Arial Narrow",sans-serif;
+  --font-sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:64px;
+  --radius-sm:2px;--radius-md:4px;--radius-lg:8px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+
+
+/* TechDesk additions (not yet in the hub copy — propose upstream):
+   --text-subtle is the text role between --text-muted and --text-faint.
+   --text-faint measures 3.2:1 on --bg and 2.8:1 on --surface, so it is for
+   borders, disabled states and decoration only. --text-subtle clears 4.5:1
+   on --bg, --surface and --surface-hover. */
+:root{--text-subtle:#808A99;--danger:#C4553E}

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ExportCsvButton } from './csv.jsx';
 import { ImportCsvButton } from './csvImport.jsx';
 import { charactersSpec } from './importSpecs.jsx';
+import { COLOR } from './theme.jsx';
 
 // ---------------------------------------------------------------------------
 // CHARACTERS — its own section, not a lodger inside Scenes. A character list
@@ -14,19 +15,6 @@ import { charactersSpec } from './importSpecs.jsx';
 // that no longer resolves.
 // ---------------------------------------------------------------------------
 
-const COLOR = {
-  void: '#0B0E11',
-  panel: '#12161B',
-  card: '#181D24',
-  line: '#2A323C',
-  lineBright: '#3C4A58',
-  textPrimary: '#EDEFF2',
-  textMuted: '#8A94A3',
-  textFaint: '#5B6472',
-  amber: '#E8A33D',
-  green: '#4CAF60',
-};
-
 const inputStyle = {
   background: COLOR.void,
   border: `1px solid ${COLOR.line}`,
@@ -38,7 +26,7 @@ const inputStyle = {
 };
 
 const sectionTitle = { fontSize: 13, color: COLOR.textPrimary, letterSpacing: '0.05em' };
-const sectionNote = { fontSize: 11.5, color: COLOR.textFaint, marginTop: 4, marginBottom: 12 };
+const sectionNote = { fontSize: 11.5, color: COLOR.textSubtle, marginTop: 4, marginBottom: 12 };
 
 function smallButton(enabled) {
   return {
@@ -196,7 +184,7 @@ export function CharactersPanel({ show, setShows }) {
           title="Add the character list before casting. Actors get cast into characters, and costumes and props attach to them, so entering the list first saves relinking later."
           style={{ border: `1px dashed ${COLOR.line}`, borderRadius: 4, padding: '28px 20px', textAlign: 'center' }}
         >
-          <div className="td-display" style={{ color: COLOR.textFaint, fontSize: 16, letterSpacing: '0.05em' }}>
+          <div className="td-display" style={{ color: COLOR.textSubtle, fontSize: 16, letterSpacing: '0.05em' }}>
             No characters yet
           </div>
           <div className="td-body" style={{ color: COLOR.textMuted, fontSize: 12.5, marginTop: 8, maxWidth: 520, marginLeft: 'auto', marginRight: 'auto', lineHeight: 1.5 }}>
@@ -231,7 +219,7 @@ export function CharactersPanel({ show, setShows }) {
                   <button
                     className="td-focusable"
                     onClick={() => removeCharacter(character.id)}
-                    style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textFaint, fontSize: 11, padding: '4px 8px', cursor: 'pointer' }}
+                    style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textSubtle, fontSize: 11, padding: '4px 8px', cursor: 'pointer' }}
                   >
                     Remove
                   </button>
@@ -240,13 +228,13 @@ export function CharactersPanel({ show, setShows }) {
                 {open && (
                   <div style={{ marginTop: 10, paddingTop: 10, borderTop: `1px solid ${COLOR.line}` }}>
                     {totalScenes === 0 ? (
-                      <div className="td-body" style={{ fontSize: 12, color: COLOR.textFaint }}>
+                      <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle }}>
                         No scenes to tick yet. Build the act and scene list first, then come back and mark where this character appears.
                       </div>
                     ) : (
                       acts.map((act, ai) => (
                         <div key={act.id || ai} style={{ marginBottom: 8 }}>
-                          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textFaint, marginBottom: 4 }}>
+                          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, marginBottom: 4 }}>
                             {actLabel(act, ai).toUpperCase()}
                           </div>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -279,7 +267,7 @@ export function CharactersPanel({ show, setShows }) {
                 )}
 
                 {!open && inScenes.length > 0 && (
-                  <div className="td-body" style={{ fontSize: 11, color: COLOR.textFaint, marginTop: 4 }}>
+                  <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, marginTop: 4 }}>
                     {inScenes.join(' · ')}
                   </div>
                 )}
