@@ -228,6 +228,8 @@ import { LinksModule } from './Links.jsx';
 import { AvailabilityModule } from './Availability.jsx';
 import CrewHome from './CrewHome.jsx';
 import OfflineCalls from './OfflineCalls.jsx';
+import { OrgTimezoneContext } from './orgContext.js';
+import { DEFAULT_TIMEZONE } from './ics.js';
 import { crewBuckets, isCrewOnly, snapshotFromBuckets } from './crewHome.js';
 import { clearSnapshot, loadSnapshot, saveSnapshot } from './pwa.js';
 import { StubPanel } from './ui.jsx';
@@ -438,6 +440,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
   // The company's own logo, kept as a small data URL on org_settings so it
   // travels with the company rather than the browser that uploaded it.
   const [orgLogo, setOrgLogo] = useState('');
+  const [timezone, setTimezone] = useState(DEFAULT_TIMEZONE);
   // Settings are the company's vocabulary and are admin-only from Phase 4 on.
   // Without this, every non-admin's debounced settings save would 403 on
   // loop and light up the persistence warning for something they never did.
@@ -548,6 +551,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
         setInstruments(data.settings.instruments.length ? data.settings.instruments : seedInstruments);
         setPositions(data.settings.positions || { crew: [], musician: [], staff: [] });
         setOrgLogo(data.settings.logoUrl || '');
+        setTimezone(data.settings.timezone || DEFAULT_TIMEZONE);
         supabase.auth.getUser().then(({ data: u }) => {
           if (!u?.user) return;
           setAuthUserId(u.user.id);
@@ -822,7 +826,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     const timeout = setTimeout(() => {
       saveSettings(
         {
-          venues, locations, instruments, positions, logoUrl: orgLogo,
+          venues, locations, instruments, positions, logoUrl: orgLogo, timezone,
           departments: serializeTaxonomy(departments), departmentOrder,
           castTypes: serializeTaxonomy(castTypes), castTypeOrder,
         },
@@ -833,7 +837,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     }, AUTOSAVE_DEBOUNCE_MS);
     return () => clearTimeout(timeout);
   }, [
-    hydrated, isAdmin, orgId, venues, locations, instruments, positions, orgLogo,
+    hydrated, isAdmin, orgId, venues, locations, instruments, positions, orgLogo, timezone,
     departments, departmentOrder, castTypes, castTypeOrder,
   ]);
 
@@ -996,6 +1000,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
 
   if (crewOnly && !fullApp) {
     return (
+      <OrgTimezoneContext.Provider value={timezone}>
       <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: COLOR.void }}>
         {FONTS}
         <TopBar orgId={orgId} section="crew" orgLogo={orgLogo} />
@@ -1018,10 +1023,12 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
           onChangeCompany={onChangeCompany}
         />
       </div>
+      </OrgTimezoneContext.Provider>
     );
   }
 
   return (
+    <OrgTimezoneContext.Provider value={timezone}>
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: COLOR.void }}>
       {FONTS}
       <TopBar orgId={orgId} section={active} orgLogo={orgLogo} />
@@ -1364,11 +1371,14 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
             setPositions={setPositions}
             orgLogo={orgLogo}
             setOrgLogo={setOrgLogo}
+            timezone={timezone}
+            setTimezone={setTimezone}
           />
         )}
         </ReadOnlyGate>
       </div>
       </div>
     </div>
+    </OrgTimezoneContext.Provider>
   );
 }
