@@ -69,6 +69,14 @@ if (typeof window !== 'undefined') {
   });
 }
 
+const NUDGE_KEY = 'td-install-dismissed';
+export function nudgeDismissed() {
+  try { return window.localStorage.getItem(NUDGE_KEY) === '1'; } catch { return false; }
+}
+export function dismissNudge() {
+  try { window.localStorage.setItem(NUDGE_KEY, '1'); } catch { /* lasts until reload */ }
+}
+
 export function useInstall() {
   const [, bump] = useState(0);
   useEffect(() => {

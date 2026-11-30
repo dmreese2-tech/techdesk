@@ -5,8 +5,8 @@ import { TODAY_STR, formatShortDate, formatTime12h } from './shared.jsx';
 import { ScheduleEntryCard, myPersonIdsFor, myRolesForEntry } from './Schedule.jsx';
 import { AvailabilityModule } from './Availability.jsx';
 import { StubPanel } from './ui.jsx';
-import { crewBuckets, whenLabel } from './crewHome.js';
-import { useInstall } from './pwa.js';
+import { crewBuckets, shouldNudgeInstall, whenLabel } from './crewHome.js';
+import { dismissNudge, nudgeDismissed, useInstall } from './pwa.js';
 
 // ---------------------------------------------------------------------------
 // CREW HOME — what someone who runs no part of the schedule sees on their phone.
@@ -119,6 +119,14 @@ export default function CrewHome({
   const [tab, setTab] = useState('open');
   const [error, setError] = useState('');
   const install = useInstall();
+  const [nudgeGone, setNudgeGone] = useState(() => nudgeDismissed());
+  const showNudge = shouldNudgeInstall({
+    standalone: install.standalone,
+    narrow: typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(max-width: 900px)').matches : false,
+    dismissed: nudgeGone,
+    canPrompt: install.canPrompt,
+    ios: install.ios,
+  });
 
   // A sign-up can fail for ordinary reasons (the last place just went); say so
   // in words, above the list, instead of swallowing it.
@@ -168,6 +176,22 @@ export default function CrewHome({
 
       {tab === 'open' && (
         <section aria-label="Open calls">
+          {showNudge && (
+            <div role="region" aria-label="Install the app" style={{ background: COLOR.card, border: `1px solid ${COLOR.line}`, borderLeft: `3px solid ${COLOR.signal}`, borderRadius: 4, padding: '12px 14px', marginBottom: 16 }}>
+              <div className="td-body" style={{ fontSize: 13.5, color: COLOR.textPrimary, lineHeight: 1.5, marginBottom: 10 }}>
+                Install TechDesk to open it like an app and see your calls with no signal.
+                {!install.canPrompt && install.ios && <span style={{ color: COLOR.textMuted }}> Tap the Share button in Safari, then “Add to Home Screen”.</span>}
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                {install.canPrompt && (
+                  <button type="button" className="td-focusable" onClick={install.prompt} style={{ ...meBtn, minHeight: 44, background: COLOR.amber, color: COLOR.void, border: 'none', fontWeight: 600 }}>
+                    <Download size={16} aria-hidden /> Install
+                  </button>
+                )}
+                <button type="button" className="td-focusable" onClick={() => { dismissNudge(); setNudgeGone(true); }} style={{ ...meBtn, minHeight: 44 }}>Not now</button>
+              </div>
+            </div>
+          )}
           {heading('Open calls')}
           {unlinked}
           {errorBar}
