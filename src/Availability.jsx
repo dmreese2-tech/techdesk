@@ -33,11 +33,11 @@ const inputStyle = {
   color: COLOR.textPrimary,
   fontSize: 14,
   width: '100%',
-  fontFamily: 'inherit',
+  fontFamily: "'Inter', sans-serif",
 };
 const labelStyle = { fontSize: 11, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
-const primaryBtn = { background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '0 16px', minHeight: 44, fontSize: 13, fontWeight: 600, cursor: 'pointer' };
-const ghostBtn = { background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.lineBright}`, borderRadius: 3, padding: '0 14px', minHeight: 44, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 };
+const primaryBtn = { background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '0 16px', minHeight: 44, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: "'Inter', sans-serif" };
+const ghostBtn = { background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.lineBright}`, borderRadius: 3, padding: '0 14px', minHeight: 44, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: "'Inter', sans-serif" };
 
 const KIND = {
   unavailable: { label: 'CONFLICT', color: COLOR.red },
