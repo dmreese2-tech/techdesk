@@ -12,6 +12,8 @@ import {
   slotShortfall, venueAddressLine, venueByName, venueList, venueMapsUrl,
 } from './shared.jsx';
 import { StubPanel } from './ui.jsx';
+import { signupCheck, describeRow, formatRange } from './availability.js';
+import { AvailabilityPanel } from './AvailabilityPanel.jsx';
 
 // SCHEDULE — load-in, rehearsals, tech week, performances and strike, and the
 // callboard that used to be a second module describing the same events.
@@ -1043,10 +1045,16 @@ function CalledNames({ entry, rosters, show, taxonomies }) {
 // SIGN-UP SHEET — the positions on an entry, as read by whoever is looking at
 // it rather than by whoever wrote it.
 // ---------------------------------------------------------------------------
-function SignUpSheet({ entry, rosters, actingIds, actingName, canManage, canTakeRoll, onSignUp, onWithdraw, onSetRoll }) {
+function SignUpSheet({ entry, showId, rosters, actingIds, actingName, canManage, canTakeRoll, availability, allShows, onSignUp, onWithdraw, onSetRoll }) {
   const [openSlotId, setOpenSlotId] = useState(null);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
+  // A sign-up that collides with something the person told us, or with another
+  // call they already hold on any show, is not refused — it is shown to them
+  // first. The stage manager decides what a conflict is worth, and a person
+  // who knows their own week should not be locked out by a guess.
+  // `availability` is null when migration 26 has not run: no check, no warning.
+  const [warn, setWarn] = useState(null);
 
   const slots = entry.slots || [];
   if (slots.length === 0) return null;
@@ -1055,6 +1063,26 @@ function SignUpSheet({ entry, rosters, actingIds, actingName, canManage, canTake
     setOpenSlotId(slotId === openSlotId ? null : slotId);
     setFrom('');
     setTo('');
+    setWarn(null);
+  }
+
+  function attempt(slotId, personId) {
+    if (availability) {
+      const check = signupCheck({ rows: availability, shows: allShows || [], personId, entry, from, to, showId });
+      if (check.any) {
+        setWarn({ slotId, personId, check });
+        return;
+      }
+    }
+    onSignUp(entry.id, slotId, personId, from, to);
+    setOpenSlotId(null);
+  }
+
+  function confirmWarn() {
+    const w = warn;
+    setWarn(null);
+    setOpenSlotId(null);
+    onSignUp(entry.id, w.slotId, w.personId, from, to);
   }
 
   return (
@@ -1146,7 +1174,7 @@ function SignUpSheet({ entry, rosters, actingIds, actingName, canManage, canTake
                     <input className="td-focusable" type="time" style={inputStyle} value={to} onChange={(e) => setTo(e.target.value)} />
                   </div>
                   <button
-                    onClick={() => { onSignUp(entry.id, slot.id, myIdForSlot, from, to); setOpenSlotId(null); }}
+                    onClick={() => attempt(slot.id, myIdForSlot)}
                     className="td-focusable"
                     style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '8px 14px', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}
                   >
@@ -1158,6 +1186,31 @@ function SignUpSheet({ entry, rosters, actingIds, actingName, canManage, canTake
                   <span className="td-body" style={{ fontSize: 10.5, color: COLOR.textSubtle, flexBasis: '100%' }}>
                     Leave both blank if you can be there for the whole call.
                   </span>
+                  {warn && warn.slotId === slot.id && (
+                    <div role="alert" style={{ flexBasis: '100%', border: `1px solid ${COLOR.amberDim}`, borderLeft: `3px solid ${COLOR.amber}`, borderRadius: 3, padding: '10px 12px', background: COLOR.card }}>
+                      <div className="td-mono" style={{ fontSize: 10, color: COLOR.amber, letterSpacing: '0.04em', marginBottom: 6 }}>HEADS UP BEFORE YOU SIGN UP</div>
+                      {warn.check.conflicts.map((c) => (
+                        <div key={c.row.id} className="td-body" style={{ fontSize: 12.5, color: COLOR.textPrimary, marginBottom: 4 }}>
+                          {actingName ? `${actingName.split(' ')[0]} is marked` : 'You marked yourself'} unavailable — {describeRow(c.row)}
+                          {c.row.reason ? ` (“${c.row.reason}”)` : ''}
+                          {c.wholeCall ? '' : `, which overlaps ${c.minutes} min of this`}.
+                        </div>
+                      ))}
+                      {warn.check.doubleBooked.map((d) => (
+                        <div key={`${d.show.id}:${d.entry.id}`} className="td-body" style={{ fontSize: 12.5, color: COLOR.textPrimary, marginBottom: 4 }}>
+                          {d.via === 'called' ? 'Already called for' : 'Already signed up for'} “{d.entry.label || 'another call'}” on {d.show.title}, {formatRange(d.from, d.to)}.
+                        </div>
+                      ))}
+                      <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
+                        <button onClick={confirmWarn} className="td-focusable" style={{ background: 'transparent', color: COLOR.amber, border: `1px solid ${COLOR.amber}`, borderRadius: 3, padding: '6px 12px', fontSize: 11.5, fontWeight: 600, cursor: 'pointer' }}>
+                          Sign up anyway
+                        </button>
+                        <button onClick={() => setWarn(null)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer', padding: '6px 4px' }}>
+                          Change the times
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -1235,7 +1288,7 @@ function SignUpSheet({ entry, rosters, actingIds, actingName, canManage, canTake
 // ---------------------------------------------------------------------------
 export function ScheduleEntryCard({
   entry, show, rosters, venues, inventory, taxonomies, youAre, actingIds, actingName,
-  canManage, canTakeRoll, onSignUp, onWithdraw, onSetRoll, onEdit, onRemove,
+  canManage, canTakeRoll, availability, allShows, onSignUp, onWithdraw, onSetRoll, onEdit, onRemove,
 }) {
   const isPast = isPastEntry(entry);
   const breaksTotal = (entry.breaks || []).reduce((s, b) => s + (Number(b.durationMinutes) || 0), 0);
@@ -1320,15 +1373,25 @@ export function ScheduleEntryCard({
         {onSignUp && (
           <SignUpSheet
             entry={entry}
+            showId={show.id}
             rosters={rosters}
             actingIds={actingIds || new Set()}
             actingName={actingName}
             canManage={canManage}
             canTakeRoll={canTakeRoll}
+            availability={availability || null}
+            allShows={allShows}
             onSignUp={onSignUp}
             onWithdraw={onWithdraw}
             onSetRoll={onSetRoll}
           />
+        )}
+
+        {/* Only for people who can manage the schedule — they are the only ones the
+            database lets read everyone's rows (migration 26). `canManage` is the
+            same flag that gates roll and the edit pencil. */}
+        {canManage && availability && !isPast && (
+          <AvailabilityPanel entry={entry} show={show} rosters={rosters} availability={availability} />
         )}
 
         {linkedGear.length > 0 && (
@@ -1359,7 +1422,7 @@ export function ScheduleEntryCard({
 // not called", and saying so is the difference between someone turning up and
 // someone not.
 // ---------------------------------------------------------------------------
-function MyCallsView({ show, rosters, venues, inventory, taxonomies, sorted, myPersonIds, myUserId, actingIds, onSignUp, onWithdraw }) {
+function MyCallsView({ show, rosters, venues, inventory, taxonomies, sorted, myPersonIds, myUserId, actingIds, availability, allShows, onSignUp, onWithdraw }) {
   const [showPast, setShowPast] = useState(false);
 
   if (!myUserId || myPersonIds.size === 0) {
@@ -1403,6 +1466,8 @@ function MyCallsView({ show, rosters, venues, inventory, taxonomies, sorted, myP
       actingIds={actingIds}
       canManage={false}
       canTakeRoll={false}
+      availability={availability}
+      allShows={allShows}
       onSignUp={interactive ? onSignUp : undefined}
       onWithdraw={onWithdraw}
     />
@@ -1525,6 +1590,10 @@ export function ScheduleModule({
   onWithdrawRequest,
   view = 'list',
   myUserId,
+  // Availability rows, or null when the table is not there (migration 26 not yet
+  // run) — in which case the schedule behaves exactly as it did before.
+  availability = null,
+  allShows = [],
   canEdit = true,
   CAST_TYPES,
   CAST_TYPE_ORDER,
@@ -1701,6 +1770,8 @@ export function ScheduleModule({
     actingName,
     canManage: canEdit,
     canTakeRoll: canEdit,
+    availability,
+    allShows,
     onSignUp: signUp,
     onWithdraw: withdraw,
     onSetRoll: setRoll,
@@ -1768,6 +1839,8 @@ export function ScheduleModule({
           myPersonIds={myPersonIds}
           myUserId={myUserId}
           actingIds={actingIds}
+          availability={availability}
+          allShows={allShows}
           onSignUp={signUp}
           onWithdraw={withdraw}
         />

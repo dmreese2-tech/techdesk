@@ -48,3 +48,12 @@ alter table storage.objects enable row level security;
 -- `alter publication supabase_realtime add table ...` line in schema.sql
 -- doesn't error out locally.
 create publication supabase_realtime;
+
+-- auth.email() — the JWT's email claim; schema.sql's claim-matching policies read it.
+create or replace function auth.email()
+returns text
+language sql
+stable
+as $$
+  select nullif(current_setting('request.jwt.claim.email', true), '');
+$$;

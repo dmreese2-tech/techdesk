@@ -1,5 +1,6 @@
 import { supabase } from './supabaseClient.js';
 import { venueList } from './shared.jsx';
+import { normalizeRow as normalizeAvailabilityRow } from './availability.js';
 
 // =============================================================================
 // PERSISTENCE (Supabase) — same job as the IndexedDB module this replaces:
@@ -479,4 +480,75 @@ export async function scheduleWithdraw(orgId, showId, entryId, slotId, signupId)
   });
   if (error) throw error;
   return data;
+}
+
+// ---------------------------------------------------------------------------
+// AVAILABILITY — see supabase/26-person-availability.sql.
+//
+// RLS decides what comes back: your own rows, or everyone's if you can manage
+// the schedule. The client never filters for privacy; it only asks.
+//
+// loadAvailability returns { rows, ready }. `ready: false` means the table is
+// not there (migration 26 has not been run against this project), which the
+// app treats as "feature off", not as an error — the schedule must keep
+// working on a database that has not caught up.
+// ---------------------------------------------------------------------------
+function availabilityRowToJs(r) {
+  return normalizeAvailabilityRow({
+    id: r.id,
+    orgId: r.org_id,
+    personId: r.person_id,
+    kind: r.kind,
+    startDate: r.start_date,
+    endDate: r.end_date,
+    startTime: r.start_time,
+    endTime: r.end_time,
+    weekdays: r.weekdays,
+    reason: r.reason,
+  });
+}
+
+function availabilityJsToRow(orgId, row) {
+  return {
+    org_id: orgId,
+    person_id: row.personId,
+    kind: row.kind === 'available' ? 'available' : 'unavailable',
+    start_date: row.startDate,
+    end_date: row.endDate,
+    start_time: row.startTime || null,
+    end_time: row.endTime || null,
+    weekdays: row.weekdays && row.weekdays.length > 0 ? row.weekdays : null,
+    // A reason belongs to a conflict. "I'm free" has nothing to explain.
+    reason: row.kind === 'available' ? '' : (row.reason || '').trim(),
+  };
+}
+
+export async function loadAvailability(orgId) {
+  const { data, error } = await supabase
+    .from('person_availability')
+    .select('*')
+    .eq('org_id', orgId)
+    .order('start_date', { ascending: true });
+  if (error) {
+    // 42P01 is Postgres, PGRST205 is PostgREST's schema cache: the table is not there.
+    if (error.code === '42P01' || error.code === 'PGRST205') return { rows: [], ready: false };
+    throw error;
+  }
+  return { rows: (data || []).map(availabilityRowToJs), ready: true };
+}
+
+// Insert (no id) or update (id). Returns the row as saved.
+export async function saveAvailabilityRow(orgId, row) {
+  const body = availabilityJsToRow(orgId, row);
+  const q = row.id
+    ? supabase.from('person_availability').update(body).eq('id', row.id)
+    : supabase.from('person_availability').insert(body);
+  const { data, error } = await q.select().single();
+  if (error) throw error;
+  return availabilityRowToJs(data);
+}
+
+export async function deleteAvailabilityRow(id) {
+  const { error } = await supabase.from('person_availability').delete().eq('id', id);
+  if (error) throw error;
 }
