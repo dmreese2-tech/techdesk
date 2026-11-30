@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { CalendarCheck, CalendarDays, Download, Hand, LayoutGrid, LogOut, UserCircle } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { TODAY_STR, formatShortDate, formatTime12h } from './shared.jsx';
+import CalendarSubscribe from './CalendarSubscribe.jsx';
 import { ScheduleEntryCard, myPersonIdsFor, myRolesForEntry } from './Schedule.jsx';
 import { AvailabilityModule } from './Availability.jsx';
 import { StubPanel } from './ui.jsx';
@@ -111,7 +112,7 @@ function NextUp({ next, onOpen }) {
 
 export default function CrewHome({
   shows, rosters, venues, inventory, taxonomies, me, myUserId,
-  availability, onSaveAvailability, onDeleteAvailability,
+  availability, onSaveAvailability, onDeleteAvailability, orgId,
   onSignUp, onWithdraw, onOpenFullApp, onSignOut, onChangeCompany,
 }) {
   const personIds = useMemo(() => myPersonIdsFor(rosters, myUserId), [rosters, myUserId]);
@@ -267,6 +268,7 @@ export default function CrewHome({
               <LogOut size={16} aria-hidden /> Sign out
             </button>
           </div>
+          {orgId && me?.name && <CalendarSubscribe orgId={orgId} />}
           {!install.standalone && (
             <div style={{ marginTop: 18 }}>
               {install.canPrompt ? (
