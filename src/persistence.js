@@ -557,3 +557,20 @@ export async function deleteAvailabilityRow(id) {
   const { error } = await supabase.from('person_availability').delete().eq('id', id);
   if (error) throw error;
 }
+
+// ---------------------------------------------------------------------------
+// Calendar feed link. The token is minted on the server and only ever
+// readable by its owner; these two calls are the whole surface the app has.
+// ---------------------------------------------------------------------------
+export async function getCalendarFeedToken(orgId) {
+  const { data, error } = await supabase.rpc('get_calendar_feed', { check_org_id: orgId });
+  if (error) throw error;
+  return data;
+}
+
+// The old link stops working the moment this returns.
+export async function resetCalendarFeedToken(orgId) {
+  const { data, error } = await supabase.rpc('reset_calendar_feed', { check_org_id: orgId });
+  if (error) throw error;
+  return data;
+}

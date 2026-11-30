@@ -1016,6 +1016,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
           availability={availability.ready === false ? null : availability.rows}
           onSaveAvailability={handleSaveAvailability}
           onDeleteAvailability={handleDeleteAvailability}
+          orgId={orgId}
           onSignUp={handleSignUp}
           onWithdraw={handleWithdraw}
           onOpenFullApp={() => chooseFullApp(true)}
