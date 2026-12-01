@@ -30,3 +30,8 @@
    borders, disabled states and decoration only. --text-subtle clears 4.5:1
    on --bg, --surface and --surface-hover. */
 :root{--text-subtle:#808A99;--danger:#C4553E}
+
+/* Top bar on a phone: the icons stay, the long labels go, so Install and Help fit. */
+@media (max-width: 560px) {
+  .td-topbar-label { display: none; }
+}

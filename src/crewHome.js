@@ -180,11 +180,10 @@ export function savedAgo(savedAtIso, nowMs) {
 }
 
 // Should the "install the app" banner show on the Open calls tab?
-// Only where it can help and only once: a phone-width screen, not already
-// installed, not dismissed before, and a way to actually install — the browser
-// offered a prompt, or it is iOS (where the instruction is the install). On a
-// desktop browser with no prompt there is nothing useful to say, so say nothing.
-export function shouldNudgeInstall({ standalone, narrow, dismissed, canPrompt, ios }) {
-  if (standalone || dismissed || !narrow) return false;
-  return !!(canPrompt || ios);
+// On a phone-width screen, when not already installed and not dismissed.
+// It used to also wait for the browser to offer an install prompt, which left
+// Android phones whose Chrome had not offered one with no hint at all. Now it
+// always shows, and where there is no one-tap button it leads to the steps.
+export function shouldNudgeInstall({ standalone, narrow, dismissed }) {
+  return !standalone && !dismissed && !!narrow;
 }

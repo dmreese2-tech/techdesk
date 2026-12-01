@@ -5,6 +5,7 @@ import Auth from './Auth.jsx';
 import { supabase } from './supabaseClient.js';
 import TechDeskDashboard from './TechDeskDashboard.jsx';
 import OfflineCalls from './OfflineCalls.jsx';
+import { forgetCompanies } from './lastCompany.js';
 import { clearSnapshot, loadSnapshot, registerServiceWorker, useOnline } from './pwa.js';
 
 registerServiceWorker();
@@ -43,6 +44,7 @@ function Root() {
         setPicking(false);
         setOrgId(null);
         clearSnapshot();
+        forgetCompanies();
         supabase.auth.signOut();
       }}
       onChangeCompany={() => {

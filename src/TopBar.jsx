@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import InstallGuide from './InstallGuide.jsx';
 import CalendarSubscribe from './CalendarSubscribe.jsx';
 import { Download, ExternalLink, HelpCircle, MessageSquare, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
@@ -133,7 +134,7 @@ export function TopBar({ orgId, section, orgLogo }) {
             height={24}
             style={{ width: 29, height: 24, flexShrink: 0, display: 'block' }}
           />
-          <span className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.08em' }}>Tech Desk</span>
+          <span className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.08em', whiteSpace: 'nowrap' }}>Tech Desk</span>
           {(orgName || orgLogo) && (
             <>
               <span style={{ color: COLOR.line }}>|</span>
@@ -155,33 +156,32 @@ export function TopBar({ orgId, section, orgLogo }) {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          {!install.standalone && (
+            <button onClick={() => setHelp(true)} className="td-focusable" style={{ ...linkStyle, color: COLOR.amber }} title="Put Tech Desk on your home screen">
+              <Download size={14} />
+              <span>Install</span>
+            </button>
+          )}
           <button onClick={() => setHelp(true)} className="td-focusable" style={linkStyle} title="How this app is meant to be used">
             <HelpCircle size={14} />
             <span>Help</span>
           </button>
-          <a href={feedbackHref} className="td-focusable" style={linkStyle} title={`Email ${FEEDBACK_TO}`}>
+          <a href={feedbackHref} className="td-focusable" style={linkStyle} title={`Email ${FEEDBACK_TO}`} aria-label="Questions and feedback">
             <MessageSquare size={14} />
-            <span>Questions &amp; Feedback</span>
+            <span className="td-topbar-label">Questions &amp; Feedback</span>
           </a>
-          <a href={PORTAL_URL} className="td-focusable" style={linkStyle} title="Back to apps.upstage.systems">
+          <a href={PORTAL_URL} className="td-focusable" style={linkStyle} title="Back to apps.upstage.systems" aria-label="All apps">
             <ExternalLink size={14} />
-            <span>All apps</span>
+            <span className="td-topbar-label">All apps</span>
           </a>
         </div>
       </div>
 
       {help && (
         <Panel title="Help" onClose={() => setHelp(false)}>
-          {!install.standalone && (install.canPrompt || install.ios) && (
-            <div style={{ marginBottom: 16 }}>
-              <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.blueprint, letterSpacing: '0.08em', marginBottom: 5 }}>INSTALL THE APP</div>
-              {install.canPrompt ? (
-                <button type="button" className="td-focusable" onClick={install.prompt} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44, padding: '0 14px', background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: "'Inter', sans-serif" }}>
-                  <Download size={14} aria-hidden /> Install Tech Desk on this device
-                </button>
-              ) : (
-                <div className="td-body" style={{ fontSize: 13, color: COLOR.textMuted, lineHeight: 1.55 }}>Tap the Share button in Safari, then “Add to Home Screen”.</div>
-              )}
+          {!install.standalone && (
+            <div style={{ marginBottom: 18 }}>
+              <InstallGuide compact />
             </div>
           )}
           {/* Crew get this on their Me tab; everyone in the full app gets it here. */}

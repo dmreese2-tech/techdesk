@@ -142,12 +142,11 @@ import { rolesFor, snapshotFromBuckets, parseSnapshot, upcomingFromSnapshot, sav
 
 import { shouldNudgeInstall } from '../src/crewHome.js';
 t('install nudge: only on a phone, not installed, not dismissed, with a way to install', () => {
-  const ok = { standalone: false, narrow: true, dismissed: false, canPrompt: true, ios: false };
+  const ok = { standalone: false, narrow: true, dismissed: false };
   assert.equal(shouldNudgeInstall(ok), true);
-  assert.equal(shouldNudgeInstall({ ...ok, canPrompt: false, ios: true }), true);
+  assert.equal(shouldNudgeInstall({ ...ok, canPrompt: false, ios: false }), true); // Android with no prompt still gets pointed to the steps
   assert.equal(shouldNudgeInstall({ ...ok, standalone: true }), false);
   assert.equal(shouldNudgeInstall({ ...ok, narrow: false }), false);
   assert.equal(shouldNudgeInstall({ ...ok, dismissed: true }), false);
-  assert.equal(shouldNudgeInstall({ ...ok, canPrompt: false, ios: false }), false);
 });
 console.log(`${passed} crew home tests passed`);
