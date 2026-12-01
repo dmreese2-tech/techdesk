@@ -14,10 +14,10 @@
 // a conflict that spans a month boundary, and a sign-up for the second half of
 // a call all the same arithmetic: two half-open intervals, do they overlap.
 //
-// The call's own window comes from shared.jsx (entryWindow, signupSpan) rather
+// The call's own window comes from scheduleCore.js (entryWindow, signupSpan) rather
 // than being re-derived, so "how long is this call" has one answer in the app.
 // ---------------------------------------------------------------------------
-import { entryWindow, signupSpan, toMinutes, formatTime12h, formatShortDate, ROSTER_KEYS } from './shared.jsx';
+import { entryWindow, signupSpan, toMinutes, formatTime12h, formatShortDate, ROSTER_KEYS } from './scheduleCore.js';
 
 const DAY = 1440;
 export const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
