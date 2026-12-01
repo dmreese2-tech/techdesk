@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { recallCompany, rememberCompany } from './lastCompany.js';
 import { supabase } from './supabaseClient.js';
 import { COLOR, FONTS } from './theme.jsx';
 import techdeskMark from './assets/brand/techdesk-mark-on-dark.svg';
@@ -14,7 +15,7 @@ const buttonStyle = { background: COLOR.amber, color: COLOR.void, border: 'none'
  * one org before handing control to the real app. Calls onReady(orgId)
  * once both are true.
  */
-export default function Auth({ onReady, forcePicker = false }) {
+export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
   const [session, setSession] = useState(undefined); // undefined = still checking
   const [mode, setMode] = useState('signin'); // 'signin' | 'signup'
   const [email, setEmail] = useState('');
@@ -41,6 +42,12 @@ export default function Auth({ onReady, forcePicker = false }) {
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const [orgs, setOrgs] = useState(null); // null = loading, [] = none yet
+  // Every way into a company goes through here, so the choice is remembered
+  // for next time (see lastCompany.js).
+  const ready = (id) => {
+    if (session && session.user) rememberCompany(session.user.id, id);
+    onReadyRaw(id);
+  };
   const [orgMode, setOrgMode] = useState('create'); // 'create' | 'join'
   const [newOrgName, setNewOrgName] = useState('');
   const [joinOrgId, setJoinOrgId] = useState('');
@@ -75,7 +82,11 @@ export default function Auth({ onReady, forcePicker = false }) {
       }
       const list = (data || []).map((row) => ({ id: row.org_id, name: row.orgs?.name || 'Untitled company', role: row.role }));
       setOrgs(list);
-      if (list.length === 1 && !forcePicker) onReady(list[0].id);
+      if (!forcePicker) {
+        // One company: go straight in. Several: go to the one you were last in, if you still belong to it.
+        const remembered = list.length === 1 ? list[0].id : recallCompany(session.user.id, list.map((o) => o.id));
+        if (remembered) ready(remembered);
+      }
     })();
     return () => {
       cancelled = true;
@@ -109,7 +120,7 @@ export default function Auth({ onReady, forcePicker = false }) {
           code: signupInviteCode.trim(),
         });
         if (joinErr) throw joinErr;
-        if (joinedOrgId) onReady(joinedOrgId);
+        if (joinedOrgId) ready(joinedOrgId);
       } else {
         const { error: err } = await supabase.auth.signInWithPassword({ email, password });
         if (err) throw err;
@@ -191,7 +202,7 @@ export default function Auth({ onReady, forcePicker = false }) {
       if (orgErr) throw orgErr;
       const org = Array.isArray(data) ? data[0] : data;
       if (!org?.id) throw new Error('Company was not created — please try again.');
-      onReady(org.id);
+      ready(org.id);
     } catch (err) {
       setError(err.message || 'Could not create the company.');
     } finally {
@@ -211,7 +222,7 @@ export default function Auth({ onReady, forcePicker = false }) {
       const { data: joinedOrgId, error: joinErr } = await supabase.rpc('join_org_by_code', { code: joinOrgId.trim() });
       if (joinErr) throw joinErr;
       if (!joinedOrgId) throw new Error('That invite code does not match a company.');
-      onReady(joinedOrgId);
+      ready(joinedOrgId);
     } catch (err) {
       setError(err.message || 'Could not join — check the invite code with your TD.');
     } finally {
@@ -366,7 +377,7 @@ export default function Auth({ onReady, forcePicker = false }) {
       <div style={{ color: COLOR.textSubtle, fontSize: 12, marginBottom: 14 }}>Which company are you working with?</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {orgs.map((org) => (
-          <button key={org.id} onClick={() => onReady(org.id)} style={{ background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4, padding: '10px 14px', color: COLOR.textPrimary, fontSize: 13, textAlign: 'left', cursor: 'pointer' }}>
+          <button key={org.id} onClick={() => ready(org.id)} style={{ background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4, padding: '10px 14px', color: COLOR.textPrimary, fontSize: 13, textAlign: 'left', cursor: 'pointer' }}>
             {org.name}
           </button>
         ))}

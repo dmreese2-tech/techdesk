@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import InstallGuide from './InstallGuide.jsx';
 import { CalendarCheck, CalendarDays, Download, Hand, LayoutGrid, LogOut, UserCircle } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { TODAY_STR, formatShortDate, formatTime12h } from './shared.jsx';
@@ -181,12 +182,16 @@ export default function CrewHome({
             <div role="region" aria-label="Install the app" style={{ background: COLOR.card, border: `1px solid ${COLOR.line}`, borderLeft: `3px solid ${COLOR.signal}`, borderRadius: 4, padding: '12px 14px', marginBottom: 16 }}>
               <div className="td-body" style={{ fontSize: 13.5, color: COLOR.textPrimary, lineHeight: 1.5, marginBottom: 10 }}>
                 Install TechDesk to open it like an app and see your calls with no signal.
-                {!install.canPrompt && install.ios && <span style={{ color: COLOR.textMuted }}> Tap the Share button in Safari, then “Add to Home Screen”.</span>}
               </div>
               <div style={{ display: 'flex', gap: 8 }}>
                 {install.canPrompt && (
                   <button type="button" className="td-focusable" onClick={install.prompt} style={{ ...meBtn, minHeight: 44, background: COLOR.amber, color: COLOR.void, border: 'none', fontWeight: 600 }}>
                     <Download size={16} aria-hidden /> Install
+                  </button>
+                )}
+                {!install.canPrompt && (
+                  <button type="button" className="td-focusable" onClick={() => setTab('me')} style={{ ...meBtn, minHeight: 44, background: COLOR.amber, color: COLOR.void, border: 'none', fontWeight: 600 }}>
+                    Show me how
                   </button>
                 )}
                 <button type="button" className="td-focusable" onClick={() => { dismissNudge(); setNudgeGone(true); }} style={{ ...meBtn, minHeight: 44 }}>Not now</button>
@@ -269,22 +274,9 @@ export default function CrewHome({
             </button>
           </div>
           {orgId && me?.name && <CalendarSubscribe orgId={orgId} />}
-          {!install.standalone && (
-            <div style={{ marginTop: 18 }}>
-              {install.canPrompt ? (
-                <button type="button" className="td-focusable" onClick={install.prompt} style={{ ...meBtn, borderColor: COLOR.amber, color: COLOR.amber }}>
-                  <Download size={16} aria-hidden /> Install TechDesk on this phone
-                </button>
-              ) : (
-                <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textSubtle, lineHeight: 1.55 }}>
-                  {install.ios
-                    ? 'To install: tap the Share button in Safari, then “Add to Home Screen”.'
-                    : "To install: open your browser's menu and choose “Install app” or “Add to Home Screen”."}{' '}
-                  Installed, it opens full-screen and your upcoming calls stay readable with no signal.
-                </div>
-              )}
-            </div>
-          )}
+          <div style={{ marginTop: 18 }}>
+            <InstallGuide />
+          </div>
         </section>
       )}
 

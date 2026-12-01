@@ -116,3 +116,66 @@ export function useOnline() {
   }, []);
   return online;
 }
+
+// ---------------------------------------------------------------------------
+// HOW TO INSTALL, in words, for the phone in the person's hand.
+//
+// Browsers only offer a one-tap install when they decide to, and Safari never
+// does, so the app must also say how. Pure: takes the user-agent string and
+// returns what to show, so it is tested without a phone.
+//   kind 'installed' — already running as an app, nothing to show
+//   kind 'ios' | 'android' | 'desktop' — numbered steps for that device
+//   kind 'inapp' — inside another app's browser (Facebook, Gmail...), which
+//                  cannot install anything: open it in the real browser first
+// ---------------------------------------------------------------------------
+export function installGuide({ ua = '', touch = 0, standalone = false } = {}) {
+  if (standalone) return { kind: 'installed', title: '', steps: [] };
+  const ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && touch > 1);
+  const android = /Android/.test(ua);
+  const inApp = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|GSA\/|; wv\)|Snapchat|Twitter/.test(ua);
+  if (inApp) {
+    return {
+      kind: 'inapp',
+      title: 'Open this in your browser first',
+      steps: [
+        'You are inside another app’s built-in browser, which cannot install apps.',
+        ios ? 'Tap the ••• or Share button and choose “Open in Safari”.' : 'Tap the ⋮ or ••• menu and choose “Open in Chrome” (or “Open in browser”).',
+        'Then come back to this guide.',
+      ],
+    };
+  }
+  if (ios) {
+    const notSafari = /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+    return {
+      kind: 'ios',
+      title: 'Install on your iPhone or iPad',
+      steps: [
+        notSafari ? 'Easiest in Safari: open this page in Safari. (Other browsers can do it too if they show a Share button with “Add to Home Screen”.)' : 'Stay in Safari.',
+        'Tap the Share button, the square with an arrow pointing up. On iPhone it is at the bottom of the screen; on iPad it is at the top.',
+        'Scroll down in the sheet and tap “Add to Home Screen”.',
+        'Tap “Add”. Tech Desk is now an icon on your home screen. Open it from there.',
+      ],
+    };
+  }
+  if (android) {
+    return {
+      kind: 'android',
+      title: 'Install on your Android phone',
+      steps: [
+        'Use Chrome. In other browsers, look for “Add to Home screen” in the menu.',
+        'Tap the ⋮ menu at the top right of Chrome.',
+        'Tap “Install app”. If you only see “Add to Home screen”, tap that and then “Install”.',
+        'Tech Desk is now an icon on your home screen. Open it from there.',
+      ],
+    };
+  }
+  return {
+    kind: 'desktop',
+    title: 'Install on this computer',
+    steps: [
+      'In Chrome or Edge, look for the install icon at the right end of the address bar (a monitor with a down arrow), and click it.',
+      'Or open the browser menu and choose “Install Tech Desk” or “Save and share → Install page as app”.',
+      'On a phone, open this same page in the phone’s browser and these steps will change to match it.',
+    ],
+  };
+}
