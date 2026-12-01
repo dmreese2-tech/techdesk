@@ -32,7 +32,7 @@ end $$;
 -- 1. defaults: reminders on, manager alert off
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
 insert into results select 'defaults: evening on, digest on, manager off',
-  (select evening_before and open_digest and not manager_alerts from public.get_notification_prefs(:'A'));
+  (select evening_before and open_digest and call_changes and not manager_alerts from public.get_notification_prefs(:'A'));
 insert into results select 'owner can read own row', (select count(*) from notification_prefs) = 1;
 
 -- 2. flipping one switch leaves the other alone
@@ -106,9 +106,9 @@ end $$;
 -- 7. grants, not only behaviour
 reset role;
 insert into results values ('anon: no execute on get',   not has_function_privilege('anon', 'public.get_notification_prefs(uuid)', 'execute'));
-insert into results values ('anon: no execute on set',   not has_function_privilege('anon', 'public.set_notification_prefs(uuid,boolean,boolean)', 'execute'));
+insert into results values ('anon: no execute on set',   not has_function_privilege('anon', 'public.set_notification_prefs(uuid,boolean,boolean,boolean,boolean)', 'execute'));
 insert into results values ('signed-in: can execute get', has_function_privilege('authenticated', 'public.get_notification_prefs(uuid)', 'execute'));
-insert into results values ('signed-in: can execute set', has_function_privilege('authenticated', 'public.set_notification_prefs(uuid,boolean,boolean)', 'execute'));
+insert into results values ('signed-in: can execute set', has_function_privilege('authenticated', 'public.set_notification_prefs(uuid,boolean,boolean,boolean,boolean)', 'execute'));
 insert into results values ('signed-in: cannot execute ensure',      not has_function_privilege('authenticated', 'public.ensure_notification_prefs(uuid)', 'execute'));
 insert into results values ('signed-in: cannot execute unsubscribe', not has_function_privilege('authenticated', 'public.unsubscribe_notifications(text)', 'execute'));
 insert into results values ('signed-in: cannot execute verify',      not has_function_privilege('authenticated', 'public.verify_reminder_secret(text)', 'execute'));
@@ -136,7 +136,7 @@ insert into results select 'unsubscribe with a real token says yes', public.unsu
 insert into results select 'unsubscribe with garbage says no', not public.unsubscribe_notifications('nope') and not public.unsubscribe_notifications(repeat('0', 64)) and not public.unsubscribe_notifications(null);
 reset role;
 insert into results select 'unsubscribe turned off everything for that person',
-  (select not evening_before and not open_digest and not manager_alerts from notification_prefs where user_id = '00000000-0000-0000-0000-0000000000b1' and org_id = :'A');
+  (select not evening_before and not open_digest and not manager_alerts and not call_changes from notification_prefs where user_id = '00000000-0000-0000-0000-0000000000b1' and org_id = :'A');
 insert into results select 'and left the other person alone',
   (select evening_before and open_digest from notification_prefs where user_id = '00000000-0000-0000-0000-0000000000b2' and org_id = :'A');
 
@@ -165,6 +165,31 @@ drop table vault.decrypted_secrets;
 set role service_role;
 insert into results select 'with no Vault at all nothing is accepted', not public.verify_reminder_secret('0123456789abcdef0123456789abcdef0123456789');
 reset role;
+
+-- 10b. Phase 4 (30-call-changes.sql): call_changes + manager alert switches, snapshots
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b2');
+insert into results select 'call_changes switch flips alone', (select not call_changes and evening_before and open_digest and not manager_alerts from public.set_notification_prefs(:'A', null, null, false, null));
+insert into results select 'manager alert switch flips alone', (select manager_alerts and not call_changes from public.set_notification_prefs(:'A', null, null, null, true));
+insert into results select 'old three-argument calls still work (old client during rollout)', (select call_changes from public.set_notification_prefs(:'A', true, true, true, false));
+insert into results select 'signed-in can read the new column on their own row', (select call_changes from notification_prefs) is true;
+do $$ begin
+  begin perform * from public.set_notification_prefs('22222222-2222-2222-2222-222222222222', null, null, false, true);
+    insert into results values ('outsider cannot change call_changes in another company', false);
+  exception when insufficient_privilege then insert into results values ('outsider cannot change call_changes in another company', true); end;
+  begin perform count(*) from call_snapshots;
+    insert into results values ('signed-in cannot read snapshots', false);
+  exception when others then insert into results values ('signed-in cannot read snapshots', true); end;
+end $$;
+reset role;
+insert into results values ('signed-in: no access to snapshots', not has_table_privilege('authenticated', 'public.call_snapshots', 'select,insert,update,delete'));
+insert into results values ('anon: no access to snapshots', not has_table_privilege('anon', 'public.call_snapshots', 'select,insert,update,delete'));
+set role service_role;
+insert into call_snapshots(org_id, entry_id, data) values (:'A', 'e1', '{"date":"2026-12-06"}');
+insert into call_snapshots(org_id, entry_id, data) values (:'A', 'e1', '{"date":"2026-12-07"}') on conflict (org_id, entry_id) do update set data = excluded.data;
+reset role;
+insert into results select 'service role upserts a snapshot, one row per call', (select count(*) from call_snapshots) = 1 and (select data->>'date' from call_snapshots) = '2026-12-07';
+delete from orgs where id = :'A';
+insert into results select 'deleting a company removes its snapshots', (select count(*) from call_snapshots) = 0;
 
 -- 11. deleting a user takes their settings and history with them
 delete from auth.users where id = '00000000-0000-0000-0000-0000000000b1';

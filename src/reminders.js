@@ -65,7 +65,7 @@ export function dueNow(tz, nowMs) {
   };
 }
 
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function whenText(entry) {
   const t = entry.time ? formatTime12h(entry.time) : 'Time to be announced';
@@ -73,7 +73,7 @@ function whenText(entry) {
 }
 
 // ---- the two messages -------------------------------------------------------
-function footer({ appUrl, unsubscribeUrl }) {
+export function footer({ appUrl, unsubscribeUrl }) {
   return {
     text: `\n—\nOpen Tech Desk: ${appUrl}\nChoose which emails you get (Me tab), or stop them all: ${unsubscribeUrl}\n`,
     html: `<p style="color:#6b7280;font-size:12px;margin-top:24px">Open <a href="${esc(appUrl)}">Tech Desk</a>. Choose which emails you get on the Me tab, or <a href="${esc(unsubscribeUrl)}">stop them all</a>.</p>`,

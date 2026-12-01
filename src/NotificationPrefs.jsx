@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { COLOR } from './theme.jsx';
-import { getNotificationPrefs, setNotificationPrefs } from './persistence.js';
+import { amIAdmin, getNotificationPrefs, setNotificationPrefs } from './persistence.js';
 
 const row = {
   display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, minHeight: 56, padding: '8px 14px',
@@ -26,10 +26,12 @@ export default function NotificationPrefs({ orgId }) {
   const [prefs, setPrefs] = useState(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  const [admin, setAdmin] = useState(false);
 
   useEffect(() => {
     let live = true;
     getNotificationPrefs(orgId).then((p) => { if (live) setPrefs(p); }).catch(() => { if (live) setNote('Could not load your email settings.'); });
+    amIAdmin(orgId).then((a) => { if (live) setAdmin(a); }).catch(() => {});
     return () => { live = false; };
   }, [orgId]);
 
@@ -66,6 +68,22 @@ export default function NotificationPrefs({ orgId }) {
             </div>
             <Switch on={prefs.openDigest} disabled={busy} label="Email me about calls that need people" onChange={(v) => change({ openDigest: v })} />
           </div>
+          <div style={row}>
+            <div>
+              <div className="td-body" style={{ fontSize: 14, color: COLOR.textPrimary }}>When a call you're on changes</div>
+              <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, lineHeight: 1.45 }}>If the time or place moves, or the call is cancelled. Usually within 15 minutes.</div>
+            </div>
+            <Switch on={prefs.callChanges} disabled={busy} label="Email me when a call I am on changes or is cancelled" onChange={(v) => change({ callChanges: v })} />
+          </div>
+          {admin && (
+            <div style={row}>
+              <div>
+                <div className="td-body" style={{ fontSize: 14, color: COLOR.textPrimary }}>Short-staffed calls (admins)</div>
+                <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, lineHeight: 1.45 }}>Each evening about 5 pm, calls in the next 3 days that still have open positions.</div>
+              </div>
+              <Switch on={prefs.managerAlerts} disabled={busy} label="Email me about short-staffed calls" onChange={(v) => change({ managerAlerts: v })} />
+            </div>
+          )}
         </div>
       )}
       {note && <div role="status" className="td-body" style={{ fontSize: 12.5, color: COLOR.textPrimary, marginTop: 10, lineHeight: 1.5 }}>{note}</div>}

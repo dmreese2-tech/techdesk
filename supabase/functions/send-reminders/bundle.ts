@@ -397,6 +397,198 @@ function computeReminders({ nowMs, settings, shows, items, people, availability,
   return out;
 }
 
+// src/changes.js
+var SHORT_STAFFED_DAYS = 3;
+var MASS_CANCEL_MIN = 10;
+var FIELDS = ["date", "time", "location", "label"];
+function snapshotEntries({ shows, items }) {
+  const showById = new Map((shows || []).map((s) => [s.id, s]));
+  const out = /* @__PURE__ */ new Map();
+  (items || []).forEach((row) => {
+    const show = showById.get(row.show_id);
+    if (!show || !row.data) return;
+    const entry = normalizeEntry({ ...row.data, id: row.id });
+    if (!entry || !entry.date) return;
+    out.set(row.id, {
+      showId: show.id,
+      showTitle: show.title || "",
+      label: String(entry.label || "").trim() || "Call",
+      date: entry.date,
+      time: entry.time || "",
+      location: entry.location || "",
+      attached: [...attachedPersonIds(entry)].sort()
+    });
+  });
+  return out;
+}
+function sameSnapshot(a, b) {
+  if (!a || !b) return false;
+  return a.showId === b.showId && a.showTitle === b.showTitle && FIELDS.every((f) => (a[f] || "") === (b[f] || "")) && (a.attached || []).join(",") === (b.attached || []).join(",");
+}
+function diffCalls(before, current) {
+  const changed = [];
+  const cancelled = [];
+  const added = [];
+  before.forEach((b, id) => {
+    const a = current.get(id);
+    if (!a) {
+      cancelled.push({ id, before: b });
+      return;
+    }
+    const fields = FIELDS.filter((f) => (a[f] || "") !== (b[f] || ""));
+    if (fields.length) changed.push({ id, before: b, after: a, fields });
+  });
+  current.forEach((a, id) => {
+    if (!before.has(id)) added.push({ id, after: a });
+  });
+  return { changed, cancelled, added };
+}
+function relevant(diff, today) {
+  return {
+    changed: diff.changed.filter((c) => c.before.date >= today),
+    cancelled: diff.cancelled.filter((c) => c.before.date >= today)
+  };
+}
+function personUsers(people) {
+  const m = /* @__PURE__ */ new Map();
+  (people || []).forEach((p) => {
+    if (p.user_id) m.set(p.id, p.user_id);
+  });
+  return m;
+}
+function affectedUsers({ diff, people, today }) {
+  const r = relevant(diff, today);
+  const byPerson = personUsers(people);
+  const users = /* @__PURE__ */ new Set();
+  [...r.changed, ...r.cancelled].forEach((c) => c.before.attached.forEach((pid) => {
+    if (byPerson.has(pid)) users.add(byPerson.get(pid));
+  }));
+  return users;
+}
+var whenLine = (s, venues) => {
+  const parts = [formatShortDate(s.date), s.time ? formatTime12h(s.time) : "time to be announced"];
+  const place = placeText(venues, s.location);
+  if (place) parts.push(place);
+  return parts.join(" \xB7 ");
+};
+function changesMessage({ name, items, venues, appUrl, unsubscribeUrl }) {
+  const first = items[0];
+  const subject = items.length === 1 ? `${first.type === "cancelled" ? "Cancelled" : "Changed"}: ${first.before.label}, ${formatShortDate(first.before.date)}` : `${items.length} of your calls changed`;
+  const f = footer({ appUrl, unsubscribeUrl });
+  const hi = name ? `Hi ${name},` : "Hi,";
+  const head = (i) => `${i.type === "cancelled" ? "CANCELLED" : "CHANGED"} \u2014 ${i.before.label} (${i.before.showTitle})`;
+  const text2 = `${hi}
+
+${items.length > 1 ? "Some calls you are on have changed:" : "A call you are on has changed:"}
+
+` + items.map((i) => i.type === "cancelled" ? `\u2022 ${head(i)}
+  Was: ${whenLine(i.before, venues)}` : `\u2022 ${head(i)}
+  Now: ${whenLine(i.after, venues)}
+  Was: ${whenLine(i.before, venues)}`).join("\n\n") + `
+
+See your schedule: ${appUrl}
+` + f.text;
+  const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;color:#111"><p>${esc(hi)}</p><p>${items.length > 1 ? "Some calls you are on have changed:" : "A call you are on has changed:"}</p><ul style="padding-left:18px">` + items.map((i) => i.type === "cancelled" ? `<li style="margin-bottom:10px"><strong>${esc(head(i))}</strong><br>Was: <s>${esc(whenLine(i.before, venues))}</s></li>` : `<li style="margin-bottom:10px"><strong>${esc(head(i))}</strong><br>Now: ${esc(whenLine(i.after, venues))}<br>Was: <s>${esc(whenLine(i.before, venues))}</s></li>`).join("") + `</ul><p><a href="${esc(appUrl)}">Open Tech Desk</a></p>${f.html}</div>`;
+  return { subject, text: text2, html };
+}
+function shortStaffedMessage({ items, appUrl, unsubscribeUrl }) {
+  const n = items.length;
+  const subject = n === 1 ? "Short-staffed: 1 call in the next few days" : `Short-staffed: ${n} calls in the next few days`;
+  const f = footer({ appUrl, unsubscribeUrl });
+  const line = (i) => `${formatShortDate(i.snap.date)} \xB7 ${i.snap.time ? formatTime12h(i.snap.time) : "time to be announced"} \u2014 ${i.snap.label} (${i.snap.showTitle})`;
+  const text2 = `These calls in the next ${SHORT_STAFFED_DAYS} days still have open positions:
+
+` + items.map((i) => `\u2022 ${line(i)}
+  Open: ${i.roles.join(", ")}${i.place ? `
+  Where: ${i.place}` : ""}`).join("\n\n") + `
+
+Open the schedule: ${appUrl}
+` + f.text;
+  const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;color:#111"><p>These calls in the next ${SHORT_STAFFED_DAYS} days still have open positions:</p><ul style="padding-left:18px">` + items.map((i) => `<li style="margin-bottom:10px"><strong>${esc(line(i))}</strong><br>Open: ${esc(i.roles.join(", "))}${i.place ? `<br>Where: ${esc(i.place)}` : ""}</li>`).join("") + `</ul><p><a href="${esc(appUrl)}">Open Tech Desk</a></p>${f.html}</div>`;
+  return { subject, text: text2, html };
+}
+function computeChanges({ nowMs, settings, diff, people, accounts, sent, appUrl, unsubscribeUrl }) {
+  const tz = settings && settings.timezone || DEFAULT_TIMEZONE;
+  const venues = settings && settings.venues || [];
+  const today = localParts(tz, nowMs).date;
+  const r = relevant(diff, today);
+  const byPerson = personUsers(people);
+  const nameOf = new Map((people || []).map((p) => [p.id, String(p.name || "").split(" ")[0] || ""]));
+  const perUser = /* @__PURE__ */ new Map();
+  const add = (userId, personId, item) => {
+    if (!perUser.has(userId)) perUser.set(userId, { name: nameOf.get(personId) || "", items: [] });
+    perUser.get(userId).items.push(item);
+  };
+  r.cancelled.forEach((c) => {
+    const seen = /* @__PURE__ */ new Set();
+    c.before.attached.forEach((pid) => {
+      const uid = byPerson.get(pid);
+      if (!uid || seen.has(uid)) return;
+      seen.add(uid);
+      add(uid, pid, { type: "cancelled", id: c.id, key: `${c.id}|cancelled`, before: c.before });
+    });
+  });
+  r.changed.forEach((c) => {
+    const still = new Set(c.after.attached);
+    const seen = /* @__PURE__ */ new Set();
+    c.before.attached.forEach((pid) => {
+      const uid = byPerson.get(pid);
+      if (!uid || seen.has(uid) || !still.has(pid)) return;
+      seen.add(uid);
+      const a = c.after;
+      add(uid, pid, { type: "changed", id: c.id, key: [c.id, a.date, a.time, a.location, a.label].join("|"), before: c.before, after: a });
+    });
+  });
+  const out = [];
+  perUser.forEach(({ name, items }, userId) => {
+    const acct = accounts.get(userId);
+    if (!acct || !acct.prefs.call_changes) return;
+    const fresh = items.filter((i) => !sent.has(`${userId}|changed|${i.key}`));
+    if (!fresh.length) return;
+    fresh.sort((a, b) => `${a.before.date} ${a.before.time}`.localeCompare(`${b.before.date} ${b.before.time}`));
+    out.push({
+      userId,
+      kind: "changed",
+      key: fresh[0].key,
+      keys: fresh.map((i) => i.key),
+      entryIds: fresh.map((i) => i.id),
+      to: acct.email,
+      token: acct.prefs.token,
+      ...changesMessage({ name, items: fresh, venues, appUrl, unsubscribeUrl: unsubscribeUrl(acct.prefs.token) })
+    });
+  });
+  return out;
+}
+function shortStaffedCalls({ nowMs, settings, shows, items }) {
+  const tz = settings && settings.timezone || DEFAULT_TIMEZONE;
+  const venues = settings && settings.venues || [];
+  const today = localParts(tz, nowMs).date;
+  const last = addDays(today, SHORT_STAFFED_DAYS);
+  const snaps = snapshotEntries({ shows, items });
+  const out = [];
+  (items || []).forEach((row) => {
+    const snap = snaps.get(row.id);
+    if (!snap || snap.date < today || snap.date > last) return;
+    const entry = normalizeEntry({ ...row.data, id: row.id });
+    const roles = openRolesFor(entry);
+    if (roles.length) out.push({ snap, roles, place: placeText(venues, snap.location) });
+  });
+  return out.sort((a, b) => `${a.snap.date} ${a.snap.time}`.localeCompare(`${b.snap.date} ${b.snap.time}`));
+}
+function computeShortStaffed({ nowMs, settings, shows, items, admins, sent, appUrl, unsubscribeUrl }) {
+  const tz = settings && settings.timezone || DEFAULT_TIMEZONE;
+  const due = dueNow(tz, nowMs);
+  if (!due.evening) return [];
+  const list = shortStaffedCalls({ nowMs, settings, shows, items });
+  if (!list.length) return [];
+  const out = [];
+  admins.forEach((acct, userId) => {
+    if (!acct.prefs.manager_alerts || sent.has(`${userId}|short_staffed|${due.today}`)) return;
+    out.push({ userId, kind: "short_staffed", key: due.today, to: acct.email, token: acct.prefs.token, ...shortStaffedMessage({ items: list, appUrl, unsubscribeUrl: unsubscribeUrl(acct.prefs.token) }) });
+  });
+  return out;
+}
+
 // src/reminderHandler.js
 var TOKEN = /^[0-9a-f]{64}$/;
 var PAGE = 1e3;
@@ -416,10 +608,10 @@ async function handleReminders(req, env) {
     if (!res.ok) throw new Error(`database ${res.status} on ${p.split("?")[0]}`);
     return res.json();
   };
-  const getAll = async (p) => {
+  const getAll = async (p, order = "id") => {
     const rows = [];
     for (let offset = 0; ; offset += PAGE) {
-      const part = await get(`${p}&order=id&limit=${PAGE}&offset=${offset}`);
+      const part = await get(`${p}&order=${order}&limit=${PAGE}&offset=${offset}`);
       rows.push(...part);
       if (part.length < PAGE) return rows;
     }
@@ -434,7 +626,7 @@ async function handleReminders(req, env) {
     const token = unsub[1];
     if (req.method === "GET") {
       if (!TOKEN.test(token)) return page(404, "<p>This link is not valid.</p>");
-      return page(200, `<h1 style="font-size:20px">Stop Tech Desk reminder emails?</h1><p>You will stop getting the evening-before and open-position emails. You can turn them back on any time on the Me tab in Tech Desk.</p><form method="post"><button style="font-size:16px;padding:10px 16px">Stop all reminder emails</button></form>`);
+      return page(200, `<h1 style="font-size:20px">Stop Tech Desk reminder emails?</h1><p>You will stop getting every Tech Desk reminder email: the evening-before, open-position, changed-call and short-staffed emails. You can turn them back on any time on the Me tab in Tech Desk.</p><form method="post"><button style="font-size:16px;padding:10px 16px">Stop all reminder emails</button></form>`);
     }
     if (req.method === "POST") {
       try {
@@ -459,77 +651,128 @@ async function handleReminders(req, env) {
       const settingsRows = await get(`org_settings?org_id=eq.${org}&select=timezone,venues&limit=1`);
       const settings = settingsRows[0] || {};
       const due = dueNow(settings.timezone, nowMs);
-      if (!due.evening && !due.digest) continue;
-      await rpc("ensure_notification_prefs", { check_org_id: orgId });
-      const [members, prefsRows, people, shows, items, availRows, logRows] = await Promise.all([
-        getAll(`org_members?org_id=eq.${org}&select=user_id`),
-        getAll(`notification_prefs?org_id=eq.${org}&select=user_id,evening_before,open_digest,unsub_token`),
-        getAll(`people?org_id=eq.${org}&user_id=not.is.null&select=id,kind,name,user_id,assignments`),
+      const [shows, items, snapRows] = await Promise.all([
         getAll(`shows?org_id=eq.${org}&select=id,title`),
         getAll(`show_items?org_id=eq.${org}&module=eq.schedule&select=id,show_id,data`),
-        getAll(`person_availability?org_id=eq.${org}&select=id,person_id,kind,start_date,end_date,start_time,end_time,weekdays,reason`),
-        getAll(`notification_log?org_id=eq.${org}&select=user_id,kind,key`)
+        getAll(`call_snapshots?org_id=eq.${org}&select=entry_id,data`, "entry_id")
       ]);
-      const memberIds = new Set(members.map((m) => m.user_id));
-      const prefs = new Map(prefsRows.map((r) => [r.user_id, r]));
-      const sent = new Set(logRows.map((r) => `${r.user_id}|${r.kind}|${r.key}`));
-      const availability = availRows.map((r) => normalizeRow({ id: r.id, orgId, personId: r.person_id, kind: r.kind, startDate: r.start_date, endDate: r.end_date, startTime: r.start_time, endTime: r.end_time, weekdays: r.weekdays, reason: r.reason }));
-      const emails = /* @__PURE__ */ new Map();
-      const candidates = [...new Set(people.map((p) => p.user_id))].filter((u) => memberIds.has(u) && prefs.has(u));
-      for (const uid of candidates) {
-        const p = prefs.get(uid);
-        if (!p.evening_before && !p.open_digest) continue;
-        const res = await call("GET", `/auth/v1/admin/users/${encodeURIComponent(uid)}`);
-        if (!res.ok) continue;
-        const u = await res.json();
-        if (u && u.email && u.email_confirmed_at) emails.set(uid, u.email);
+      const current = snapshotEntries({ shows, items });
+      const before = new Map(snapRows.map((r) => [r.entry_id, r.data]));
+      const today = due.today;
+      const upcoming = new Map([...current].filter(([, s]) => s.date >= today));
+      let diff = before.size ? diffCalls(before, current) : { changed: [], cancelled: [], added: [] };
+      const held = /* @__PURE__ */ new Set();
+      if (diff.cancelled.length >= MASS_CANCEL_MIN && diff.cancelled.length > before.size / 2) {
+        diff.cancelled.forEach((c) => held.add(c.id));
+        diff = { ...diff, cancelled: [] };
+        summary.held = (summary.held || 0) + 1;
+        console.error("held: too many calls vanished at once, not emailing");
       }
-      const accounts = /* @__PURE__ */ new Map();
-      emails.forEach((email, uid) => {
-        const p = prefs.get(uid);
-        accounts.set(uid, { email, prefs: { evening_before: !!p.evening_before, open_digest: !!p.open_digest, token: p.unsub_token } });
-      });
-      const base = String(supabaseUrl).replace(/\/+$/, "");
-      const messages = computeReminders({
-        nowMs,
-        settings,
-        shows,
-        items,
-        people,
-        availability,
-        accounts,
-        sent,
-        appUrl,
-        unsubscribeUrl: (token) => `${base}/functions/v1/send-reminders/unsubscribe/${token}`
-      });
-      for (const m of messages) {
-        const claim = await call("POST", "/rest/v1/notification_log", { user_id: m.userId, org_id: orgId, kind: m.kind, key: m.key }, { Prefer: "return=minimal" });
-        if (claim.status === 409) {
-          summary.skipped++;
-          continue;
+      const shortCalls = due.evening ? shortStaffedCalls({ nowMs, settings, shows, items }) : [];
+      const failedEntries = new Set(held);
+      const hasChanges = diff.changed.some((c) => c.before.date >= today) || diff.cancelled.some((c) => c.before.date >= today);
+      if (hasChanges || due.evening || due.digest) {
+        await rpc("ensure_notification_prefs", { check_org_id: orgId });
+        const [members, prefsRows, people, availRows, logRows] = await Promise.all([
+          getAll(`org_members?org_id=eq.${org}&select=user_id,tier`, "user_id"),
+          getAll(`notification_prefs?org_id=eq.${org}&select=user_id,evening_before,open_digest,manager_alerts,call_changes,unsub_token`, "user_id"),
+          getAll(`people?org_id=eq.${org}&user_id=not.is.null&select=id,kind,name,user_id,assignments`),
+          due.digest ? getAll(`person_availability?org_id=eq.${org}&select=id,person_id,kind,start_date,end_date,start_time,end_time,weekdays,reason`) : Promise.resolve([]),
+          getAll(`notification_log?org_id=eq.${org}&select=user_id,kind,key`, "user_id,kind,key")
+        ]);
+        const memberIds = new Set(members.map((m) => m.user_id));
+        const adminIds = new Set(members.filter((m) => m.tier === "admin").map((m) => m.user_id));
+        const prefs = new Map(prefsRows.map((r) => [r.user_id, r]));
+        const sent = new Set(logRows.map((r) => `${r.user_id}|${r.kind}|${r.key}`));
+        const availability = availRows.map((r) => normalizeRow({ id: r.id, orgId, personId: r.person_id, kind: r.kind, startDate: r.start_date, endDate: r.end_date, startTime: r.start_time, endTime: r.end_time, weekdays: r.weekdays, reason: r.reason }));
+        const changeUsersNow = affectedUsers({ diff, people, today });
+        const emails = /* @__PURE__ */ new Map();
+        const candidates = new Set(people.map((p) => p.user_id));
+        adminIds.forEach((u) => candidates.add(u));
+        for (const uid of candidates) {
+          const p = prefs.get(uid);
+          if (!memberIds.has(uid) || !p) continue;
+          const wanted = due.evening && p.evening_before || due.digest && p.open_digest || changeUsersNow.has(uid) && p.call_changes || shortCalls.length && adminIds.has(uid) && p.manager_alerts;
+          if (!wanted) continue;
+          const res = await call("GET", `/auth/v1/admin/users/${encodeURIComponent(uid)}`);
+          if (!res.ok) continue;
+          const u = await res.json();
+          if (u && u.email && u.email_confirmed_at) emails.set(uid, u.email);
         }
-        if (!claim.ok) {
-          summary.failed++;
-          continue;
-        }
-        try {
-          await sendMail2({
-            to: m.to,
-            subject: m.subject,
-            text: m.text,
-            html: m.html,
-            headers: {
-              "List-Unsubscribe": `<${base}/functions/v1/send-reminders/unsubscribe/${m.token}>`,
-              "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"
+        const accounts = /* @__PURE__ */ new Map();
+        const admins = /* @__PURE__ */ new Map();
+        emails.forEach((email, uid) => {
+          const p = prefs.get(uid);
+          const acct = { email, prefs: { evening_before: !!p.evening_before, open_digest: !!p.open_digest, call_changes: !!p.call_changes, manager_alerts: !!p.manager_alerts, token: p.unsub_token } };
+          accounts.set(uid, acct);
+          if (adminIds.has(uid)) admins.set(uid, acct);
+        });
+        const base = String(supabaseUrl).replace(/\/+$/, "");
+        const unsubscribeUrl = (token) => `${base}/functions/v1/send-reminders/unsubscribe/${token}`;
+        const messages = [
+          ...computeReminders({ nowMs, settings, shows, items, people, availability, accounts, sent, appUrl, unsubscribeUrl }),
+          ...computeChanges({ nowMs, settings, diff, people, accounts, sent, appUrl, unsubscribeUrl }),
+          ...computeShortStaffed({ nowMs, settings, shows, items, admins, sent, appUrl, unsubscribeUrl })
+        ];
+        for (const m of messages) {
+          const keys = m.keys || [m.key];
+          const entryIds = m.entryIds || [];
+          const claimed = [];
+          const release = () => Promise.all(claimed.map((k) => call("DELETE", `/rest/v1/notification_log?user_id=eq.${encodeURIComponent(m.userId)}&org_id=eq.${org}&kind=eq.${m.kind}&key=eq.${encodeURIComponent(k)}`)));
+          let ok = true;
+          let raced = false;
+          for (const k of keys) {
+            const claim = await call("POST", "/rest/v1/notification_log", { user_id: m.userId, org_id: orgId, kind: m.kind, key: k }, { Prefer: "return=minimal" });
+            if (claim.status === 409) {
+              raced = true;
+              break;
             }
-          });
-          summary.sent++;
-        } catch (e) {
-          await call("DELETE", `/rest/v1/notification_log?user_id=eq.${encodeURIComponent(m.userId)}&org_id=eq.${org}&kind=eq.${m.kind}&key=eq.${encodeURIComponent(m.key)}`);
-          summary.failed++;
-          console.error("send failed:", e && e.message);
+            if (!claim.ok) {
+              ok = false;
+              break;
+            }
+            claimed.push(k);
+          }
+          if (raced || !ok) {
+            await release();
+            if (raced) summary.skipped++;
+            else {
+              summary.failed++;
+              entryIds.forEach((e) => failedEntries.add(e));
+            }
+            continue;
+          }
+          try {
+            await sendMail2({
+              to: m.to,
+              subject: m.subject,
+              text: m.text,
+              html: m.html,
+              headers: {
+                "List-Unsubscribe": `<${unsubscribeUrl(m.token)}>`,
+                "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"
+              }
+            });
+            summary.sent++;
+          } catch (e) {
+            await release();
+            summary.failed++;
+            entryIds.forEach((id) => failedEntries.add(id));
+            console.error("send failed:", e && e.message);
+          }
+          if (sleep) await sleep(600);
         }
-        if (sleep) await sleep(600);
+      }
+      const toWrite = [...upcoming].filter(([id, s]) => !failedEntries.has(id) && !sameSnapshot(before.get(id), s)).map(([id, s]) => ({ org_id: orgId, entry_id: id, data: s, updated_at: new Date(nowMs).toISOString() }));
+      if (toWrite.length) {
+        const res = await call("POST", "/rest/v1/call_snapshots?on_conflict=org_id,entry_id", toWrite, { Prefer: "resolution=merge-duplicates,return=minimal" });
+        if (!res.ok) throw new Error(`database ${res.status} on call_snapshots write`);
+      }
+      const toDrop = [...before.keys()].filter((id) => !upcoming.has(id) && !failedEntries.has(id));
+      for (let i = 0; i < toDrop.length; i += 50) {
+        const ids = toDrop.slice(i, i + 50).map((id) => `"${id}"`).join(",");
+        const res = await call("DELETE", `/rest/v1/call_snapshots?org_id=eq.${org}&entry_id=in.(${encodeURIComponent(ids)})`);
+        if (!res.ok) throw new Error(`database ${res.status} on call_snapshots delete`);
       }
     }
     return new Response(JSON.stringify(summary), { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
