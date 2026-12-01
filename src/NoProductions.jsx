@@ -24,7 +24,7 @@ export function NoProductions({ personName, orgName, onSignOut }) {
   return (
     <div
       style={{
-        minHeight: '100vh',
+        minHeight: 'var(--app-min-h)',
         background: COLOR.void,
         display: 'flex',
         alignItems: 'center',

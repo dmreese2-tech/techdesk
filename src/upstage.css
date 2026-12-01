@@ -35,3 +35,26 @@
 @media (max-width: 560px) {
   .td-topbar-label { display: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   iPhone home-screen app.
+   index.html asks for edge-to-edge (viewport-fit=cover, translucent status
+   bar), so the page is drawn UNDER the clock at the top and the home bar at
+   the bottom unless it pads for them. The env() values are 0 in an ordinary
+   browser tab, so this changes nothing there.
+   --------------------------------------------------------------------------- */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --topbar-h: 44px;
+  /* One screen tall, minus what the phone keeps for itself. dvh follows the
+     browser chrome as it shows and hides; vh is the fallback. */
+  --app-min-h: calc(100vh - var(--safe-top) - var(--safe-bottom));
+}
+@supports (height: 100dvh) {
+  :root { --app-min-h: calc(100dvh - var(--safe-top) - var(--safe-bottom)); }
+}
+#root {
+  box-sizing: border-box;
+  padding: var(--safe-top) env(safe-area-inset-right, 0px) var(--safe-bottom) env(safe-area-inset-left, 0px);
+}

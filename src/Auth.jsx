@@ -231,7 +231,7 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
   }
 
   const wrap = (children) => (
-    <div style={{ minHeight: '100vh', background: COLOR.void, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, fontFamily: "'Inter', system-ui, sans-serif" }}>
+    <div style={{ minHeight: 'var(--app-min-h)', background: COLOR.void, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, fontFamily: "'Inter', system-ui, sans-serif" }}>
       {FONTS}
       <div style={{ width: '100%', maxWidth: 360 }}>
         <div style={{ textAlign: 'center', marginBottom: 18 }}>

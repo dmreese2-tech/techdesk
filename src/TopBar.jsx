@@ -40,7 +40,7 @@ const linkStyle = {
 function Panel({ title, onClose, children }) {
   return (
     <div
-      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 80, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '6vh 16px' }}
+      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 80, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 'max(6vh, calc(var(--safe-top) + 12px)) 16px 6vh' }}
       onClick={onClose}
     >
       <div
