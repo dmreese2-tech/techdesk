@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import CalendarSubscribe from './CalendarSubscribe.jsx';
 import { Download, ExternalLink, HelpCircle, MessageSquare, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { supabase } from './supabaseClient.js';
@@ -181,6 +182,12 @@ export function TopBar({ orgId, section, orgLogo }) {
               ) : (
                 <div className="td-body" style={{ fontSize: 13, color: COLOR.textMuted, lineHeight: 1.55 }}>Tap the Share button in Safari, then “Add to Home Screen”.</div>
               )}
+            </div>
+          )}
+          {/* Crew get this on their Me tab; everyone in the full app gets it here. */}
+          {orgId && section !== 'crew' && (
+            <div style={{ marginBottom: 16 }}>
+              <CalendarSubscribe orgId={orgId} />
             </div>
           )}
           {HELP_SECTIONS.map((s) => (
