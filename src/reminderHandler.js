@@ -20,6 +20,7 @@
 /* global Response, URL */
 import { computeReminders, dueNow } from './reminders.js';
 import { normalizeRow } from './availability.js';
+import { affectedUsers, computeChanges, computeShortStaffed, diffCalls, MASS_CANCEL_MIN, sameSnapshot, shortStaffedCalls, snapshotEntries } from './changes.js';
 
 const TOKEN = /^[0-9a-f]{64}$/;
 const PAGE = 1000;
@@ -63,7 +64,7 @@ export async function handleReminders(req, env) {
     const token = unsub[1];
     if (req.method === 'GET') {
       if (!TOKEN.test(token)) return page(404, '<p>This link is not valid.</p>');
-      return page(200, `<h1 style="font-size:20px">Stop Tech Desk reminder emails?</h1><p>You will stop getting the evening-before and open-position emails. You can turn them back on any time on the Me tab in Tech Desk.</p><form method="post"><button style="font-size:16px;padding:10px 16px">Stop all reminder emails</button></form>`);
+      return page(200, `<h1 style="font-size:20px">Stop Tech Desk reminder emails?</h1><p>You will stop getting every Tech Desk reminder email: the evening-before, open-position, changed-call and short-staffed emails. You can turn them back on any time on the Me tab in Tech Desk.</p><form method="post"><button style="font-size:16px;padding:10px 16px">Stop all reminder emails</button></form>`);
     }
     if (req.method === 'POST') {
       try {
@@ -90,71 +91,135 @@ export async function handleReminders(req, env) {
       const org = encodeURIComponent(orgId);
       const settingsRows = await get(`org_settings?org_id=eq.${org}&select=timezone,venues&limit=1`);
       const settings = settingsRows[0] || {};
-
-      // Cheap exit: most runs, in most companies, have nothing due.
       const due = dueNow(settings.timezone, nowMs);
-      if (!due.evening && !due.digest) continue;
 
-      await rpc('ensure_notification_prefs', { check_org_id: orgId });
-      const [members, prefsRows, people, shows, items, availRows, logRows] = await Promise.all([
-        getAll(`org_members?org_id=eq.${org}&select=user_id`),
-        getAll(`notification_prefs?org_id=eq.${org}&select=user_id,evening_before,open_digest,unsub_token`),
-        getAll(`people?org_id=eq.${org}&user_id=not.is.null&select=id,kind,name,user_id,assignments`),
+      // What the schedule looks like now, and what it looked like when we last
+      // looked. Cheap, and needed on every run: a change can happen any time.
+      const [shows, items, snapRows] = await Promise.all([
         getAll(`shows?org_id=eq.${org}&select=id,title`),
         getAll(`show_items?org_id=eq.${org}&module=eq.schedule&select=id,show_id,data`),
-        getAll(`person_availability?org_id=eq.${org}&select=id,person_id,kind,start_date,end_date,start_time,end_time,weekdays,reason`),
-        getAll(`notification_log?org_id=eq.${org}&select=user_id,kind,key`),
+        getAll(`call_snapshots?org_id=eq.${org}&select=entry_id,data`),
       ]);
-      const memberIds = new Set(members.map((m) => m.user_id));
-      const prefs = new Map(prefsRows.map((r) => [r.user_id, r]));
-      const sent = new Set(logRows.map((r) => `${r.user_id}|${r.kind}|${r.key}`));
-      const availability = availRows.map((r) => normalizeRow({ id: r.id, orgId, personId: r.person_id, kind: r.kind, startDate: r.start_date, endDate: r.end_date, startTime: r.start_time, endTime: r.end_time, weekdays: r.weekdays, reason: r.reason }));
+      const current = snapshotEntries({ shows, items });
+      const before = new Map(snapRows.map((r) => [r.entry_id, r.data]));
+      const today = due.today;
+      const upcoming = new Map([...current].filter(([, s]) => s.date >= today));
 
-      // Email addresses come from the sign-in account (verified), never from
-      // the roster's own unverified, hidden email column. Looked up only for
-      // the people who might actually be emailed this run.
-      const emails = new Map();
-      const candidates = [...new Set(people.map((p) => p.user_id))].filter((u) => memberIds.has(u) && prefs.has(u));
-      for (const uid of candidates) {
-        const p = prefs.get(uid);
-        if (!p.evening_before && !p.open_digest) continue;
-        const res = await call('GET', `/auth/v1/admin/users/${encodeURIComponent(uid)}`);
-        if (!res.ok) continue;
-        const u = await res.json();
-        if (u && u.email && u.email_confirmed_at) emails.set(uid, u.email);
+      // The first look at a company only records the schedule: nobody is told
+      // about changes nobody could have been told were coming.
+      let diff = before.size ? diffCalls(before, current) : { changed: [], cancelled: [], added: [] };
+      const held = new Set();
+      if (diff.cancelled.length >= MASS_CANCEL_MIN && diff.cancelled.length > before.size / 2) {
+        diff.cancelled.forEach((c) => held.add(c.id));
+        diff = { ...diff, cancelled: [] };
+        summary.held = (summary.held || 0) + 1;
+        console.error('held: too many calls vanished at once, not emailing');
       }
-      const accounts = new Map();
-      emails.forEach((email, uid) => {
-        const p = prefs.get(uid);
-        accounts.set(uid, { email, prefs: { evening_before: !!p.evening_before, open_digest: !!p.open_digest, token: p.unsub_token } });
-      });
+      const shortCalls = due.evening ? shortStaffedCalls({ nowMs, settings, shows, items }) : [];
+      const failedEntries = new Set(held);
+      const hasChanges = diff.changed.some((c) => c.before.date >= today) || diff.cancelled.some((c) => c.before.date >= today);
 
-      const base = String(supabaseUrl).replace(/\/+$/, '');
-      const messages = computeReminders({
-        nowMs, settings, shows, items, people, availability, accounts, sent, appUrl,
-        unsubscribeUrl: (token) => `${base}/functions/v1/send-reminders/unsubscribe/${token}`,
-      });
+      if (hasChanges || due.evening || due.digest) {
+        await rpc('ensure_notification_prefs', { check_org_id: orgId });
+        const [members, prefsRows, people, availRows, logRows] = await Promise.all([
+          getAll(`org_members?org_id=eq.${org}&select=user_id,tier`),
+          getAll(`notification_prefs?org_id=eq.${org}&select=user_id,evening_before,open_digest,manager_alerts,call_changes,unsub_token`),
+          getAll(`people?org_id=eq.${org}&user_id=not.is.null&select=id,kind,name,user_id,assignments`),
+          due.digest ? getAll(`person_availability?org_id=eq.${org}&select=id,person_id,kind,start_date,end_date,start_time,end_time,weekdays,reason`) : Promise.resolve([]),
+          getAll(`notification_log?org_id=eq.${org}&select=user_id,kind,key`),
+        ]);
+        const memberIds = new Set(members.map((m) => m.user_id));
+        const adminIds = new Set(members.filter((m) => m.tier === 'admin').map((m) => m.user_id));
+        const prefs = new Map(prefsRows.map((r) => [r.user_id, r]));
+        const sent = new Set(logRows.map((r) => `${r.user_id}|${r.kind}|${r.key}`));
+        const availability = availRows.map((r) => normalizeRow({ id: r.id, orgId, personId: r.person_id, kind: r.kind, startDate: r.start_date, endDate: r.end_date, startTime: r.start_time, endTime: r.end_time, weekdays: r.weekdays, reason: r.reason }));
 
-      for (const m of messages) {
-        const claim = await call('POST', '/rest/v1/notification_log', { user_id: m.userId, org_id: orgId, kind: m.kind, key: m.key }, { Prefer: 'return=minimal' });
-        if (claim.status === 409) { summary.skipped++; continue; } // someone else sent it
-        if (!claim.ok) { summary.failed++; continue; }
-        try {
-          await sendMail({
-            to: m.to, subject: m.subject, text: m.text, html: m.html,
-            headers: {
-              'List-Unsubscribe': `<${base}/functions/v1/send-reminders/unsubscribe/${m.token}>`,
-              'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-            },
-          });
-          summary.sent++;
-        } catch (e) {
-          // Release the claim so the next run tries again.
-          await call('DELETE', `/rest/v1/notification_log?user_id=eq.${encodeURIComponent(m.userId)}&org_id=eq.${org}&kind=eq.${m.kind}&key=eq.${encodeURIComponent(m.key)}`);
-          summary.failed++;
-          console.error('send failed:', e && e.message);
+        // Email addresses come from the sign-in account (verified), never from
+        // the roster's own unverified, hidden email column. Looked up only for
+        // the people who might actually be emailed this run.
+        const changeUsersNow = affectedUsers({ diff, people, today });
+        const emails = new Map();
+        const candidates = new Set(people.map((p) => p.user_id));
+        adminIds.forEach((u) => candidates.add(u));
+        for (const uid of candidates) {
+          const p = prefs.get(uid);
+          if (!memberIds.has(uid) || !p) continue;
+          const wanted = (due.evening && p.evening_before) || (due.digest && p.open_digest) ||
+            (changeUsersNow.has(uid) && p.call_changes) || (shortCalls.length && adminIds.has(uid) && p.manager_alerts);
+          if (!wanted) continue;
+          const res = await call('GET', `/auth/v1/admin/users/${encodeURIComponent(uid)}`);
+          if (!res.ok) continue;
+          const u = await res.json();
+          if (u && u.email && u.email_confirmed_at) emails.set(uid, u.email);
         }
-        if (sleep) await sleep(600); // Resend allows 2 requests a second
+        const accounts = new Map();
+        const admins = new Map();
+        emails.forEach((email, uid) => {
+          const p = prefs.get(uid);
+          const acct = { email, prefs: { evening_before: !!p.evening_before, open_digest: !!p.open_digest, call_changes: !!p.call_changes, manager_alerts: !!p.manager_alerts, token: p.unsub_token } };
+          accounts.set(uid, acct);
+          if (adminIds.has(uid)) admins.set(uid, acct);
+        });
+
+        const base = String(supabaseUrl).replace(/\/+$/, '');
+        const unsubscribeUrl = (token) => `${base}/functions/v1/send-reminders/unsubscribe/${token}`;
+        const messages = [
+          ...computeReminders({ nowMs, settings, shows, items, people, availability, accounts, sent, appUrl, unsubscribeUrl }),
+          ...computeChanges({ nowMs, settings, diff, people, accounts, sent, appUrl, unsubscribeUrl }),
+          ...computeShortStaffed({ nowMs, settings, shows, items, admins, sent, appUrl, unsubscribeUrl }),
+        ];
+
+        for (const m of messages) {
+          const keys = m.keys || [m.key];
+          const entryIds = m.entryIds || [];
+          const claimed = [];
+          const release = () => Promise.all(claimed.map((k) => call('DELETE', `/rest/v1/notification_log?user_id=eq.${encodeURIComponent(m.userId)}&org_id=eq.${org}&kind=eq.${m.kind}&key=eq.${encodeURIComponent(k)}`)));
+          let ok = true;
+          let raced = false;
+          for (const k of keys) {
+            const claim = await call('POST', '/rest/v1/notification_log', { user_id: m.userId, org_id: orgId, kind: m.kind, key: k }, { Prefer: 'return=minimal' });
+            if (claim.status === 409) { raced = true; break; } // someone else sent it
+            if (!claim.ok) { ok = false; break; }
+            claimed.push(k);
+          }
+          if (raced || !ok) {
+            await release();
+            if (raced) summary.skipped++; else { summary.failed++; entryIds.forEach((e) => failedEntries.add(e)); }
+            continue;
+          }
+          try {
+            await sendMail({
+              to: m.to, subject: m.subject, text: m.text, html: m.html,
+              headers: {
+                'List-Unsubscribe': `<${unsubscribeUrl(m.token)}>`,
+                'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+              },
+            });
+            summary.sent++;
+          } catch (e) {
+            // Release the claim so the next run tries again.
+            await release();
+            summary.failed++;
+            entryIds.forEach((id) => failedEntries.add(id));
+            console.error('send failed:', e && e.message);
+          }
+          if (sleep) await sleep(600); // Resend allows 2 requests a second
+        }
+      }
+
+      // Remember the schedule as it is now. A call whose email failed keeps its
+      // old snapshot, so the next run sees the same change and tries again.
+      const toWrite = [...upcoming].filter(([id, s]) => !failedEntries.has(id) && !sameSnapshot(before.get(id), s))
+        .map(([id, s]) => ({ org_id: orgId, entry_id: id, data: s, updated_at: new Date(nowMs).toISOString() }));
+      if (toWrite.length) {
+        const res = await call('POST', '/rest/v1/call_snapshots?on_conflict=org_id,entry_id', toWrite, { Prefer: 'resolution=merge-duplicates,return=minimal' });
+        if (!res.ok) throw new Error(`database ${res.status} on call_snapshots write`);
+      }
+      const toDrop = [...before.keys()].filter((id) => !upcoming.has(id) && !failedEntries.has(id));
+      for (let i = 0; i < toDrop.length; i += 50) {
+        const ids = toDrop.slice(i, i + 50).map((id) => `"${id}"`).join(',');
+        const res = await call('DELETE', `/rest/v1/call_snapshots?org_id=eq.${org}&entry_id=in.(${encodeURIComponent(ids)})`);
+        if (!res.ok) throw new Error(`database ${res.status} on call_snapshots delete`);
       }
     }
     return new Response(JSON.stringify(summary), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });

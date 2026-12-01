@@ -15,12 +15,12 @@ function world(over = {}) {
   const w = {
     orgs: [{ id: ORG }],
     settings: [{ org_id: ORG, timezone: 'America/New_York', venues: [] }],
-    members: [{ user_id: 'u1' }, { user_id: 'u2' }],
-    prefs: [{ user_id: 'u1', evening_before: true, open_digest: true, unsub_token: T1 }, { user_id: 'u2', evening_before: true, open_digest: true, unsub_token: T2 }],
+    members: [{ user_id: 'u1', tier: 'staff' }, { user_id: 'u2', tier: 'staff' }],
+    prefs: [{ user_id: 'u1', evening_before: true, open_digest: true, call_changes: true, manager_alerts: false, unsub_token: T1 }, { user_id: 'u2', evening_before: true, open_digest: true, call_changes: true, manager_alerts: false, unsub_token: T2 }],
     people: [{ id: 'p1', kind: 'crew', name: 'Ann Lee', user_id: 'u1', assignments: [] }, { id: 'p2', kind: 'crew', name: 'Bob', user_id: 'u2', assignments: [] }],
     shows: [{ id: 's1', title: '1776' }],
     items: [{ id: 'e1', show_id: 's1', data: { date: '2026-12-06', time: '18:00', durationMinutes: 120, label: 'Tech', called: { crew: ['p1'] } } }],
-    avail: [], log: [],
+    avail: [], log: [], snaps: [],
     users: { u1: { email: 'ann@x.org', email_confirmed_at: '2026-01-01' }, u2: { email: 'bob@x.org', email_confirmed_at: '2026-01-01' } },
     calls: [], secretOk: true, unsubOk: true,
     ...over,
@@ -43,7 +43,16 @@ function world(over = {}) {
       const q = Object.fromEntries(u.searchParams); const k = (v) => v.replace(/^eq\./, '');
       w.log = w.log.filter((r) => !(r.user_id === k(q.user_id) && r.kind === k(q.kind) && r.key === k(q.key))); return json(undefined, 204);
     }
-    const table = { '/rest/v1/orgs': 'orgs', '/rest/v1/org_settings': 'settings', '/rest/v1/org_members': 'members', '/rest/v1/notification_prefs': 'prefs', '/rest/v1/people': 'people', '/rest/v1/shows': 'shows', '/rest/v1/show_items': 'items', '/rest/v1/person_availability': 'avail', '/rest/v1/notification_log': 'log' }[p];
+    if (p === '/rest/v1/call_snapshots' && method === 'POST') {
+      if (w.failSnapWrite) return json({}, 500);
+      JSON.parse(init.body).forEach((row) => { w.snaps = w.snaps.filter((r) => r.entry_id !== row.entry_id); w.snaps.push(row); });
+      return json(undefined, 201);
+    }
+    if (p === '/rest/v1/call_snapshots' && method === 'DELETE') {
+      const ids = u.searchParams.get('entry_id').replace(/^in\.\(|\)$/g, '').split(',').map((x) => x.replace(/"/g, ''));
+      w.snaps = w.snaps.filter((r) => !ids.includes(r.entry_id)); return json(undefined, 204);
+    }
+    const table = { '/rest/v1/orgs': 'orgs', '/rest/v1/org_settings': 'settings', '/rest/v1/org_members': 'members', '/rest/v1/notification_prefs': 'prefs', '/rest/v1/people': 'people', '/rest/v1/shows': 'shows', '/rest/v1/show_items': 'items', '/rest/v1/person_availability': 'avail', '/rest/v1/notification_log': 'log', '/rest/v1/call_snapshots': 'snaps' }[p];
     if (table) return json(w[table]);
     return json({}, 404);
   };
@@ -101,7 +110,7 @@ t('GET and other methods are refused', async () => {
 t('midday: nothing due, so nothing is loaded for the company', async () => {
   const w = world(); const r = await run(w, { nowMs: SAT_NOON });
   assert.deepEqual(await r.json(), { companies: 1, sent: 0, skipped: 0, failed: 0 });
-  assert.equal(w.calls.filter((c) => /people|show_items|auth/.test(c)).length, 0);
+  assert.equal(w.calls.filter((c) => /people|auth|notification_prefs|notification_log|org_members/.test(c)).length, 0);
 });
 t('the company timezone decides what is due', async () => {
   const w = world({ settings: [{ org_id: ORG, timezone: 'America/Los_Angeles', venues: [] }] });
@@ -109,7 +118,7 @@ t('the company timezone decides what is due', async () => {
   assert.equal((await (await run(w, { nowMs: Date.UTC(2026, 11, 6, 1, 0) })).json()).sent, 1); // 5 pm Sat in LA
 });
 t('people who switched everything off are not even looked up', async () => {
-  const w = world({ prefs: [{ user_id: 'u1', evening_before: false, open_digest: false, unsub_token: T1 }, { user_id: 'u2', evening_before: true, open_digest: true, unsub_token: T2 }] });
+  const w = world({ prefs: [{ user_id: 'u1', evening_before: false, open_digest: false, unsub_token: T1 }, { user_id: 'u2', evening_before: true, open_digest: true, call_changes: true, manager_alerts: false, unsub_token: T2 }] });
   await run(w); assert.equal(w.mails.length, 0); assert.equal(w.calls.filter((c) => c.includes('/auth/v1/admin/users/u1')).length, 0);
 });
 t('an account with an unconfirmed email, or none, is skipped', async () => {
@@ -165,6 +174,111 @@ t('unsubscribe needs no secret, but only that one route does', async () => {
 });
 t('unsubscribe refuses other methods', async () => {
   assert.equal((await run(world(), { method: 'PUT', url: unsubUrl(T1), secret: '' })).status, 405);
+});
+
+
+// ---- Phase 4: changed / cancelled calls --------------------------------------------
+const snap = (o = {}) => ({ showId: 's1', showTitle: '1776', label: 'Tech', date: '2026-12-06', time: '18:00', location: '', attached: ['p1'], ...o });
+const seeded = async (over) => { const w = world(over); await run(w, { nowMs: SAT_NOON }); return w; };
+
+t('the first look at a company records the schedule and emails nobody', async () => {
+  const w = world(); const r = await run(w, { nowMs: SAT_NOON });
+  assert.deepEqual(await r.json(), { companies: 1, sent: 0, skipped: 0, failed: 0 });
+  assert.equal(w.mails.length, 0); assert.deepEqual(w.snaps.map((x) => x.entry_id), ['e1']);
+});
+t('a call you are on moves: you get one email with now and was, and it is logged', async () => {
+  const w = await seeded();
+  w.items[0].data.time = '19:30';
+  const r = await run(w, { nowMs: SAT_NOON });
+  assert.deepEqual(await r.json(), { companies: 1, sent: 1, skipped: 0, failed: 0 });
+  assert.deepEqual(w.mails.map((m) => m.to), ['ann@x.org']);
+  assert.match(w.mails[0].subject, /^Changed: Tech, Dec 6/); assert.match(w.mails[0].text, /Now: Dec 6 · 7:30 PM/); assert.match(w.mails[0].text, /Was: Dec 6 · 6:00 PM/);
+  assert.equal(w.log[0].kind, 'changed'); assert.equal(w.snaps[0].data.time, '19:30');
+  assert.equal(w.mails[0].headers['List-Unsubscribe'], `<https://x.supabase.co/functions/v1/send-reminders/unsubscribe/${T1}>`);
+});
+t('the same change is never emailed twice', async () => {
+  const w = await seeded(); w.items[0].data.time = '19:30';
+  await run(w, { nowMs: SAT_NOON }); await run(w, { nowMs: SAT_NOON });
+  assert.equal(w.mails.length, 1);
+});
+t('two edits between runs make one email, about where it ended up', async () => {
+  const w = await seeded(); w.items[0].data.time = '19:30'; w.items[0].data.time = '20:00';
+  await run(w, { nowMs: SAT_NOON });
+  assert.equal(w.mails.length, 1); assert.match(w.mails[0].text, /Now: Dec 6 · 8:00 PM/);
+});
+t('an edit that is put back before the next run is not an email', async () => {
+  const w = await seeded(); w.items[0].data.time = '19:30'; w.items[0].data.time = '18:00';
+  await run(w, { nowMs: SAT_NOON }); assert.equal(w.mails.length, 0);
+});
+t('a deleted call is a cancellation, to everyone who was on it, and the snapshot goes', async () => {
+  const w = await seeded({ items: [{ id: 'e1', show_id: 's1', data: { date: '2026-12-06', time: '18:00', label: 'Tech', called: { crew: ['p1', 'p2'] } } }] });
+  w.items = [];
+  await run(w, { nowMs: SAT_NOON });
+  assert.deepEqual(w.mails.map((m) => m.to).sort(), ['ann@x.org', 'bob@x.org']);
+  assert.match(w.mails[0].subject, /^Cancelled: Tech, Dec 6/); assert.match(w.mails[0].text, /CANCELLED/); assert.equal(w.snaps.length, 0);
+});
+t('someone who was not on the call hears nothing about it', async () => {
+  const w = await seeded(); w.items[0].data.time = '19:30';
+  await run(w, { nowMs: SAT_NOON }); assert.deepEqual(w.mails.map((m) => m.to), ['ann@x.org']); // not bob
+});
+t('switched off: no email, but the snapshot still moves on', async () => {
+  const w = await seeded(); w.prefs[0].call_changes = false; w.items[0].data.time = '19:30';
+  await run(w, { nowMs: SAT_NOON }); assert.equal(w.mails.length, 0); assert.equal(w.snaps[0].data.time, '19:30');
+});
+t('a failed send keeps the old snapshot, so the next run tries again', async () => {
+  const w = await seeded(); w.items[0].data.time = '19:30'; w.failSendTo = 'ann@x.org';
+  const r = await (await run(w, { nowMs: SAT_NOON })).json(); assert.equal(r.failed, 1);
+  assert.equal(w.snaps[0].data.time, '18:00'); assert.equal(w.log.length, 0);
+  w.failSendTo = null; const r2 = await (await run(w, { nowMs: SAT_NOON })).json(); assert.equal(r2.sent, 1); assert.equal(w.snaps[0].data.time, '19:30');
+});
+t('a call that had already happened is dropped quietly', async () => {
+  const w = world(); w.snaps = [{ org_id: ORG, entry_id: 'old', data: snap({ date: '2026-12-01' }) }]; w.items = [];
+  await run(w, { nowMs: SAT_NOON }); assert.equal(w.mails.length, 0); assert.equal(w.snaps.length, 0);
+});
+t('a call moved into the past is a change, not a cancellation', async () => {
+  const w = await seeded(); w.items[0].data.date = '2026-12-01';
+  await run(w, { nowMs: SAT_NOON }); assert.match(w.mails[0].subject, /^Changed/);
+});
+t('adding someone to a call, or a roster edit, does not email the others', async () => {
+  const w = await seeded(); w.items[0].data.called = { crew: ['p1', 'p2'] };
+  await run(w, { nowMs: SAT_NOON }); assert.equal(w.mails.length, 0);
+});
+t('a mass disappearance looks like a failed read: held, nobody emailed, snapshots kept', async () => {
+  const w = world(); w.items = [];
+  w.snaps = Array.from({ length: 12 }, (_, i) => ({ org_id: ORG, entry_id: `x${i}`, data: snap({ date: '2026-12-10' }) }));
+  const r = await (await run(w, { nowMs: SAT_NOON })).json();
+  assert.equal(r.held, 1); assert.equal(w.mails.length, 0); assert.equal(w.snaps.length, 12);
+});
+t('a database failure writing snapshots is a 500, and nothing is lost: the claim stays', async () => {
+  const w = await seeded(); w.items[0].data.time = '19:30'; w.failSnapWrite = true;
+  const r = await run(w, { nowMs: SAT_NOON }); assert.equal(r.status, 500);
+  w.failSnapWrite = false; await run(w, { nowMs: SAT_NOON }); assert.equal(w.mails.length, 1); // not sent twice
+});
+
+// ---- Phase 4: short-staffed alert --------------------------------------------------
+const openCall = { id: 'e2', show_id: 's1', data: { date: '2026-12-07', time: '19:00', durationMinutes: 120, label: 'Run', slots: [{ id: 'k', role: 'Light Op', needed: 1, signups: [] }] } };
+const adminWorld = (o = {}) => world({
+  members: [{ user_id: 'u1', tier: 'staff' }, { user_id: 'u2', tier: 'staff' }, { user_id: 'u3', tier: 'admin' }],
+  prefs: [{ user_id: 'u1', evening_before: true, open_digest: true, call_changes: true, manager_alerts: true, unsub_token: T1 }, { user_id: 'u3', evening_before: true, open_digest: true, call_changes: true, manager_alerts: true, unsub_token: 'c'.repeat(64) }],
+  users: { u1: { email: 'ann@x.org', email_confirmed_at: 'x' }, u3: { email: 'td@x.org', email_confirmed_at: 'x' } },
+  items: [openCall], ...o,
+});
+t('an admin with the alert on is told about a short-staffed call in the next 3 days, once an evening', async () => {
+  const w = adminWorld(); await run(w); await run(w);
+  const m = w.mails.filter((x) => x.to === 'td@x.org'); assert.equal(m.length, 1);
+  assert.match(m[0].subject, /^Short-staffed: 1 call/); assert.match(m[0].text, /Light Op/); assert.equal(w.log.filter((l) => l.kind === 'short_staffed').length, 1);
+});
+t('a member who is not an admin never gets the alert, whatever their switch says', async () => {
+  const w = adminWorld(); await run(w); assert.equal(w.mails.filter((x) => x.to === 'ann@x.org').length, 0);
+});
+t('the alert is off unless switched on, and silent when nothing is short', async () => {
+  const w = adminWorld(); w.prefs[1].manager_alerts = false; await run(w); assert.equal(w.mails.filter((x) => x.to === 'td@x.org').length, 0);
+  const w2 = adminWorld({ items: [{ ...openCall, data: { ...openCall.data, slots: [{ id: 'k', role: 'Light Op', needed: 1, signups: [{ personId: 'p1' }] }] } }] });
+  await run(w2); assert.equal(w2.mails.filter((x) => x.to === 'td@x.org').length, 0);
+});
+t('a call four or more days out is not short-staffed news yet', async () => {
+  const w = adminWorld({ items: [{ ...openCall, data: { ...openCall.data, date: '2026-12-09' } }] }); await run(w);
+  assert.equal(w.mails.filter((x) => x.to === 'td@x.org').length, 0);
 });
 
 (async () => {

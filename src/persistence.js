@@ -581,7 +581,7 @@ export async function resetCalendarFeedToken(orgId) {
 // ---------------------------------------------------------------------------
 const prefsRow = (data) => {
   const r = Array.isArray(data) ? data[0] : data;
-  return { eveningBefore: !!(r && r.evening_before), openDigest: !!(r && r.open_digest) };
+  return { eveningBefore: !!(r && r.evening_before), openDigest: !!(r && r.open_digest), callChanges: !!(r && r.call_changes), managerAlerts: !!(r && r.manager_alerts) };
 };
 
 export async function getNotificationPrefs(orgId) {
@@ -590,12 +590,23 @@ export async function getNotificationPrefs(orgId) {
   return prefsRow(data);
 }
 
-// Pass only what changed; the other switch is left as it is.
-export async function setNotificationPrefs(orgId, { eveningBefore, openDigest }) {
+// Is this person an admin of the company? Only used to decide whether to show
+// the short-staffed switch; the server checks again before sending anything.
+export async function amIAdmin(orgId) {
+  const { data: u } = await supabase.auth.getUser();
+  if (!u?.user) return false;
+  const { data } = await supabase.from('org_members').select('tier').eq('org_id', orgId).eq('user_id', u.user.id).maybeSingle();
+  return data?.tier === 'admin';
+}
+
+// Pass only what changed; the other switches are left as they are.
+export async function setNotificationPrefs(orgId, { eveningBefore, openDigest, callChanges, managerAlerts }) {
   const { data, error } = await supabase.rpc('set_notification_prefs', {
     check_org_id: orgId,
     new_evening_before: eveningBefore === undefined ? null : eveningBefore,
     new_open_digest: openDigest === undefined ? null : openDigest,
+    new_call_changes: callChanges === undefined ? null : callChanges,
+    new_manager_alerts: managerAlerts === undefined ? null : managerAlerts,
   });
   if (error) throw error;
   return prefsRow(data);
