@@ -17,7 +17,7 @@ export default function OfflineCalls({ snapshot, reason, onRetry }) {
   const calls = upcomingFromSnapshot(snapshot, TODAY_STR);
   const ago = savedAgo(snapshot.savedAt, Date.now());
   return (
-    <div style={{ minHeight: '100vh', background: COLOR.void, padding: '16px 16px 32px' }}>
+    <div style={{ minHeight: 'var(--app-min-h)', background: COLOR.void, padding: '16px 16px 32px' }}>
       {FONTS}
       <div style={{ maxWidth: 760, margin: '0 auto' }}>
         <div

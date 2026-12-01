@@ -945,8 +945,9 @@ export function Sidebar({ active, setActive, shows, currentShowId, setCurrentSho
         ...(isNarrow
           ? {
               position: 'fixed',
-              top: 44,
+              top: 'calc(var(--safe-top) + var(--topbar-h))',
               bottom: 0,
+              paddingBottom: 'calc(20px + var(--safe-bottom))',
               left: 0,
               zIndex: 60,
               overflowY: 'auto',

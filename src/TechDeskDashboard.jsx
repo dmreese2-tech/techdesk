@@ -989,7 +989,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
 
   if (!hydrated || permsPending) {
     return (
-      <div style={{ minHeight: '100vh', background: COLOR.void, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ minHeight: 'var(--app-min-h)', background: COLOR.void, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {FONTS}
         <div className="td-mono" style={{ fontSize: 11, color: COLOR.textSubtle, letterSpacing: '0.08em' }}>
           LOADING SAVED DATA…
@@ -1001,7 +1001,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
   if (crewOnly && !fullApp) {
     return (
       <OrgTimezoneContext.Provider value={timezone}>
-      <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: COLOR.void }}>
+      <div style={{ display: 'flex', flexDirection: 'column', minHeight: 'var(--app-min-h)', background: COLOR.void }}>
         {FONTS}
         <TopBar orgId={orgId} section="crew" orgLogo={orgLogo} />
         <ClaimBanner orgId={orgId} />
@@ -1030,7 +1030,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
 
   return (
     <OrgTimezoneContext.Provider value={timezone}>
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: COLOR.void }}>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: 'var(--app-min-h)', background: COLOR.void }}>
       {FONTS}
       <TopBar orgId={orgId} section={active} orgLogo={orgLogo} />
       {crewOnly && (
@@ -1065,7 +1065,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
         <div
           onClick={() => setNavOpen(false)}
           aria-hidden="true"
-          style={{ position: 'fixed', top: 44, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.55)', zIndex: 55 }}
+          style={{ position: 'fixed', top: 'calc(var(--safe-top) + var(--topbar-h))', left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.55)', zIndex: 55 }}
         />
       )}
 

@@ -70,9 +70,14 @@ export const FONTS = (
 
     /* The page itself, not just the app shell — otherwise the browser's default
            8px body margin leaves a white frame around a full-bleed dark UI. */
-        html, body, #root {
+        html, body {
           margin: 0;
           padding: 0;
+        }
+        /* #root is padded by the iPhone safe-area insets in upstage.css, so it
+           must not get a padding reset here. */
+        html, body, #root {
+          margin: 0;
           min-height: 100%;
           background: #0B0E11;
         }

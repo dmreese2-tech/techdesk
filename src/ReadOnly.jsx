@@ -128,7 +128,7 @@ export function PermissionDeniedToast({ message, onDismiss }) {
       style={{
         position: 'fixed',
         left: '50%',
-        bottom: 24,
+        bottom: 'calc(24px + var(--safe-bottom))',
         transform: 'translateX(-50%)',
         display: 'flex',
         alignItems: 'center',
