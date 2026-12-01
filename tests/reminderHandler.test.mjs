@@ -52,6 +52,21 @@ function world(over = {}) {
       const ids = u.searchParams.get('entry_id').replace(/^in\.\(|\)$/g, '').split(',').map((x) => x.replace(/"/g, ''));
       w.snaps = w.snaps.filter((r) => !ids.includes(r.entry_id)); return json(undefined, 204);
     }
+    // PostgREST answers 400 for a column that does not exist, in `order` or `select`. The real
+    // tables, so a helper that assumes an `id` column fails here and not on the live database.
+    const COLS = {
+      orgs: ['id'], org_settings: ['org_id', 'timezone', 'venues'], org_members: ['org_id', 'user_id', 'tier', 'role'],
+      notification_prefs: ['user_id', 'org_id', 'evening_before', 'open_digest', 'manager_alerts', 'call_changes', 'unsub_token'],
+      people: ['id', 'org_id', 'kind', 'name', 'user_id', 'assignments'], shows: ['id', 'org_id', 'title'],
+      show_items: ['id', 'org_id', 'show_id', 'module', 'data'],
+      person_availability: ['id', 'org_id', 'person_id', 'kind', 'start_date', 'end_date', 'start_time', 'end_time', 'weekdays', 'reason'],
+      notification_log: ['user_id', 'org_id', 'kind', 'key'], call_snapshots: ['org_id', 'entry_id', 'data', 'updated_at'],
+    };
+    const tname = p.replace('/rest/v1/', '');
+    if (COLS[tname] && method === 'GET') {
+      const used = [...(u.searchParams.get('order') || '').split(','), ...(u.searchParams.get('select') || '').split(',')].filter(Boolean).map((c) => c.split('.')[0]);
+      if (used.some((c) => !COLS[tname].includes(c))) return json({ message: 'column does not exist' }, 400);
+    }
     const table = { '/rest/v1/orgs': 'orgs', '/rest/v1/org_settings': 'settings', '/rest/v1/org_members': 'members', '/rest/v1/notification_prefs': 'prefs', '/rest/v1/people': 'people', '/rest/v1/shows': 'shows', '/rest/v1/show_items': 'items', '/rest/v1/person_availability': 'avail', '/rest/v1/notification_log': 'log', '/rest/v1/call_snapshots': 'snaps' }[p];
     if (table) return json(w[table]);
     return json({}, 404);

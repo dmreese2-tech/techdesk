@@ -43,10 +43,12 @@ export async function handleReminders(req, env) {
     if (!res.ok) throw new Error(`database ${res.status} on ${p.split('?')[0]}`);
     return res.json();
   };
-  const getAll = async (p) => {
+  // Paging needs a stable order, and not every table has an `id` column, so
+  // each read names the column(s) that make its rows unique within the filter.
+  const getAll = async (p, order = 'id') => {
     const rows = [];
     for (let offset = 0; ; offset += PAGE) {
-      const part = await get(`${p}&order=id&limit=${PAGE}&offset=${offset}`);
+      const part = await get(`${p}&order=${order}&limit=${PAGE}&offset=${offset}`);
       rows.push(...part);
       if (part.length < PAGE) return rows;
     }
@@ -98,7 +100,7 @@ export async function handleReminders(req, env) {
       const [shows, items, snapRows] = await Promise.all([
         getAll(`shows?org_id=eq.${org}&select=id,title`),
         getAll(`show_items?org_id=eq.${org}&module=eq.schedule&select=id,show_id,data`),
-        getAll(`call_snapshots?org_id=eq.${org}&select=entry_id,data`),
+        getAll(`call_snapshots?org_id=eq.${org}&select=entry_id,data`, 'entry_id'),
       ]);
       const current = snapshotEntries({ shows, items });
       const before = new Map(snapRows.map((r) => [r.entry_id, r.data]));
@@ -122,11 +124,11 @@ export async function handleReminders(req, env) {
       if (hasChanges || due.evening || due.digest) {
         await rpc('ensure_notification_prefs', { check_org_id: orgId });
         const [members, prefsRows, people, availRows, logRows] = await Promise.all([
-          getAll(`org_members?org_id=eq.${org}&select=user_id,tier`),
-          getAll(`notification_prefs?org_id=eq.${org}&select=user_id,evening_before,open_digest,manager_alerts,call_changes,unsub_token`),
+          getAll(`org_members?org_id=eq.${org}&select=user_id,tier`, 'user_id'),
+          getAll(`notification_prefs?org_id=eq.${org}&select=user_id,evening_before,open_digest,manager_alerts,call_changes,unsub_token`, 'user_id'),
           getAll(`people?org_id=eq.${org}&user_id=not.is.null&select=id,kind,name,user_id,assignments`),
           due.digest ? getAll(`person_availability?org_id=eq.${org}&select=id,person_id,kind,start_date,end_date,start_time,end_time,weekdays,reason`) : Promise.resolve([]),
-          getAll(`notification_log?org_id=eq.${org}&select=user_id,kind,key`),
+          getAll(`notification_log?org_id=eq.${org}&select=user_id,kind,key`, 'user_id,kind,key'),
         ]);
         const memberIds = new Set(members.map((m) => m.user_id));
         const adminIds = new Set(members.filter((m) => m.tier === 'admin').map((m) => m.user_id));
