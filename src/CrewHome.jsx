@@ -4,6 +4,7 @@ import { CalendarCheck, CalendarDays, Download, Hand, LayoutGrid, LogOut, UserCi
 import { COLOR } from './theme.jsx';
 import { TODAY_STR, formatShortDate, formatTime12h } from './shared.jsx';
 import CalendarSubscribe from './CalendarSubscribe.jsx';
+import NotificationPrefs from './NotificationPrefs.jsx';
 import { ScheduleEntryCard, myPersonIdsFor, myRolesForEntry } from './Schedule.jsx';
 import { AvailabilityModule } from './Availability.jsx';
 import { StubPanel } from './ui.jsx';
@@ -274,6 +275,7 @@ export default function CrewHome({
             </button>
           </div>
           {orgId && me?.name && <CalendarSubscribe orgId={orgId} />}
+          {orgId && me?.name && <NotificationPrefs orgId={orgId} />}
           <div style={{ marginTop: 18 }}>
             <InstallGuide />
           </div>

@@ -574,3 +574,29 @@ export async function resetCalendarFeedToken(orgId) {
   if (error) throw error;
   return data;
 }
+
+// ---------------------------------------------------------------------------
+// Reminder emails (migration 29). Your own switches for one company; the
+// functions check you belong to it and only ever touch your own row.
+// ---------------------------------------------------------------------------
+const prefsRow = (data) => {
+  const r = Array.isArray(data) ? data[0] : data;
+  return { eveningBefore: !!(r && r.evening_before), openDigest: !!(r && r.open_digest) };
+};
+
+export async function getNotificationPrefs(orgId) {
+  const { data, error } = await supabase.rpc('get_notification_prefs', { check_org_id: orgId });
+  if (error) throw error;
+  return prefsRow(data);
+}
+
+// Pass only what changed; the other switch is left as it is.
+export async function setNotificationPrefs(orgId, { eveningBefore, openDigest }) {
+  const { data, error } = await supabase.rpc('set_notification_prefs', {
+    check_org_id: orgId,
+    new_evening_before: eveningBefore === undefined ? null : eveningBefore,
+    new_open_digest: openDigest === undefined ? null : openDigest,
+  });
+  if (error) throw error;
+  return prefsRow(data);
+}

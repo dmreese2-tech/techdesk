@@ -139,3 +139,83 @@ export function attachedPersonIds(entry) {
   (entry.slots || []).forEach((slot) => (slot.signups || []).forEach((s) => s.personId && ids.add(s.personId)));
   return ids;
 }
+
+// ---------------------------------------------------------------------------
+// COVERAGE — the point of the merge.
+//
+// A slot is not a seat one person fills, it is a requirement: `needed` people
+// holding this role for the length of the call. Two half-day sign-ups cover
+// one needed body as well as one all-day sign-up does, so the answer is not a
+// headcount but a set of time segments, each with what it has and what it
+// wants. This is what lets nine people sign up for a call that needs six.
+// ---------------------------------------------------------------------------
+export function slotCoverage(entry, slot) {
+  const win = entryWindow(entry);
+  if (!win) return [];
+  const need = Math.max(0, Number(slot.needed) || 0);
+  const spans = (slot.signups || []).map((s) => signupSpan(s, win)).filter(Boolean);
+
+  const marks = new Set([win.start, win.end]);
+  spans.forEach((s) => {
+    marks.add(s.from);
+    marks.add(s.to);
+  });
+  const points = [...marks].sort((a, b) => a - b);
+
+  const segments = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const from = points[i];
+    const to = points[i + 1];
+    if (to <= from) continue;
+    segments.push({ from, to, have: spans.filter((s) => s.from <= from && s.to >= to).length, need });
+  }
+
+  // Adjacent segments with the same headcount are one stretch, not two.
+  // Without this a call with three staggered sign-ups reads as five bars
+  // saying the same thing, which is how a real shortfall gets lost.
+  const merged = [];
+  segments.forEach((seg) => {
+    const last = merged[merged.length - 1];
+    if (last && last.have === seg.have && last.to === seg.from) last.to = seg.to;
+    else merged.push({ ...seg });
+  });
+  return merged;
+}
+
+export function slotShortfall(entry, slot) {
+  return slotCoverage(entry, slot).filter((s) => s.have < s.need);
+}
+
+export function isFullyCovered(entry, slot) {
+  return slotShortfall(entry, slot).length === 0;
+}
+
+// Positions on this entry that still need people, by role name, de-duplicated
+// and in slot order: ["Light Op", "Deck"]. A slot is "open" when any stretch
+// of it is short — the same test the sign-up sheet uses, so a list built from
+// this never promises a position the sheet then says is full.
+export function openRolesFor(entry) {
+  const roles = [];
+  (entry.slots || []).forEach((slot) => {
+    if (!isFullyCovered(entry, slot) && slotShortfall(entry, slot).length > 0) {
+      const role = (slot.role || '').trim() || 'Open position';
+      if (!roles.includes(role)) roles.push(role);
+    }
+  });
+  return roles;
+}
+
+// "Dec 3" for a YYYY-MM-DD. Read and formatted as UTC so the answer is the same
+// on a phone in any time zone and on a server that runs in UTC.
+export function formatShortDate(dateStr) {
+  return new Date(dateStr + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+}
+
+// "6:30 PM" for "18:30".
+export function formatTime12h(hhmm) {
+  if (!hhmm) return '';
+  const [h, m] = hhmm.split(':').map(Number);
+  const period = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${String(m).padStart(2, '0')} ${period}`;
+}

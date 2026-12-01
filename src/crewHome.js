@@ -1,4 +1,6 @@
-import { ROSTER_KEYS, addMinutesToTime, isFullyCovered, normalizeEntry, slotShortfall } from './shared.jsx';
+import { ROSTER_KEYS, addMinutesToTime, normalizeEntry, openRolesFor } from './shared.jsx';
+
+export { openRolesFor };
 
 // ---------------------------------------------------------------------------
 // CREW HOME — the questions a crew member opens the app to ask, across every
@@ -27,21 +29,6 @@ function calledFor(entry, personIds) {
 // Signed themselves up for a position.
 function signedUpFor(entry, personIds) {
   return (entry.slots || []).some((slot) => (slot.signups || []).some((s) => personIds.has(s.personId)));
-}
-
-// Positions on this entry that still need people, by role name, de-duplicated
-// and in slot order: ["Light Op", "Deck"]. A slot is "open" when any stretch
-// of it is short — the same test the sign-up sheet uses, so the list never
-// promises a position the sheet then says is full.
-export function openRolesFor(entry) {
-  const roles = [];
-  (entry.slots || []).forEach((slot) => {
-    if (!isFullyCovered(entry, slot) && slotShortfall(entry, slot).length > 0) {
-      const role = (slot.role || '').trim() || 'Open position';
-      if (!roles.includes(role)) roles.push(role);
-    }
-  });
-  return roles;
 }
 
 // shows: [{id, title, schedule}]; personIds: Set of the account's roster ids.

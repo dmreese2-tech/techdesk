@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import InstallGuide from './InstallGuide.jsx';
 import CalendarSubscribe from './CalendarSubscribe.jsx';
+import NotificationPrefs from './NotificationPrefs.jsx';
 import { Download, ExternalLink, HelpCircle, MessageSquare, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { supabase } from './supabaseClient.js';
@@ -188,6 +189,7 @@ export function TopBar({ orgId, section, orgLogo }) {
           {orgId && section !== 'crew' && (
             <div style={{ marginBottom: 16 }}>
               <CalendarSubscribe orgId={orgId} />
+              <NotificationPrefs orgId={orgId} />
             </div>
           )}
           {HELP_SECTIONS.map((s) => (

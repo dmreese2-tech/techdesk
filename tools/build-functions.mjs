@@ -4,7 +4,7 @@
 import { build } from 'esbuild';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
-const functions = ['calendar'];
+const functions = ['calendar', 'send-reminders'];
 let stale = 0;
 for (const name of functions) {
   const entry = `supabase/functions/${name}/index.ts`;
