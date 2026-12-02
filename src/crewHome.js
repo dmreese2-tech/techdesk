@@ -28,7 +28,7 @@ function calledFor(entry, personIds) {
 
 // Signed themselves up for a position.
 function signedUpFor(entry, personIds) {
-  return (entry.slots || []).some((slot) => (slot.signups || []).some((s) => personIds.has(s.personId)));
+  return (entry.slots || []).some((slot) => (slot.signups || []).some((s) => s.status !== 'pending' && personIds.has(s.personId)));
 }
 
 // shows: [{id, title, schedule}]; personIds: Set of the account's roster ids.
@@ -101,7 +101,7 @@ export const OFFLINE_VERSION = 1;
 export function rolesFor(entry, personIds) {
   const roles = [];
   (entry.slots || []).forEach((slot) => {
-    if ((slot.signups || []).some((s) => personIds.has(s.personId))) {
+    if ((slot.signups || []).some((s) => s.status !== 'pending' && personIds.has(s.personId))) {
       const role = (slot.role || '').trim();
       if (role && !roles.includes(role)) roles.push(role);
     }

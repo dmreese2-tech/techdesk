@@ -59,6 +59,41 @@ export function normalizeSlot(slot, index) {
   };
 }
 
+// A sign-up on an approval call (`requireApproval`) is held as status
+// 'pending' until a schedule editor confirms it (migration 31). Absent status
+// means confirmed, which is every sign-up that existed before approval did.
+// Pending sign-ups are not on the call yet: they cover nothing, get no
+// reminder, and appear on no calendar.
+export function isPendingSignup(signup) {
+  return !!signup && signup.status === 'pending';
+}
+
+export function confirmedSignups(slot) {
+  return (slot.signups || []).filter((s) => !isPendingSignup(s));
+}
+
+export function pendingSignups(slot) {
+  return (slot.signups || []).filter(isPendingSignup);
+}
+
+// Sign-ups on this entry waiting for a decision, with where they sit.
+export function pendingApprovals(entry) {
+  const out = [];
+  (entry.slots || []).forEach((slot) => pendingSignups(slot).forEach((signup) => out.push({ slot, signup })));
+  return out;
+}
+
+// Confirmed sign-ups that have asked someone to cover them.
+export function coverRequests(entry) {
+  const out = [];
+  (entry.slots || []).forEach((slot) =>
+    confirmedSignups(slot).forEach((signup) => {
+      if (signup.coverRequested) out.push({ slot, signup });
+    })
+  );
+  return out;
+}
+
 export function normalizeEntry(entry) {
   if (!entry) return null;
   const calledSrc = entry.called || entry.attendance || {};
@@ -84,6 +119,7 @@ export function normalizeEntry(entry) {
     sceneIds: [...(entry.sceneIds || [])],
     breaks: [...(entry.breaks || [])],
     openSignup: entry.openSignup === undefined ? false : !!entry.openSignup,
+    requireApproval: !!entry.requireApproval,
     slots: (entry.slots || []).map(normalizeSlot),
     attendance: undefined,
   };
@@ -136,7 +172,7 @@ export function attachedPersonIds(entry) {
   const ids = new Set();
   const called = entry.called || entry.attendance || {};
   ROSTER_KEYS.forEach((k) => (called[k] || []).forEach((id) => ids.add(id)));
-  (entry.slots || []).forEach((slot) => (slot.signups || []).forEach((s) => s.personId && ids.add(s.personId)));
+  (entry.slots || []).forEach((slot) => confirmedSignups(slot).forEach((s) => s.personId && ids.add(s.personId)));
   return ids;
 }
 
@@ -153,7 +189,7 @@ export function slotCoverage(entry, slot) {
   const win = entryWindow(entry);
   if (!win) return [];
   const need = Math.max(0, Number(slot.needed) || 0);
-  const spans = (slot.signups || []).map((s) => signupSpan(s, win)).filter(Boolean);
+  const spans = confirmedSignups(slot).map((s) => signupSpan(s, win)).filter(Boolean);
 
   const marks = new Set([win.start, win.end]);
   spans.forEach((s) => {

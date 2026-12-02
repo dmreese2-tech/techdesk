@@ -14,7 +14,7 @@ import { Menu, Building2, LogOut, LayoutGrid, Users, Boxes, ListChecks, Settings
 // so bundling the worker had no effect until this went.
 import {
   loadOrgData, saveShows, deleteShows, savePeople, deletePeople,
-  scheduleSignUp, scheduleWithdraw,
+  scheduleSignUp, scheduleWithdraw, scheduleDecide, scheduleRequestCover, scheduleTakeCover,
   loadAvailability, saveAvailabilityRow, deleteAvailabilityRow,
   saveInventory, deleteInventory, saveCueSheetForShow, saveSettings, subscribeToOrgChanges,
   uploadScriptPdf, downloadScriptPdf, deleteScriptPdf,
@@ -228,7 +228,7 @@ import { LinksModule } from './Links.jsx';
 import { AvailabilityModule } from './Availability.jsx';
 import CrewHome from './CrewHome.jsx';
 import OfflineCalls from './OfflineCalls.jsx';
-import { OrgTimezoneContext } from './orgContext.js';
+import { OrgTimezoneContext, SignupActionsContext } from './orgContext.js';
 import { DEFAULT_TIMEZONE } from './ics.js';
 import { crewBuckets, isCrewOnly, snapshotFromBuckets } from './crewHome.js';
 import { clearSnapshot, loadSnapshot, saveSnapshot } from './pwa.js';
@@ -882,6 +882,20 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     applyScheduleEntry(showId, updated);
   }
 
+  const signupActions = useMemo(
+    () => ({
+      decide: async (showId, entryId, slotId, signupId, approve) =>
+        applyScheduleEntry(showId, await scheduleDecide(orgId, showId, entryId, slotId, signupId, approve)),
+      requestCover: async (showId, entryId, slotId, signupId, on, note) =>
+        applyScheduleEntry(showId, await scheduleRequestCover(orgId, showId, entryId, slotId, signupId, on, note)),
+      takeCover: async (showId, entryId, slotId, signupId, personId) =>
+        applyScheduleEntry(showId, await scheduleTakeCover(orgId, showId, entryId, slotId, signupId, personId)),
+    }),
+    // applyScheduleEntry is recreated each render but only closes over state setters
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [orgId]
+  );
+
   const filtered = useMemo(() => {
     if (filter === 'all') return shows;
     return shows.filter((s) => s.phase === filter);
@@ -1001,6 +1015,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
   if (crewOnly && !fullApp) {
     return (
       <OrgTimezoneContext.Provider value={timezone}>
+      <SignupActionsContext.Provider value={signupActions}>
       <div style={{ display: 'flex', flexDirection: 'column', minHeight: 'var(--app-min-h)', background: COLOR.void }}>
         {FONTS}
         <TopBar orgId={orgId} section="crew" orgLogo={orgLogo} />
@@ -1024,12 +1039,14 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
           onChangeCompany={onChangeCompany}
         />
       </div>
+      </SignupActionsContext.Provider>
       </OrgTimezoneContext.Provider>
     );
   }
 
   return (
     <OrgTimezoneContext.Provider value={timezone}>
+      <SignupActionsContext.Provider value={signupActions}>
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: 'var(--app-min-h)', background: COLOR.void }}>
       {FONTS}
       <TopBar orgId={orgId} section={active} orgLogo={orgLogo} />
@@ -1380,6 +1397,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
       </div>
       </div>
     </div>
-    </OrgTimezoneContext.Provider>
+    </SignupActionsContext.Provider>
+      </OrgTimezoneContext.Provider>
   );
 }

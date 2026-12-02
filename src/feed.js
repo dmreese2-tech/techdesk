@@ -49,7 +49,7 @@ export function rolesForPerson({ entry, show, people }) {
   const roles = [];
   const add = (r) => { const t = String(r || '').trim(); if (t && !roles.includes(t)) roles.push(t); };
   (entry.slots || []).forEach((slot) => {
-    if ((slot.signups || []).some((s) => mine.has(s.personId))) add(slot.role);
+    if ((slot.signups || []).some((s) => s.status !== 'pending' && mine.has(s.personId))) add(slot.role);
   });
   people.forEach((p) => {
     const key = CALLED_KEY[p.kind];

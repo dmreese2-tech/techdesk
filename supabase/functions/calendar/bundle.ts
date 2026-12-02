@@ -28,6 +28,12 @@ function normalizeSlot(slot, index) {
     signups: slot.filledBy ? [{ id: `${id}-su0`, personId: slot.filledBy, from: "", to: "" }] : []
   };
 }
+function isPendingSignup(signup) {
+  return !!signup && signup.status === "pending";
+}
+function confirmedSignups(slot) {
+  return (slot.signups || []).filter((s) => !isPendingSignup(s));
+}
 function normalizeEntry(entry) {
   if (!entry) return null;
   const calledSrc = entry.called || entry.attendance || {};
@@ -49,6 +55,7 @@ function normalizeEntry(entry) {
     sceneIds: [...entry.sceneIds || []],
     breaks: [...entry.breaks || []],
     openSignup: entry.openSignup === void 0 ? false : !!entry.openSignup,
+    requireApproval: !!entry.requireApproval,
     slots: (entry.slots || []).map(normalizeSlot),
     attendance: void 0
   };
@@ -69,7 +76,7 @@ function attachedPersonIds(entry) {
   const ids = /* @__PURE__ */ new Set();
   const called = entry.called || entry.attendance || {};
   ROSTER_KEYS.forEach((k) => (called[k] || []).forEach((id) => ids.add(id)));
-  (entry.slots || []).forEach((slot) => (slot.signups || []).forEach((s) => s.personId && ids.add(s.personId)));
+  (entry.slots || []).forEach((slot) => confirmedSignups(slot).forEach((s) => s.personId && ids.add(s.personId)));
   return ids;
 }
 
@@ -208,7 +215,7 @@ function rolesForPerson({ entry, show, people }) {
     if (t && !roles.includes(t)) roles.push(t);
   };
   (entry.slots || []).forEach((slot) => {
-    if ((slot.signups || []).some((s) => mine.has(s.personId))) add(slot.role);
+    if ((slot.signups || []).some((s) => s.status !== "pending" && mine.has(s.personId))) add(slot.role);
   });
   people.forEach((p) => {
     const key = CALLED_KEY[p.kind];

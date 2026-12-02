@@ -12,7 +12,8 @@ import {
   slotShortfall, venueAddressLine, venueByName, venueList, venueMapsUrl,
 } from './shared.jsx';
 import { StubPanel } from './ui.jsx';
-import { OrgTimezoneContext } from './orgContext.js';
+import { OrgTimezoneContext, SignupActionsContext } from './orgContext.js';
+import { isPendingSignup, pendingSignups } from './scheduleCore.js';
 import { buildCalendar, eventForEntry, icsFilename } from './ics.js';
 import { signupCheck, describeRow, formatRange } from './availability.js';
 import { AvailabilityPanel } from './AvailabilityPanel.jsx';
@@ -707,6 +708,7 @@ export function ScheduleEntryForm({ show, rosters, venues, inventory, setInvento
   const [location, setLocation] = useState(initial?.location || show.venue || '');
   const [isTechWeek, setIsTechWeek] = useState(initial?.isTechWeek || false);
   const [openSignup, setOpenSignup] = useState(initial?.openSignup || false);
+  const [requireApproval, setRequireApproval] = useState(initial?.requireApproval || false);
   const [breaks, setBreaks] = useState(initial?.breaks || []);
   const [called, setCalled] = useState(initial?.called || emptyCalled());
   const [slots, setSlots] = useState(initial?.slots || []);
@@ -773,6 +775,7 @@ export function ScheduleEntryForm({ show, rosters, venues, inventory, setInvento
       location,
       isTechWeek,
       openSignup,
+      requireApproval: openSignup && requireApproval,
       breaks,
       called,
       slots,
@@ -843,6 +846,19 @@ export function ScheduleEntryForm({ show, rosters, venues, inventory, setInvento
           </span>
         </span>
       </label>
+
+      {openSignup && (
+        <label style={{ display: 'flex', alignItems: 'flex-start', gap: 7, marginTop: 10, marginLeft: 22, cursor: 'pointer' }}>
+          <input type="checkbox" checked={requireApproval} onChange={(e) => setRequireApproval(e.target.checked)} style={{ marginTop: 3 }} />
+          <span>
+            <span className="td-mono" style={{ fontSize: 11, color: requireApproval ? COLOR.green : COLOR.textMuted }}>I approve each sign-up</span>
+            <span className="td-body" style={{ fontSize: 10.5, color: COLOR.textSubtle, display: 'block', marginTop: 2, maxWidth: 540, lineHeight: 1.5 }}>
+              Sign-ups wait as pending until you confirm them, and do not count toward coverage or send reminders
+              until then. People you add yourself are confirmed straight away.
+            </span>
+          </span>
+        </label>
+      )}
 
       <div style={sectionStyle}>
         <SlotEditor entry={draft} rosters={rosters} show={show} slots={slots} setSlots={setSlots} slotOptions={slotOptions} label={label.trim()} />
@@ -1078,6 +1094,23 @@ function SignUpSheet({ entry, showId, rosters, actingIds, actingName, canManage,
   // who knows their own week should not be locked out by a guess.
   // `availability` is null when migration 26 has not run: no check, no warning.
   const [warn, setWarn] = useState(null);
+  // Approval and cover (migration 31). `actions` is null on a screen that
+  // cannot offer them, which hides the buttons rather than leaving dead ones.
+  const actions = useContext(SignupActionsContext);
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState('');
+  const [coverDraft, setCoverDraft] = useState(null); // { signupId, note } — asking for cover
+  async function act(fn) {
+    setActionError('');
+    setBusy(true);
+    try {
+      await fn();
+    } catch (err) {
+      setActionError(err?.message || 'That change could not be saved.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const slots = entry.slots || [];
   if (slots.length === 0) return null;
@@ -1111,6 +1144,16 @@ function SignUpSheet({ entry, showId, rosters, actingIds, actingName, canManage,
   return (
     <div style={{ marginTop: 12, paddingTop: 10, borderTop: `1px solid ${COLOR.line}` }}>
       <div className="td-mono" style={{ fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.04em', marginBottom: 8 }}>POSITIONS</div>
+      {entry.requireApproval && (
+        <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textMuted, marginBottom: 8 }}>
+          {canManage
+            ? 'Sign-ups on this call wait for you to confirm them. They count toward coverage once you do.'
+            : 'A stage manager confirms sign-ups on this call. Yours shows as pending until they do.'}
+        </div>
+      )}
+      {actionError && (
+        <div role="alert" className="td-body" style={{ fontSize: 12, color: COLOR.amber, marginBottom: 8 }}>{actionError}</div>
+      )}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {slots.map((slot) => {
           const covered = isFullyCovered(entry, slot);
@@ -1153,6 +1196,11 @@ function SignUpSheet({ entry, showId, rosters, actingIds, actingName, canManage,
                 <span className="td-mono" style={{ fontSize: 10, color: covered ? COLOR.green : COLOR.amber, flexShrink: 0 }}>
                   {covered ? 'COVERED' : `NEEDS ${slot.needed}`}
                 </span>
+                {pendingSignups(slot).length > 0 && (
+                  <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, flexShrink: 0 }}>
+                    {pendingSignups(slot).length} PENDING
+                  </span>
+                )}
                 {/* Open to everyone when the entry says so; open to a schedule
                     editor regardless, which is what the RPC already permits.
                     Hiding it from them here made the client stricter than the
@@ -1267,7 +1315,93 @@ function SignUpSheet({ entry, showId, rosters, actingIds, actingName, canManage,
                             ADDED BY {(nameForUserId(rosters, su.addedBy) || 'someone else').toUpperCase()}
                           </span>
                         )}
-                        {canTakeRoll && (
+                        {isPendingSignup(su) && (
+                          <span className="td-mono" style={{ fontSize: 9, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '0 5px' }}>
+                            PENDING
+                          </span>
+                        )}
+                        {isPendingSignup(su) && canManage && actions && (
+                          <>
+                            <button
+                              disabled={busy}
+                              onClick={() => act(() => actions.decide(showId, entry.id, slot.id, su.id, true))}
+                              className="td-focusable"
+                              style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '2px 9px', fontSize: 10.5, fontWeight: 700, cursor: 'pointer' }}
+                            >
+                              Confirm
+                            </button>
+                            <button
+                              disabled={busy}
+                              onClick={() => act(() => actions.decide(showId, entry.id, slot.id, su.id, false))}
+                              className="td-focusable"
+                              style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 10.5, cursor: 'pointer', textDecoration: 'underline' }}
+                            >
+                              Decline
+                            </button>
+                          </>
+                        )}
+                        {!isPendingSignup(su) && su.coverRequested && (
+                          <span className="td-mono" title={su.coverNote || ''} style={{ fontSize: 9, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '0 5px' }}>
+                            NEEDS COVER{su.coverNote ? ` — ${su.coverNote}` : ''}
+                          </span>
+                        )}
+                        {!isPendingSignup(su) && su.coverFor && (
+                          <span className="td-mono" style={{ fontSize: 9, color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '0 5px' }}>
+                            COVERING FOR {(personName(rosters, su.coverFor) || 'someone').toUpperCase()}
+                          </span>
+                        )}
+                        {actions && !isPendingSignup(su) && su.coverRequested && !isMe && !mine && myIdForSlot && (
+                          <button
+                            disabled={busy}
+                            onClick={() => act(() => actions.takeCover(showId, entry.id, slot.id, su.id, myIdForSlot))}
+                            className="td-focusable"
+                            style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '2px 9px', fontSize: 10.5, fontWeight: 700, cursor: 'pointer' }}
+                          >
+                            {actingName ? `${actingName.split(' ')[0]} will cover` : "I'll cover"}
+                          </button>
+                        )}
+                        {actions && !isPendingSignup(su) && (isMe || canManage) && (
+                          su.coverRequested ? (
+                            <button
+                              disabled={busy}
+                              onClick={() => act(() => actions.requestCover(showId, entry.id, slot.id, su.id, false, ''))}
+                              className="td-focusable"
+                              style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 10.5, cursor: 'pointer', textDecoration: 'underline' }}
+                            >
+                              Cancel cover request
+                            </button>
+                          ) : (
+                            <button
+                              disabled={busy}
+                              onClick={() => setCoverDraft(coverDraft && coverDraft.signupId === su.id ? null : { signupId: su.id, note: '' })}
+                              className="td-focusable"
+                              style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 10.5, cursor: 'pointer', textDecoration: 'underline' }}
+                            >
+                              Can't make it?
+                            </button>
+                          )
+                        )}
+                        {coverDraft && coverDraft.signupId === su.id && (
+                          <div className="td-own-write" style={{ display: 'flex', gap: 8, alignItems: 'center', flexBasis: '100%', flexWrap: 'wrap' }}>
+                            <input
+                              className="td-focusable"
+                              style={{ ...inputStyle, flex: 1, minWidth: 160 }}
+                              maxLength={200}
+                              placeholder="Optional note for whoever covers"
+                              value={coverDraft.note}
+                              onChange={(e) => setCoverDraft({ signupId: su.id, note: e.target.value })}
+                            />
+                            <button
+                              disabled={busy}
+                              onClick={() => act(async () => { await actions.requestCover(showId, entry.id, slot.id, su.id, true, coverDraft.note); setCoverDraft(null); })}
+                              className="td-focusable"
+                              style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '6px 12px', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}
+                            >
+                              Ask for cover
+                            </button>
+                          </div>
+                        )}
+                        {canTakeRoll && !isPendingSignup(su) && (
                           <div style={{ display: 'flex', gap: 3 }}>
                             {ROLL_STATUS_ORDER.map((s) => (
                               <button

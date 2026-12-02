@@ -222,7 +222,7 @@ export function commitmentsFor(shows, personId, entry, signup, selfShowId) {
       const mine = [];
       (other.slots || []).forEach((slot) =>
         (slot.signups || []).forEach((s) => {
-          if (s.personId === personId) mine.push({ slot, signup: s });
+          if (s.personId === personId && s.status !== 'pending') mine.push({ slot, signup: s });
         })
       );
       if (!called && mine.length === 0) return;

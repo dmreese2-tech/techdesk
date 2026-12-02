@@ -487,6 +487,35 @@ export async function scheduleWithdraw(orgId, showId, entryId, slotId, signupId)
   return data;
 }
 
+// Approval and cover — supabase/31-signup-approval-cover.sql. Same shape as
+// the two above: the server owns the rules and returns the updated entry.
+export async function scheduleDecide(orgId, showId, entryId, slotId, signupId, approve) {
+  const { data, error } = await supabase.rpc('schedule_decide', {
+    p_org: orgId, p_show: showId, p_entry_id: entryId, p_slot_id: slotId,
+    p_signup_id: signupId, p_approve: !!approve,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function scheduleRequestCover(orgId, showId, entryId, slotId, signupId, on, note) {
+  const { data, error } = await supabase.rpc('schedule_request_cover', {
+    p_org: orgId, p_show: showId, p_entry_id: entryId, p_slot_id: slotId,
+    p_signup_id: signupId, p_on: !!on, p_note: note || '',
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function scheduleTakeCover(orgId, showId, entryId, slotId, signupId, personId) {
+  const { data, error } = await supabase.rpc('schedule_take_cover', {
+    p_org: orgId, p_show: showId, p_entry_id: entryId, p_slot_id: slotId,
+    p_signup_id: signupId, p_person_id: personId,
+  });
+  if (error) throw error;
+  return data;
+}
+
 // ---------------------------------------------------------------------------
 // AVAILABILITY — see supabase/26-person-availability.sql.
 //
