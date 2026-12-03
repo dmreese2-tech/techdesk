@@ -69,11 +69,36 @@ export function stateFromSnapshot(snap) {
     isAdmin: snap?.tier === 'admin',
     canWrite: { byShow, inventoryCategories: new Set(snap?.writableInventory || []) },
     canManageRoster: !!snap?.canManageRoster,
+    ownPersonIds: people.map((x) => x.id),
     me: first ? { id: first.id, name: first.name, assignments: first.assignments || [] } : null,
     authUserId: snap?.userId || null,
     label: first?.name || snap?.email || 'this member',
     tier: snap?.tier || '',
   };
+}
+
+// What the real database shows a person's contact details to (33-contact-lockdown):
+// admins, roster managers, editors of that kind of person, and the person themselves.
+// While viewing as someone, the admin's own reads still carry every phone and
+// email, so strip them for the member being viewed. Returns the SAME array when
+// there is nothing to strip, so it is safe to apply from an effect.
+const KIND_MODULE = { crew: 'crew', actor: 'actors', musician: 'musicians' };
+export function canSeeContacts(state, kind, personId) {
+  if (!state) return false;
+  if (state.isAdmin || state.canManageRoster) return true;
+  if ((state.ownPersonIds || []).includes(personId)) return true;
+  const mod = KIND_MODULE[kind] || 'staff';
+  return Object.values(state.canWrite?.byShow || {}).some((set) => set && set.has(mod));
+}
+export function maskContacts(list, kind, state) {
+  let changed = false;
+  const out = (list || []).map((p) => {
+    if (canSeeContacts(state, kind, p.id)) return p;
+    if (!p.phone && !p.email && !p.userId) return p;
+    changed = true;
+    return { ...p, phone: null, email: null, userId: null };
+  });
+  return changed ? out : list;
 }
 
 const TIER_LABEL = { admin: 'Admin', staff: 'Staff', cast: 'Cast', crew: 'Crew' };

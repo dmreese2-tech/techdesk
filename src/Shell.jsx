@@ -892,7 +892,7 @@ export function useIsNarrow() {
   return narrow;
 }
 
-export function Sidebar({ active, setActive, shows, currentShowId, setCurrentShowId, onSignOut, onChangeCompany, isNarrow, open, onClose, collapsed, onToggleCollapse }) {
+export function Sidebar({ active, setActive, shows, currentShowId, setCurrentShowId, onSignOut, onChangeCompany, isNarrow, open, onClose, collapsed, onToggleCollapse, hiddenSections }) {
   // Bottom-of-rail actions: leaving this company, and leaving the app entirely.
   const footerButton = {
     display: 'flex',
@@ -930,7 +930,7 @@ export function Sidebar({ active, setActive, shows, currentShowId, setCurrentSho
     { id: 'script', label: 'Script', icon: FileText },
     { id: 'links', label: 'Links', icon: Link2 },
     { id: 'settings', label: 'Settings', icon: Settings },
-  ];
+  ].filter((it) => !(hiddenSections || []).includes(it.id));
   return (
     <div
       style={{

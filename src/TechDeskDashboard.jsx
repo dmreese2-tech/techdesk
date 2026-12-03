@@ -21,7 +21,7 @@ import {
 } from './persistence.js';
 import { supabase, setViewAsBlock } from './supabaseClient.js';
 import { ViewAsPicker, ViewAsBanner, PhoneFrame } from './ViewAs.jsx';
-import { clearViewAs, readPhoneFrame, readViewAs, stateFromSnapshot, writePhoneFrame, writeViewAs, READ_ONLY_NOTICE } from './viewAs.js';
+import { clearViewAs, readPhoneFrame, maskContacts, readViewAs, stateFromSnapshot, writePhoneFrame, writeViewAs, READ_ONLY_NOTICE } from './viewAs.js';
 import { CharactersPanel } from './Characters.jsx';
 import { TopBar } from './TopBar.jsx';
 import { ClaimBanner } from './Claim.jsx';
@@ -232,7 +232,7 @@ import CrewHome from './CrewHome.jsx';
 import OfflineCalls from './OfflineCalls.jsx';
 import { OrgTimezoneContext } from './orgContext.js';
 import { DEFAULT_TIMEZONE } from './ics.js';
-import { crewBuckets, isCrewOnly, snapshotFromBuckets } from './crewHome.js';
+import { crewBuckets, isCrewOnly, LIMITED_HIDDEN_SECTIONS, snapshotFromBuckets } from './crewHome.js';
 import { clearSnapshot, loadSnapshot, saveSnapshot } from './pwa.js';
 import { StubPanel } from './ui.jsx';
 
@@ -738,6 +738,10 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     try { window.sessionStorage.setItem('td-full-app', on ? '1' : '0'); } catch { /* private mode: lasts until reload */ }
   };
   const crewOnly = isCrewOnly({ isAdmin, canWrite, canManageRoster });
+  const hiddenSections = crewOnly ? LIMITED_HIDDEN_SECTIONS : undefined;
+  useEffect(() => {
+    if (hiddenSections && hiddenSections.includes(active)) setActive('dashboard');
+  }, [hiddenSections, active]);
   // Hydration finishes before the permission answers arrive. Without waiting,
   // crew would see the manager's dashboard for a moment and then be switched
   // to their own view. Wait for both answers, but never longer than a few
@@ -764,6 +768,15 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     saveSnapshot(snapshotFromBuckets({ mine, personName: me?.name || '', userId: authUserId, orgId, nowIso: new Date().toISOString(), personIds }));
   }, [hydrated, permsKnown, persistenceError, viewing, crewOnly, authUserId, shows, crew, actors, staff, musicians, me, orgId]);
   const writesOn = hydrated && !viewing;
+  // The database hides other people's contact details from this member; the
+  // admin's own reads do not, so strip them here while viewing as someone.
+  useEffect(() => {
+    if (!viewing || !vs) return;
+    setCrew((l) => maskContacts(l, 'crew', vs));
+    setActors((l) => maskContacts(l, 'actor', vs));
+    setStaff((l) => maskContacts(l, 'staff', vs));
+    setMusicians((l) => maskContacts(l, 'musician', vs));
+  }, [viewing, vs, crew, actors, staff, musicians]);
 
   // Ask the database what the viewed member may do. Only once the signed-in
   // account is confirmed an admin (the database refuses anyone else anyway).
@@ -1169,6 +1182,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
       <PermissionDeniedToast message={deniedMessage} onDismiss={() => setDeniedMessage('')} />
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
       <Sidebar
+        hiddenSections={hiddenSections}
         active={active}
         setActive={setActive}
         shows={shows}
