@@ -85,6 +85,11 @@ export function isCrewOnly({ isAdmin, canWrite, canManageRoster }) {
   return !anyShowGrant && !anyInventory;
 }
 
+// What the database no longer lets a no-edit-rights account read (migration
+// 34, limited readers). The full app hides these sections for them instead of
+// showing empty, greyed-out pages. Costumes stay: they see their own.
+export const LIMITED_HIDDEN_SECTIONS = ['choreography', 'props', 'audio', 'inventory', 'set', 'runofshow', 'links', 'settings'];
+
 // ---------------------------------------------------------------------------
 // OFFLINE COPY
 //

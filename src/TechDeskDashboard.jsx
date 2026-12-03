@@ -232,7 +232,7 @@ import CrewHome from './CrewHome.jsx';
 import OfflineCalls from './OfflineCalls.jsx';
 import { OrgTimezoneContext } from './orgContext.js';
 import { DEFAULT_TIMEZONE } from './ics.js';
-import { crewBuckets, isCrewOnly, snapshotFromBuckets } from './crewHome.js';
+import { crewBuckets, isCrewOnly, LIMITED_HIDDEN_SECTIONS, snapshotFromBuckets } from './crewHome.js';
 import { clearSnapshot, loadSnapshot, saveSnapshot } from './pwa.js';
 import { StubPanel } from './ui.jsx';
 
@@ -738,6 +738,10 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     try { window.sessionStorage.setItem('td-full-app', on ? '1' : '0'); } catch { /* private mode: lasts until reload */ }
   };
   const crewOnly = isCrewOnly({ isAdmin, canWrite, canManageRoster });
+  const hiddenSections = crewOnly ? LIMITED_HIDDEN_SECTIONS : undefined;
+  useEffect(() => {
+    if (hiddenSections && hiddenSections.includes(active)) setActive('dashboard');
+  }, [hiddenSections, active]);
   // Hydration finishes before the permission answers arrive. Without waiting,
   // crew would see the manager's dashboard for a moment and then be switched
   // to their own view. Wait for both answers, but never longer than a few
@@ -1178,6 +1182,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
       <PermissionDeniedToast message={deniedMessage} onDismiss={() => setDeniedMessage('')} />
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
       <Sidebar
+        hiddenSections={hiddenSections}
         active={active}
         setActive={setActive}
         shows={shows}
