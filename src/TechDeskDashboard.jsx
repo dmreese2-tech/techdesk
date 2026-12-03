@@ -21,7 +21,7 @@ import {
 } from './persistence.js';
 import { supabase, setViewAsBlock } from './supabaseClient.js';
 import { ViewAsPicker, ViewAsBanner, PhoneFrame } from './ViewAs.jsx';
-import { clearViewAs, readPhoneFrame, readViewAs, stateFromSnapshot, writePhoneFrame, writeViewAs, READ_ONLY_NOTICE } from './viewAs.js';
+import { clearViewAs, readPhoneFrame, maskContacts, readViewAs, stateFromSnapshot, writePhoneFrame, writeViewAs, READ_ONLY_NOTICE } from './viewAs.js';
 import { CharactersPanel } from './Characters.jsx';
 import { TopBar } from './TopBar.jsx';
 import { ClaimBanner } from './Claim.jsx';
@@ -764,6 +764,15 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     saveSnapshot(snapshotFromBuckets({ mine, personName: me?.name || '', userId: authUserId, orgId, nowIso: new Date().toISOString(), personIds }));
   }, [hydrated, permsKnown, persistenceError, viewing, crewOnly, authUserId, shows, crew, actors, staff, musicians, me, orgId]);
   const writesOn = hydrated && !viewing;
+  // The database hides other people's contact details from this member; the
+  // admin's own reads do not, so strip them here while viewing as someone.
+  useEffect(() => {
+    if (!viewing || !vs) return;
+    setCrew((l) => maskContacts(l, 'crew', vs));
+    setActors((l) => maskContacts(l, 'actor', vs));
+    setStaff((l) => maskContacts(l, 'staff', vs));
+    setMusicians((l) => maskContacts(l, 'musician', vs));
+  }, [viewing, vs, crew, actors, staff, musicians]);
 
   // Ask the database what the viewed member may do. Only once the signed-in
   // account is confirmed an admin (the database refuses anyone else anyway).

@@ -101,3 +101,27 @@ test('banner text names the person and their tier', () => {
   assert.equal(bannerText({ label: 'Pat Crew', tier: 'staff' }), 'Viewing as Pat Crew (Staff)');
   assert.equal(bannerText(null, 'Pat'), 'Viewing as Pat');
 });
+
+import { maskContacts, canSeeContacts } from '../src/viewAs.js';
+const snapFor = (over) => stateFromSnapshot({ userId: 'u', tier: 'cast', canManageRoster: false, writableModules: [], writableInventory: [], people: [{ id: 'me', name: 'Me', assignments: [] }], ...over });
+const roster = [
+  { id: 'me', name: 'Me', phone: '1', email: 'me@x', userId: 'u' },
+  { id: 'o1', name: 'Other', phone: '2', email: 'o@x', userId: 'v' },
+];
+test('view as cast: other people lose phone, email and account link; own record keeps them', () => {
+  const out = maskContacts(roster, 'actor', snapFor({}));
+  assert.equal(out[0].phone, '1');
+  assert.deepEqual([out[1].phone, out[1].email, out[1].userId], [null, null, null]);
+  assert.equal(out[1].name, 'Other');
+});
+test('view as a roster manager, admin, or kind editor keeps contacts', () => {
+  assert.equal(maskContacts(roster, 'crew', snapFor({ canManageRoster: true })), roster);
+  assert.equal(maskContacts(roster, 'crew', snapFor({ tier: 'admin' })), roster);
+  const editor = snapFor({ tier: 'staff', writableModules: [{ showId: 'S1', module: 'crew' }] });
+  assert.equal(canSeeContacts(editor, 'crew', 'o1'), true);
+  assert.equal(canSeeContacts(editor, 'actor', 'o1'), false);
+});
+test('masking is idempotent and returns the same array when nothing changes', () => {
+  const once = maskContacts(roster, 'actor', snapFor({}));
+  assert.equal(maskContacts(once, 'actor', snapFor({})), once);
+});
