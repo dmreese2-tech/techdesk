@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { guardClient } from './writeGuard.js';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -12,4 +13,11 @@ if (!url || !anonKey) {
   );
 }
 
-export const supabase = createClient(url || '', anonKey || '');
+// While an admin is viewing the app as someone else, every write is refused
+// here, under all the screens — see writeGuard.js. A message turns it on,
+// null turns it off.
+let viewAsBlock = null;
+export function setViewAsBlock(message) {
+  viewAsBlock = message || null;
+}
+export const supabase = guardClient(createClient(url || '', anonKey || ''), () => viewAsBlock);

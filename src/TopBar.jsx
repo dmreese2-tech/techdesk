@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import InstallGuide from './InstallGuide.jsx';
 import CalendarSubscribe from './CalendarSubscribe.jsx';
 import NotificationPrefs from './NotificationPrefs.jsx';
-import { Download, ExternalLink, HelpCircle, MessageSquare, X } from 'lucide-react';
+import { Download, ExternalLink, Eye, HelpCircle, MessageSquare, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { supabase } from './supabaseClient.js';
 import appMark from './assets/brand/techdesk-mark-on-dark.svg';
@@ -84,7 +84,7 @@ const HELP_SECTIONS = [
   },
 ];
 
-export function TopBar({ orgId, section, orgLogo }) {
+export function TopBar({ orgId, section, orgLogo, viewingAs = false, onViewAs }) {
   const [orgName, setOrgName] = useState('');
   const [help, setHelp] = useState(false);
   const install = useInstall();
@@ -157,6 +157,12 @@ export function TopBar({ orgId, section, orgLogo }) {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          {onViewAs && (
+            <button onClick={onViewAs} className="td-focusable" style={linkStyle} title="See the app the way another member does (read-only)">
+              <Eye size={14} />
+              <span className="td-topbar-label">View as</span>
+            </button>
+          )}
           {!install.standalone && (
             <button onClick={() => setHelp(true)} className="td-focusable" style={{ ...linkStyle, color: COLOR.amber }} title="Put Tech Desk on your home screen">
               <Download size={14} />
@@ -186,7 +192,7 @@ export function TopBar({ orgId, section, orgLogo }) {
             </div>
           )}
           {/* Crew get this on their Me tab; everyone in the full app gets it here. */}
-          {orgId && section !== 'crew' && (
+          {orgId && section !== 'crew' && !viewingAs && (
             <div style={{ marginBottom: 16 }}>
               <CalendarSubscribe orgId={orgId} />
               <NotificationPrefs orgId={orgId} />

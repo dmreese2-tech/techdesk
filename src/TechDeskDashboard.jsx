@@ -14,12 +14,14 @@ import { Menu, Building2, LogOut, LayoutGrid, Users, Boxes, ListChecks, Settings
 // so bundling the worker had no effect until this went.
 import {
   loadOrgData, saveShows, deleteShows, savePeople, deletePeople,
-  scheduleSignUp, scheduleWithdraw,
+  scheduleSignUp, scheduleWithdraw, viewAsSnapshot,
   loadAvailability, saveAvailabilityRow, deleteAvailabilityRow,
   saveInventory, deleteInventory, saveCueSheetForShow, saveSettings, subscribeToOrgChanges,
   uploadScriptPdf, downloadScriptPdf, deleteScriptPdf,
 } from './persistence.js';
-import { supabase } from './supabaseClient.js';
+import { supabase, setViewAsBlock } from './supabaseClient.js';
+import { ViewAsPicker, ViewAsBanner, PhoneFrame } from './ViewAs.jsx';
+import { clearViewAs, readPhoneFrame, readViewAs, stateFromSnapshot, writePhoneFrame, writeViewAs, READ_ONLY_NOTICE } from './viewAs.js';
 import { CharactersPanel } from './Characters.jsx';
 import { TopBar } from './TopBar.jsx';
 import { ClaimBanner } from './Claim.jsx';
@@ -444,19 +446,43 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
   // Settings are the company's vocabulary and are admin-only from Phase 4 on.
   // Without this, every non-admin's debounced settings save would 403 on
   // loop and light up the persistence warning for something they never did.
-  const [isAdmin, setIsAdmin] = useState(null);
+  const [realIsAdmin, setIsAdmin] = useState(null);
   // What this person may write, resolved by the database rather than
   // recomputed here — see docs/permissions.md. Null until it has been asked.
-  const [canWrite, setCanWrite] = useState(null);
+  const [realCanWrite, setCanWrite] = useState(null);
   // Directors and producers manage the roster without being admins.
-  const [canManageRoster, setCanManageRoster] = useState(false);
+  const [realCanManageRoster, setCanManageRoster] = useState(false);
   // The roster entry this account is linked to, if any. Undefined until asked,
   // null if the account isn't linked to anybody.
-  const [me, setMe] = useState(undefined);
+  const [realMe, setMe] = useState(undefined);
   // The signed-in auth user, kept so Schedule can find every roster record
   // linked to this account. `me` is a single people_view row; someone linked
   // as crew AND as cast has two, and both get called separately.
-  const [authUserId, setAuthUserId] = useState(null);
+  const [realAuthUserId, setAuthUserId] = useState(null);
+
+  // VIEW AS — an administrator looks at the app the way one member does.
+  // The five values above are the SIGNED-IN account's; the ones the rest of
+  // this component reads (isAdmin, canWrite, canManageRoster, me, authUserId)
+  // are those, or the viewed member's while this is on. Read-only: every write
+  // is refused underneath (writeGuard.js), and the autosave hooks are switched
+  // off so nothing is even attempted. See supabase/32-view-as.sql.
+  const [viewAs, setViewAs] = useState(() => readViewAs(orgId));
+  const [viewAsState, setViewAsState] = useState(null);
+  const [viewAsError, setViewAsError] = useState('');
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [phoneView, setPhoneView] = useState(() => readPhoneFrame());
+  // Until the account is known NOT to be an admin, assume the target should be
+  // honoured, so no write can slip out in the moment before the answer lands.
+  const viewing = !!viewAs && realIsAdmin !== false;
+  const vs = viewing ? viewAsState : null;
+  const isAdmin = viewing ? (vs ? vs.isAdmin : null) : realIsAdmin;
+  const canWrite = viewing ? (vs ? vs.canWrite : null) : realCanWrite;
+  const canManageRoster = viewing ? (vs ? vs.canManageRoster : false) : realCanManageRoster;
+  const me = viewing ? (vs ? vs.me : undefined) : realMe;
+  const authUserId = viewing ? (vs ? vs.authUserId : null) : realAuthUserId;
+  // Set during render on purpose: it must be on before any child effect can
+  // run, and assigning the same value twice does nothing.
+  setViewAsBlock(viewing ? READ_ONLY_NOTICE : null);
   // Which Schedule view is on. Lifted out of ScheduleModule so the switch
   // can render above the read-only gate — see ScheduleViewSwitch.
   const [scheduleView, setScheduleView] = useState('list');
@@ -730,13 +756,93 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
   // the moment the account turns out to be something else.
   const permsKnown = isAdmin !== null && canWrite !== null;
   useEffect(() => {
-    if (!hydrated || !permsKnown || persistenceError) return;
+    if (!hydrated || !permsKnown || persistenceError || viewing) return;
     if (!crewOnly) { clearSnapshot(); return; }
     if (!authUserId) return;
     const personIds = myPersonIdsFor({ crew, actors, staff, musicians }, authUserId);
     const { mine } = crewBuckets({ shows, personIds, todayStr: TODAY_STR });
     saveSnapshot(snapshotFromBuckets({ mine, personName: me?.name || '', userId: authUserId, orgId, nowIso: new Date().toISOString(), personIds }));
-  }, [hydrated, permsKnown, persistenceError, crewOnly, authUserId, shows, crew, actors, staff, musicians, me, orgId]);
+  }, [hydrated, permsKnown, persistenceError, viewing, crewOnly, authUserId, shows, crew, actors, staff, musicians, me, orgId]);
+  const writesOn = hydrated && !viewing;
+
+  // Ask the database what the viewed member may do. Only once the signed-in
+  // account is confirmed an admin (the database refuses anyone else anyway).
+  useEffect(() => {
+    if (viewAs && realIsAdmin === false) { clearViewAs(); setViewAs(null); setViewAsState(null); }
+  }, [viewAs, realIsAdmin]);
+  useEffect(() => {
+    if (!viewAs || realIsAdmin !== true || !orgId) return undefined;
+    let cancelled = false;
+    setViewAsState(null);
+    setViewAsError('');
+    viewAsSnapshot(orgId, viewAs.userId)
+      .then((snap) => {
+        if (cancelled) return;
+        const next = stateFromSnapshot(snap);
+        setViewAsState(next);
+        writeViewAs({ orgId, userId: viewAs.userId, label: next.label });
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        // Could not look them up (left the company, migration not run): say so
+        // and drop back to the admin's own view rather than stay on a blank one.
+        clearViewAs();
+        setViewAs(null);
+        setViewAsError(err?.message || 'That member could not be viewed.');
+      });
+    return () => { cancelled = true; };
+  }, [viewAs?.userId, realIsAdmin, orgId]);
+
+  function startViewAs(row) {
+    const target = { orgId, userId: row.userId, label: row.label, inFrame: false };
+    writeViewAs(target);
+    setPickerOpen(false);
+    setViewAsState(null);
+    setViewAs(target);
+    // They start where a member would: their own home, not the admin's section.
+    chooseFullApp(false);
+    setActive('dashboard');
+  }
+  function exitViewAs() {
+    clearViewAs();
+    // A reload, not a state reset: it puts back exactly what the admin had and
+    // discards anything clicked while viewing, so nothing from the viewed
+    // member's screen can linger in the admin's.
+    window.location.reload();
+  }
+  function togglePhoneView() {
+    const on = !phoneView;
+    writePhoneFrame(on);
+    setPhoneView(on);
+  }
+  const inFrame = !!viewAs?.inFrame;
+  const viewAsBanner = viewing ? (
+    <ViewAsBanner
+      state={vs}
+      label={viewAs.label}
+      loading={!vs}
+      inFrame={inFrame}
+      phone={phoneView}
+      canPhone={!isNarrow}
+      onPhone={togglePhoneView}
+      onChange={() => setPickerOpen(true)}
+      onExit={exitViewAs}
+    />
+  ) : null;
+  const withViewAs = (node) =>
+    viewing || pickerOpen || viewAsError ? (
+      <>
+        {viewAsBanner}
+        {viewAsError && !viewing && (
+          <div role="alert" className="td-body" style={{ background: COLOR.card, color: COLOR.amber, fontSize: 13, padding: '8px 14px', borderBottom: `1px solid ${COLOR.line}` }}>
+            {viewAsError}
+          </div>
+        )}
+        {node}
+        {pickerOpen && <ViewAsPicker orgId={orgId} onPick={startViewAs} onClose={() => setPickerOpen(false)} />}
+      </>
+    ) : node;
+
   // If the server can't be reached at all, the data on screen is the demo seed:
   // show the saved copy instead of pretending that is the company's schedule.
   const offlineCopy = useMemo(() => (persistenceError ? loadSnapshot() : null), [persistenceError]);
@@ -792,12 +898,12 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     () => setDeniedMessage("That change wasn't saved — this section isn't yours to edit. Reload to see where it stands."),
     []
   );
-  useSyncedCollection(hydrated, shows, (s) => s.id, (items) => saveShows(items, orgId), deleteShows, setLastSavedAt, setPersistenceError, reportDenied, remoteSyncRef);
-  useSyncedCollection(hydrated, crew, (p) => p.id, (items) => savePeople('crew', items, orgId), deletePeople, setLastSavedAt, setPersistenceError, reportDenied, remoteSyncRef);
-  useSyncedCollection(hydrated, actors, (p) => p.id, (items) => savePeople('actor', items, orgId), deletePeople, setLastSavedAt, setPersistenceError, reportDenied, remoteSyncRef);
-  useSyncedCollection(hydrated, staff, (p) => p.id, (items) => savePeople('staff', items, orgId), deletePeople, setLastSavedAt, setPersistenceError, reportDenied, remoteSyncRef);
-  useSyncedCollection(hydrated, musicians, (p) => p.id, (items) => savePeople('musician', items, orgId), deletePeople, setLastSavedAt, setPersistenceError, reportDenied, remoteSyncRef);
-  useSyncedCollection(hydrated, inventory, (i) => i.id, (items) => saveInventory(items, orgId), deleteInventory, setLastSavedAt, setPersistenceError, reportDenied, remoteSyncRef);
+  useSyncedCollection(writesOn, shows, (s) => s.id, (items) => saveShows(items, orgId), deleteShows, setLastSavedAt, setPersistenceError, reportDenied, remoteSyncRef);
+  useSyncedCollection(writesOn, crew, (p) => p.id, (items) => savePeople('crew', items, orgId), deletePeople, setLastSavedAt, setPersistenceError, reportDenied, remoteSyncRef);
+  useSyncedCollection(writesOn, actors, (p) => p.id, (items) => savePeople('actor', items, orgId), deletePeople, setLastSavedAt, setPersistenceError, reportDenied, remoteSyncRef);
+  useSyncedCollection(writesOn, staff, (p) => p.id, (items) => savePeople('staff', items, orgId), deletePeople, setLastSavedAt, setPersistenceError, reportDenied, remoteSyncRef);
+  useSyncedCollection(writesOn, musicians, (p) => p.id, (items) => savePeople('musician', items, orgId), deletePeople, setLastSavedAt, setPersistenceError, reportDenied, remoteSyncRef);
+  useSyncedCollection(writesOn, inventory, (i) => i.id, (items) => saveInventory(items, orgId), deleteInventory, setLastSavedAt, setPersistenceError, reportDenied, remoteSyncRef);
   // Runs after all six hooks above on the same render (hook effects fire in
   // declaration order), so by the time this clears the flag every one of them
   // has already seen it and resynced instead of diffing. Ordinary local edits
@@ -810,19 +916,19 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
   // simpler and safe since only one department is ever editing a given
   // show's cue sheet at a time in practice.
   useEffect(() => {
-    if (!hydrated) return undefined;
+    if (!writesOn) return undefined;
     const timeout = setTimeout(() => {
       Promise.all(Object.entries(cueSheets).map(([showId, cues]) => saveCueSheetForShow(showId, cues, orgId)))
         .then(() => setLastSavedAt(new Date()))
         .catch(() => setPersistenceError(true));
     }, AUTOSAVE_DEBOUNCE_MS);
     return () => clearTimeout(timeout);
-  }, [hydrated, cueSheets, orgId]);
+  }, [writesOn, cueSheets, orgId]);
 
   // Org settings — venues, locations, instruments, and every taxonomy —
   // one row, always upserted.
   useEffect(() => {
-    if (!hydrated || isAdmin !== true) return undefined;
+    if (!writesOn || isAdmin !== true) return undefined;
     const timeout = setTimeout(() => {
       saveSettings(
         {
@@ -837,7 +943,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     }, AUTOSAVE_DEBOUNCE_MS);
     return () => clearTimeout(timeout);
   }, [
-    hydrated, isAdmin, orgId, venues, locations, instruments, positions, orgLogo, timezone,
+    writesOn, isAdmin, orgId, venues, locations, instruments, positions, orgLogo, timezone,
     departments, departmentOrder, castTypes, castTypeOrder,
   ]);
 
@@ -980,7 +1086,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     isAdmin === false && me && (me.assignments || []).length === 0;
 
   if (hydrated && onNoProductions) {
-    return <NoProductions personName={me.name} onSignOut={onSignOut} />;
+    return withViewAs(<NoProductions personName={me.name} onSignOut={onSignOut} />);
   }
 
   if (hydrated && persistenceError && offlineCopy && offlineCopy.orgId === orgId) {
@@ -988,7 +1094,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
   }
 
   if (!hydrated || permsPending) {
-    return (
+    return withViewAs(
       <div style={{ minHeight: 'var(--app-min-h)', background: COLOR.void, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {FONTS}
         <div className="td-mono" style={{ fontSize: 11, color: COLOR.textSubtle, letterSpacing: '0.08em' }}>
@@ -998,13 +1104,26 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     );
   }
 
+  // Phone view: the app, in a 390px window, so the narrow layout is the real
+  // one. Only from the outer window; the frame itself renders normally.
+  if (viewing && phoneView && !inFrame && !isNarrow && vs) {
+    return withViewAs(
+      <div style={{ display: 'flex', flexDirection: 'column', minHeight: 'var(--app-min-h)', background: COLOR.void }}>
+        {FONTS}
+        <PhoneFrame userId={viewAs.userId} />
+      </div>
+    );
+  }
+
   if (crewOnly && !fullApp) {
     return (
       <OrgTimezoneContext.Provider value={timezone}>
       <div style={{ display: 'flex', flexDirection: 'column', minHeight: 'var(--app-min-h)', background: COLOR.void }}>
         {FONTS}
-        <TopBar orgId={orgId} section="crew" orgLogo={orgLogo} />
-        <ClaimBanner orgId={orgId} />
+        {viewAsBanner}
+        {pickerOpen && <ViewAsPicker orgId={orgId} onPick={startViewAs} onClose={() => setPickerOpen(false)} />}
+        <TopBar orgId={orgId} section="crew" orgLogo={orgLogo} viewingAs={viewing} />
+        {!viewing && <ClaimBanner orgId={orgId} />}
         <CrewHome
           shows={shows}
           rosters={{ crew, actors, staff, musicians }}
@@ -1017,6 +1136,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
           onSaveAvailability={handleSaveAvailability}
           onDeleteAvailability={handleDeleteAvailability}
           orgId={orgId}
+          viewingAs={viewing}
           onSignUp={handleSignUp}
           onWithdraw={handleWithdraw}
           onOpenFullApp={() => chooseFullApp(true)}
@@ -1032,7 +1152,9 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     <OrgTimezoneContext.Provider value={timezone}>
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: 'var(--app-min-h)', background: COLOR.void }}>
       {FONTS}
-      <TopBar orgId={orgId} section={active} orgLogo={orgLogo} />
+      {viewAsBanner}
+      {pickerOpen && <ViewAsPicker orgId={orgId} onPick={startViewAs} onClose={() => setPickerOpen(false)} />}
+      <TopBar orgId={orgId} section={active} orgLogo={orgLogo} viewingAs={viewing} onViewAs={realIsAdmin === true && !viewing ? () => setPickerOpen(true) : undefined} />
       {crewOnly && (
         <button
           type="button"
@@ -1043,7 +1165,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
           ← Back to crew view
         </button>
       )}
-      <ClaimBanner orgId={orgId} />
+      {!viewing && <ClaimBanner orgId={orgId} />}
       <PermissionDeniedToast message={deniedMessage} onDismiss={() => setDeniedMessage('')} />
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
       <Sidebar

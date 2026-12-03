@@ -487,6 +487,19 @@ export async function scheduleWithdraw(orgId, showId, entryId, slotId, signupId)
   return data;
 }
 
+// View as — supabase/32-view-as.sql. Admin only, enforced by the database.
+export async function viewAsMembers(orgId) {
+  const { data, error } = await supabase.rpc('view_as_members', { p_org: orgId });
+  if (error) throw error;
+  return data || [];
+}
+
+export async function viewAsSnapshot(orgId, userId) {
+  const { data, error } = await supabase.rpc('view_as_snapshot', { p_org: orgId, p_user: userId });
+  if (error) throw error;
+  return data;
+}
+
 // ---------------------------------------------------------------------------
 // AVAILABILITY — see supabase/26-person-availability.sql.
 //
