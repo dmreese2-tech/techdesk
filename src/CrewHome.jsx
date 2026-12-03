@@ -114,7 +114,7 @@ function NextUp({ next, onOpen }) {
 
 export default function CrewHome({
   shows, rosters, venues, inventory, taxonomies, me, myUserId,
-  availability, onSaveAvailability, onDeleteAvailability, orgId,
+  availability, onSaveAvailability, onDeleteAvailability, orgId, viewingAs = false,
   onSignUp, onWithdraw, onOpenFullApp, onSignOut, onChangeCompany,
 }) {
   const personIds = useMemo(() => myPersonIdsFor(rosters, myUserId), [rosters, myUserId]);
@@ -274,8 +274,13 @@ export default function CrewHome({
               <LogOut size={16} aria-hidden /> Sign out
             </button>
           </div>
-          {orgId && me?.name && <CalendarSubscribe orgId={orgId} />}
-          {orgId && me?.name && <NotificationPrefs orgId={orgId} />}
+          {viewingAs && (
+            <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textSubtle, marginTop: 14, lineHeight: 1.5 }}>
+              Calendar subscription and reminder settings belong to the member and are not shown while you view as them.
+            </div>
+          )}
+          {!viewingAs && orgId && me?.name && <CalendarSubscribe orgId={orgId} />}
+          {!viewingAs && orgId && me?.name && <NotificationPrefs orgId={orgId} />}
           <div style={{ marginTop: 18 }}>
             <InstallGuide />
           </div>
