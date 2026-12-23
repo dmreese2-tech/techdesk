@@ -1,4 +1,6 @@
-# Tech Desk Dashboard
+# TechDesk
+
+Part of [Upstage Systems](https://apps.upstage.systems/): browser-based tools for community theater. Live at [apps.upstage.systems/techdesk](https://apps.upstage.systems/techdesk/).
 
 A per-show production management tool for theater technical directors — built as a single React app that scopes everything (schedule, roster, gear, script) to whichever production you're currently working on.
 

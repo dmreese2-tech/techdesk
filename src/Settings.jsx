@@ -492,7 +492,7 @@ export function CompanyLogoPanel({ orgLogo, setOrgLogo, sectionTitle, sectionNot
             <span className="td-display" style={sectionTitle}>Company Logo</span>
           </div>
           <div className="td-body" style={sectionNote}>
-            Appears in the top bar just before the company name, next to the Tech Desk mark — it sits alongside the app logo rather than replacing it. A wide image with a transparent background reads best.
+            Appears in the top bar just before the company name, next to the TechDesk mark — it sits alongside the app logo rather than replacing it. A wide image with a transparent background reads best.
           </div>
         </>
       )}
@@ -708,7 +708,7 @@ function PlacesEditor({ venues, setVenues, note }) {
                   <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 8 }}>
                     <div>
                       <label className="td-mono" style={fieldLabel}>STREET</label>
-                      <input className="td-focusable" style={inputStyle} value={place.address1} onChange={(e) => updatePlace(place.name, 'address1', e.target.value)} placeholder="1 Theatre Square" />
+                      <input className="td-focusable" style={inputStyle} value={place.address1} onChange={(e) => updatePlace(place.name, 'address1', e.target.value)} placeholder="1 Theater Square" />
                     </div>
                     <div>
                       <label className="td-mono" style={fieldLabel}>SUITE / FLOOR / DOOR</label>

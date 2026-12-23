@@ -26,7 +26,7 @@ export default function OfflineCalls({ snapshot, reason, onRetry }) {
         >
           <WifiOff size={20} color={COLOR.amber} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
           <div className="td-body" style={{ fontSize: 13.5, color: COLOR.textPrimary, lineHeight: 1.5 }}>
-            {reason === 'unreachable' ? "Can't reach Tech Desk right now." : "You're offline."} These are your calls as of{' '}
+            {reason === 'unreachable' ? "Can't reach TechDesk right now." : "You're offline."} These are your calls as of{' '}
             <strong style={{ fontWeight: 600 }}>{ago}</strong>. Check with your stage manager if you think something has changed.
           </div>
         </div>

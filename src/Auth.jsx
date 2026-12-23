@@ -236,7 +236,7 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
       <div style={{ width: '100%', maxWidth: 360 }}>
         <div style={{ textAlign: 'center', marginBottom: 18 }}>
           <img src={techdeskMark} alt="" width={52} height={43} style={{ display: 'block', margin: '0 auto 10px' }} />
-          <div className="td-display" style={{ fontSize: 18, color: COLOR.textPrimary, letterSpacing: '0.08em' }}>Tech Desk</div>
+          <div className="td-display" style={{ fontSize: 18, color: COLOR.textPrimary, letterSpacing: '0.08em' }}>TechDesk</div>
         </div>
         {children}
         {error && <div role="alert" style={{ color: COLOR.red, fontSize: 12.5, marginTop: 12, textAlign: 'center' }}>{error}</div>}
@@ -344,7 +344,7 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
         {orgMode === 'create' ? (
           <form onSubmit={handleCreateOrg} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ color: COLOR.textSubtle, fontSize: 12 }}>Name your company or venue. You'll be its first admin.</div>
-            <input required placeholder="e.g. Riverside Community Theatre" value={newOrgName} onChange={(e) => setNewOrgName(e.target.value)} style={inputStyle} />
+            <input required placeholder="e.g. Riverside Community Theater" value={newOrgName} onChange={(e) => setNewOrgName(e.target.value)} style={inputStyle} />
             <button type="submit" disabled={busy} style={{ ...buttonStyle, opacity: busy ? 0.6 : 1 }}>{busy ? 'Creating…' : 'Create company'}</button>
           </form>
         ) : (

@@ -82,7 +82,7 @@ console.log('bundled function OK');
   assert.deepEqual(await res.json(), { companies: 1, sent: 1, skipped: 0, failed: 0 });
   assert.equal(resend.length, 1);
   assert.equal(resend[0].auth, 'Bearer re_test_key');
-  assert.equal(resend[0].body.from, 'Tech Desk <techdesk@upstage.systems>');
+  assert.equal(resend[0].body.from, 'TechDesk <techdesk@upstage.systems>');
   assert.deepEqual(resend[0].body.to, ['ann@x.org']);
   assert.match(resend[0].body.subject, /Tomorrow: Load in at 6:00 PM/);
   assert.match(resend[0].body.headers['List-Unsubscribe'], new RegExp(`/send-reminders/unsubscribe/${U1}>$`));

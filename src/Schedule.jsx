@@ -403,7 +403,7 @@ function downloadCall({ show, entry, venues, youAre, timezone }) {
     url: typeof window !== 'undefined' ? window.location.origin + window.location.pathname : '',
   });
   if (!ev) return;
-  const text = buildCalendar({ name: 'Tech Desk', events: [ev], nowMs: Date.now() });
+  const text = buildCalendar({ name: 'TechDesk', events: [ev], nowMs: Date.now() });
   const href = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = href;

@@ -75,8 +75,8 @@ function whenText(entry) {
 // ---- the two messages -------------------------------------------------------
 export function footer({ appUrl, unsubscribeUrl }) {
   return {
-    text: `\n—\nOpen Tech Desk: ${appUrl}\nChoose which emails you get (Me tab), or stop them all: ${unsubscribeUrl}\n`,
-    html: `<p style="color:#6b7280;font-size:12px;margin-top:24px">Open <a href="${esc(appUrl)}">Tech Desk</a>. Choose which emails you get on the Me tab, or <a href="${esc(unsubscribeUrl)}">stop them all</a>.</p>`,
+    text: `\n—\nOpen TechDesk: ${appUrl}\nChoose which emails you get (Me tab), or stop them all: ${unsubscribeUrl}\n`,
+    html: `<p style="color:#6b7280;font-size:12px;margin-top:24px">Open <a href="${esc(appUrl)}">TechDesk</a>. Choose which emails you get on the Me tab, or <a href="${esc(unsubscribeUrl)}">stop them all</a>.</p>`,
   };
 }
 
@@ -111,7 +111,7 @@ export function digestMessage({ name, items, appUrl, unsubscribeUrl }) {
     `\n\nSign up in the app: ${appUrl}\n` + f.text;
   const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;color:#111"><p>${esc(hi)}</p><p>These calls in the next two weeks still need people, and none of them clashes with the availability you gave us:</p><ul style="padding-left:18px">` +
     items.map((i) => `<li style="margin-bottom:10px"><strong>${esc(whenText(i.entry))}</strong> — ${esc(i.label)} (${esc(i.show.title)})<br>Open: ${esc(i.roles.join(', '))}${i.place ? `<br>Where: ${esc(i.place)}` : ''}</li>`).join('') +
-    `</ul><p><a href="${esc(appUrl)}">Sign up in Tech Desk</a></p>${f.html}</div>`;
+    `</ul><p><a href="${esc(appUrl)}">Sign up in TechDesk</a></p>${f.html}</div>`;
   return { subject, text, html };
 }
 

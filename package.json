@@ -2,7 +2,7 @@
   "name": "theater-ops-dashboard",
   "private": true,
   "version": "1.0.0",
-  "description": "Tech Desk Dashboard — a per-show production management tool for theater technical directors.",
+  "description": "TechDesk — a per-show production management tool for theater technical directors.",
   "type": "module",
   "scripts": {
     "dev": "vite",

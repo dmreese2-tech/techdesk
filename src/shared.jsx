@@ -217,7 +217,7 @@ export const seedShows = [
       {
         id: 'co1', actorId: 'a1', sceneId: null, description: "Prospero's Robe",
         source: 'bring_in', inventoryItemId: null, acquired: true, location: 'Costume Shop', cost: 0,
-        notes: 'Borrowed from Riverside Community Theatre stock.',
+        notes: 'Borrowed from Riverside Community Theater stock.',
       },
       {
         id: 'co2', actorId: 'a1', sceneId: 'sc-s1-1a', description: 'Weathered Overlay Corset',
@@ -264,7 +264,7 @@ export const seedShows = [
       {
         id: 'pr5', sceneId: 'sc-s1-1c', description: 'Illusory Banquet (goblets, platters)', actorId: null,
         source: 'bring_in', inventoryItemId: null, acquired: false, consumable: false, location: '', cost: 0,
-        notes: 'Borrowing period tableware from Riverside Community Theatre.',
+        notes: 'Borrowing period tableware from Riverside Community Theater.',
       },
       {
         id: 'pr6', sceneId: 'sc-s1-1a', description: 'Breakaway Rum Bottle', actorId: null,
@@ -1055,8 +1055,8 @@ export const seedCueSheets = {
 };
 
 export const seedVenues = [
-  { name: 'Mainstage', address1: '1 Theatre Square', city: 'Passaic', state: 'NJ', zip: '07055', notes: 'Load-in via the alley door on the north side. Cast parking in the rear lot.' },
-  { name: 'Black Box', address1: '1 Theatre Square', address2: 'Lower level', city: 'Passaic', state: 'NJ', zip: '07055', notes: 'No freight access — everything comes down the stairs.' },
+  { name: 'Mainstage', address1: '1 Theater Square', city: 'Passaic', state: 'NJ', zip: '07055', notes: 'Load-in via the alley door on the north side. Cast parking in the rear lot.' },
+  { name: 'Black Box', address1: '1 Theater Square', address2: 'Lower level', city: 'Passaic', state: 'NJ', zip: '07055', notes: 'No freight access — everything comes down the stairs.' },
   { name: 'Studio', address1: '44 Mill Street', city: 'Passaic', state: 'NJ', zip: '07055', notes: 'Rehearsal only. Street parking, metered until 6pm.' },
 ];
 export const seedLocations = ['Electrics Cage', 'Sound Booth', 'Scene Shop', 'Rigging Loft', 'Props Storage', 'Costume Shop', 'Shop Stores'];

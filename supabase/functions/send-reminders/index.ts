@@ -9,12 +9,12 @@
 // the unsubscribe link is opened from an email, so neither can send a JWT.
 //
 // Secrets (Edge Functions > Secrets): RESEND_API_KEY. Optional: REMINDER_FROM
-// (default "Tech Desk <techdesk@upstage.systems>"), APP_URL.
+// (default "TechDesk <techdesk@upstage.systems>"), APP_URL.
 import { handleReminders } from '../../../src/reminderHandler.js';
 
 declare const Deno: any;
 
-const FROM = Deno.env.get('REMINDER_FROM') || 'Tech Desk <techdesk@upstage.systems>';
+const FROM = Deno.env.get('REMINDER_FROM') || 'TechDesk <techdesk@upstage.systems>';
 
 async function sendMail({ to, subject, text, html, headers }: { to: string; subject: string; text: string; html: string; headers: Record<string, string> }) {
   const res = await fetch('https://api.resend.com/emails', {

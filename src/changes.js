@@ -126,7 +126,7 @@ export function changesMessage({ name, items, venues, appUrl, unsubscribeUrl }) 
     items.map((i) => (i.type === 'cancelled'
       ? `<li style="margin-bottom:10px"><strong>${esc(head(i))}</strong><br>Was: <s>${esc(whenLine(i.before, venues))}</s></li>`
       : `<li style="margin-bottom:10px"><strong>${esc(head(i))}</strong><br>Now: ${esc(whenLine(i.after, venues))}<br>Was: <s>${esc(whenLine(i.before, venues))}</s></li>`)).join('') +
-    `</ul><p><a href="${esc(appUrl)}">Open Tech Desk</a></p>${f.html}</div>`;
+    `</ul><p><a href="${esc(appUrl)}">Open TechDesk</a></p>${f.html}</div>`;
   return { subject, text, html };
 }
 
@@ -140,7 +140,7 @@ export function shortStaffedMessage({ items, appUrl, unsubscribeUrl }) {
     `\n\nOpen the schedule: ${appUrl}\n` + f.text;
   const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;color:#111"><p>These calls in the next ${SHORT_STAFFED_DAYS} days still have open positions:</p><ul style="padding-left:18px">` +
     items.map((i) => `<li style="margin-bottom:10px"><strong>${esc(line(i))}</strong><br>Open: ${esc(i.roles.join(', '))}${i.place ? `<br>Where: ${esc(i.place)}` : ''}</li>`).join('') +
-    `</ul><p><a href="${esc(appUrl)}">Open Tech Desk</a></p>${f.html}</div>`;
+    `</ul><p><a href="${esc(appUrl)}">Open TechDesk</a></p>${f.html}</div>`;
   return { subject, text, html };
 }
 

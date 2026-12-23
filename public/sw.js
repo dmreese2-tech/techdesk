@@ -1,4 +1,4 @@
-/* Tech Desk service worker.
+/* TechDesk service worker.
  *
  * Does exactly two things: lets the app open with no signal, and nothing else.
  * It never touches the network calls the app makes to Supabase (different

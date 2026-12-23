@@ -26,7 +26,9 @@ const TOKEN = /^[0-9a-f]{64}$/;
 const PAGE = 1000;
 
 const text = (status, body, extra = {}) => new Response(body, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', ...extra } });
-const page = (status, body) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tech Desk</title><body style="font-family:system-ui,sans-serif;max-width:420px;margin:15vh auto;padding:0 20px;color:#111">${body}</body>`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+// Upstage Systems colors (src/upstage.css). No web fonts here: the names fall back to the system face.
+const PAGE_STYLE = 'html{background:#0B0E11;color-scheme:dark}body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;max-width:420px;margin:15vh auto;padding:0 20px;color:#EDEFF2;line-height:1.5}h1{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.02em}p{color:#8A94A3}button{font:inherit;font-weight:500;background:#E8A33D;color:#0B0E11;border:0;border-radius:4px;cursor:pointer}button:focus-visible{outline:2px solid #E8A33D;outline-offset:2px}';
+const page = (status, body) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B0E11"><title>TechDesk · Upstage Systems</title><style>${PAGE_STYLE}</style><body>${body}</body>`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 
 export async function handleReminders(req, env) {
   const { supabaseUrl, serviceKey, fetchImpl, nowMs, appUrl, sendMail, sleep } = env;
@@ -66,12 +68,12 @@ export async function handleReminders(req, env) {
     const token = unsub[1];
     if (req.method === 'GET') {
       if (!TOKEN.test(token)) return page(404, '<p>This link is not valid.</p>');
-      return page(200, `<h1 style="font-size:20px">Stop Tech Desk reminder emails?</h1><p>You will stop getting every Tech Desk reminder email: the evening-before, open-position, changed-call and short-staffed emails. You can turn them back on any time on the Me tab in Tech Desk.</p><form method="post"><button style="font-size:16px;padding:10px 16px">Stop all reminder emails</button></form>`);
+      return page(200, `<h1 style="font-size:20px">Stop TechDesk reminder emails?</h1><p>You will stop getting every TechDesk reminder email: the evening-before, open-position, changed-call and short-staffed emails. You can turn them back on any time on the Me tab in TechDesk.</p><form method="post"><button style="font-size:16px;padding:10px 16px">Stop all reminder emails</button></form>`);
     }
     if (req.method === 'POST') {
       try {
         const ok = TOKEN.test(token) && (await rpc('unsubscribe_notifications', { token }));
-        return ok ? page(200, '<h1 style="font-size:20px">Done</h1><p>You will not get any more reminder emails. You can turn them back on any time on the Me tab in Tech Desk.</p>') : page(404, '<p>This link is not valid.</p>');
+        return ok ? page(200, '<h1 style="font-size:20px">Done</h1><p>You will not get any more reminder emails. You can turn them back on any time on the Me tab in TechDesk.</p>') : page(404, '<p>This link is not valid.</p>');
       } catch (e) {
         console.error('unsubscribe failed:', e && e.message);
         return page(500, '<p>Something went wrong. Please try again in a minute.</p>');

@@ -147,7 +147,7 @@ function eventForEntry({ show, entry, tz, roles, location, url }) {
     `Show: ${show.title}`,
     roles && roles.length ? `Your position${roles.length === 1 ? "" : "s"}: ${roles.join(", ")}` : "",
     entry.notes ? `Notes: ${entry.notes}` : "",
-    url ? `Open in Tech Desk: ${url}` : ""
+    url ? `Open in TechDesk: ${url}` : ""
   ].filter(Boolean).join("\n");
   const base = { uid: `${show.id}-${entry.id}@${UID_DOMAIN}`, summary, description, location: location || entry.location || "" };
   const win = entryWindow(entry);
@@ -160,10 +160,10 @@ function buildCalendar({ name, events, nowMs }) {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Upstage Systems//Tech Desk//EN",
+    "PRODID:-//Upstage Systems//TechDesk//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    `X-WR-CALNAME:${escapeText(name || "Tech Desk")}`
+    `X-WR-CALNAME:${escapeText(name || "TechDesk")}`
   ];
   (events || []).filter(Boolean).forEach((ev) => {
     lines.push("BEGIN:VEVENT", `UID:${ev.uid}`, `DTSTAMP:${utcStamp(nowMs)}`);
@@ -242,7 +242,7 @@ function buildFeed({ shows, items, people, settings, nowMs, appUrl, name }) {
     if (ev) events.push({ ev, date: entry.date, time: entry.time || "" });
   });
   events.sort((a, b) => (a.date + (a.time || "00:00")).localeCompare(b.date + (b.time || "00:00")) || a.ev.uid.localeCompare(b.ev.uid));
-  return buildCalendar({ name: name || "Tech Desk calls", events: events.map((e) => e.ev), nowMs });
+  return buildCalendar({ name: name || "TechDesk calls", events: events.map((e) => e.ev), nowMs });
 }
 
 // src/feedHandler.js
@@ -282,7 +282,7 @@ async function handleCalendar(req, { supabaseUrl, serviceKey, fetchImpl, nowMs, 
       getAll(`show_items?org_id=eq.${org}&module=eq.schedule&select=id,show_id,data`),
       get(`org_settings?org_id=eq.${org}&select=timezone,venues&limit=1`)
     ]);
-    const body = buildFeed({ shows, items, people, settings: settingsRows[0] || {}, nowMs, appUrl, name: "Tech Desk calls" });
+    const body = buildFeed({ shows, items, people, settings: settingsRows[0] || {}, nowMs, appUrl, name: "TechDesk calls" });
     return new Response(req.method === "HEAD" ? null : body, {
       status: 200,
       headers: {

@@ -123,7 +123,7 @@ export function eventForEntry({ show, entry, tz, roles, location, url }) {
     `Show: ${show.title}`,
     roles && roles.length ? `Your position${roles.length === 1 ? '' : 's'}: ${roles.join(', ')}` : '',
     entry.notes ? `Notes: ${entry.notes}` : '',
-    url ? `Open in Tech Desk: ${url}` : '',
+    url ? `Open in TechDesk: ${url}` : '',
   ].filter(Boolean).join('\n');
   const base = { uid: `${show.id}-${entry.id}@${UID_DOMAIN}`, summary, description, location: location || entry.location || '' };
 
@@ -141,10 +141,10 @@ export function buildCalendar({ name, events, nowMs }) {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Upstage Systems//Tech Desk//EN',
+    'PRODID:-//Upstage Systems//TechDesk//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    `X-WR-CALNAME:${escapeText(name || 'Tech Desk')}`,
+    `X-WR-CALNAME:${escapeText(name || 'TechDesk')}`,
   ];
   (events || []).filter(Boolean).forEach((ev) => {
     lines.push('BEGIN:VEVENT', `UID:${ev.uid}`, `DTSTAMP:${utcStamp(nowMs)}`);

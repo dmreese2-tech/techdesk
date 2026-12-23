@@ -1,4 +1,4 @@
-# Tech Desk Dashboard — project knowledge
+# TechDesk — project knowledge
 
 **Upload this to the Claude project knowledge.** It replaces the picture in the
 project's current `memory.md`, which is stale: that file still names the
@@ -12,7 +12,7 @@ Last updated: August 2026.
 
 ## What this is
 
-**Tech Desk Dashboard** — a production-management app for a working theatre
+**TechDesk** — a production-management app for a working theater
 company (InterACT), built and used professionally, not a demo. It manages shows,
 rosters (crew / cast / staff / musicians) with per-show assignments, scheduling,
 acts and scenes, choreography and blocking, costumes, props, callboard, audio

@@ -94,7 +94,7 @@ t('event: no time -> all-day; no date -> nothing', () => {
 });
 t('event: roles and link appear in the description, in order', () => {
   const ev = eventForEntry({ show, entry: entry({ notes: 'Bring gloves' }), tz: NY, roles: ['Deck', 'Fly'], url: 'https://apps.upstage.systems/techdesk/' });
-  assert.equal(ev.description, 'Show: 1776\nYour positions: Deck, Fly\nNotes: Bring gloves\nOpen in Tech Desk: https://apps.upstage.systems/techdesk/');
+  assert.equal(ev.description, 'Show: 1776\nYour positions: Deck, Fly\nNotes: Bring gloves\nOpen in TechDesk: https://apps.upstage.systems/techdesk/');
   assert.ok(eventForEntry({ show, entry: entry(), tz: NY, roles: ['Deck'] }).description.includes('Your position: Deck'));
 });
 t('event: missing label falls back to "Call"', () => assert.equal(eventForEntry({ show, entry: entry({ label: '' }), tz: NY }).summary, 'Call — 1776'));
@@ -121,7 +121,7 @@ t('calendar: commas and semicolons in text are escaped, and no raw line exceeds 
 t('calendar: no events is still a valid, empty calendar; null events are skipped', () => {
   const out = buildCalendar({ events: [null, undefined], nowMs: NOW });
   assert.ok(out.includes('BEGIN:VCALENDAR') && !out.includes('BEGIN:VEVENT'));
-  assert.ok(out.includes('X-WR-CALNAME:Tech Desk'));
+  assert.ok(out.includes('X-WR-CALNAME:TechDesk'));
 });
 
 import { icsFilename, COMMON_TIMEZONES, nowInZone } from '../src/ics.js';

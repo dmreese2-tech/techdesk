@@ -80,7 +80,7 @@ const HELP_SECTIONS = [
   },
   {
     heading: 'On a phone',
-    body: 'The menu collapses behind the button next to the section title. On a desktop you can shrink it to icons with the arrow beside the Tech Desk wordmark.',
+    body: 'The menu collapses behind the button next to the section title. On a desktop you can shrink it to icons with the arrow beside the TechDesk wordmark.',
   },
 ];
 
@@ -107,7 +107,7 @@ export function TopBar({ orgId, section, orgLogo, viewingAs = false, onViewAs })
 
   // Prefill what we already know, so a reply doesn't start with "which show?"
   const feedbackHref = `mailto:${FEEDBACK_TO}?subject=${encodeURIComponent(
-    `Tech Desk feedback${orgName ? ` — ${orgName}` : ''}`
+    `TechDesk feedback${orgName ? ` — ${orgName}` : ''}`
   )}&body=${encodeURIComponent(
     `\n\n---\nCompany: ${orgName || orgId || 'unknown'}\nSection: ${section || 'unknown'}\nPage: ${typeof window !== 'undefined' ? window.location.href : ''}\n`
   )}`;
@@ -135,12 +135,12 @@ export function TopBar({ orgId, section, orgLogo, viewingAs = false, onViewAs })
             height={24}
             style={{ width: 29, height: 24, flexShrink: 0, display: 'block' }}
           />
-          <span className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.08em', whiteSpace: 'nowrap' }}>Tech Desk</span>
+          <span className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.08em', whiteSpace: 'nowrap' }}>TechDesk</span>
           {(orgName || orgLogo) && (
             <>
               <span style={{ color: COLOR.line }}>|</span>
               {/* The company's own mark, if they've uploaded one. It sits beside
-                  the app mark rather than replacing it — this is Tech Desk, run
+                  the app mark rather than replacing it — this is TechDesk, run
                   by them, and the bar should say both. */}
               {orgLogo && (
                 <img
@@ -164,7 +164,7 @@ export function TopBar({ orgId, section, orgLogo, viewingAs = false, onViewAs })
             </button>
           )}
           {!install.standalone && (
-            <button onClick={() => setHelp(true)} className="td-focusable" style={{ ...linkStyle, color: COLOR.amber }} title="Put Tech Desk on your home screen">
+            <button onClick={() => setHelp(true)} className="td-focusable" style={{ ...linkStyle, color: COLOR.amber }} title="Put TechDesk on your home screen">
               <Download size={14} />
               <span>Install</span>
             </button>

@@ -3,7 +3,7 @@ import { Download } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { installGuide, useInstall } from './pwa.js';
 
-// One place that says how to put Tech Desk on this device. A one-tap button
+// One place that says how to put TechDesk on this device. A one-tap button
 // when the browser offers it, and numbered steps for the device in the
 // person's hand either way: Safari never offers a button, and Chrome only does
 // when it feels like it.
@@ -26,7 +26,7 @@ export default function InstallGuide({ compact = false }) {
           onClick={install.prompt}
           style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 48, padding: '0 16px', marginBottom: 10, background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: "'Inter', sans-serif" }}
         >
-          <Download size={15} aria-hidden /> Install Tech Desk
+          <Download size={15} aria-hidden /> Install TechDesk
         </button>
       )}
       <div className="td-body" style={{ fontSize: compact ? 12.5 : 13, color: COLOR.textPrimary, marginBottom: 6 }}>{guide.title}</div>

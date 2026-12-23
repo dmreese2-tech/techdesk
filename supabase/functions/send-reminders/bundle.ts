@@ -311,10 +311,10 @@ function footer({ appUrl, unsubscribeUrl }) {
   return {
     text: `
 \u2014
-Open Tech Desk: ${appUrl}
+Open TechDesk: ${appUrl}
 Choose which emails you get (Me tab), or stop them all: ${unsubscribeUrl}
 `,
-    html: `<p style="color:#6b7280;font-size:12px;margin-top:24px">Open <a href="${esc(appUrl)}">Tech Desk</a>. Choose which emails you get on the Me tab, or <a href="${esc(unsubscribeUrl)}">stop them all</a>.</p>`
+    html: `<p style="color:#6b7280;font-size:12px;margin-top:24px">Open <a href="${esc(appUrl)}">TechDesk</a>. Choose which emails you get on the Me tab, or <a href="${esc(unsubscribeUrl)}">stop them all</a>.</p>`
   };
 }
 function eveningMessage({ name, items, appUrl, unsubscribeUrl, dateStr }) {
@@ -353,7 +353,7 @@ These calls in the next two weeks still need people, and none of them clashes wi
 
 Sign up in the app: ${appUrl}
 ` + f.text;
-  const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;color:#111"><p>${esc(hi)}</p><p>These calls in the next two weeks still need people, and none of them clashes with the availability you gave us:</p><ul style="padding-left:18px">` + items.map((i) => `<li style="margin-bottom:10px"><strong>${esc(whenText(i.entry))}</strong> \u2014 ${esc(i.label)} (${esc(i.show.title)})<br>Open: ${esc(i.roles.join(", "))}${i.place ? `<br>Where: ${esc(i.place)}` : ""}</li>`).join("") + `</ul><p><a href="${esc(appUrl)}">Sign up in Tech Desk</a></p>${f.html}</div>`;
+  const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;color:#111"><p>${esc(hi)}</p><p>These calls in the next two weeks still need people, and none of them clashes with the availability you gave us:</p><ul style="padding-left:18px">` + items.map((i) => `<li style="margin-bottom:10px"><strong>${esc(whenText(i.entry))}</strong> \u2014 ${esc(i.label)} (${esc(i.show.title)})<br>Open: ${esc(i.roles.join(", "))}${i.place ? `<br>Where: ${esc(i.place)}` : ""}</li>`).join("") + `</ul><p><a href="${esc(appUrl)}">Sign up in TechDesk</a></p>${f.html}</div>`;
   return { subject, text: text2, html };
 }
 function computeReminders({ nowMs, settings, shows, items, people, availability, accounts, sent, appUrl, unsubscribeUrl }) {
@@ -488,7 +488,7 @@ ${items.length > 1 ? "Some calls you are on have changed:" : "A call you are on 
 
 See your schedule: ${appUrl}
 ` + f.text;
-  const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;color:#111"><p>${esc(hi)}</p><p>${items.length > 1 ? "Some calls you are on have changed:" : "A call you are on has changed:"}</p><ul style="padding-left:18px">` + items.map((i) => i.type === "cancelled" ? `<li style="margin-bottom:10px"><strong>${esc(head(i))}</strong><br>Was: <s>${esc(whenLine(i.before, venues))}</s></li>` : `<li style="margin-bottom:10px"><strong>${esc(head(i))}</strong><br>Now: ${esc(whenLine(i.after, venues))}<br>Was: <s>${esc(whenLine(i.before, venues))}</s></li>`).join("") + `</ul><p><a href="${esc(appUrl)}">Open Tech Desk</a></p>${f.html}</div>`;
+  const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;color:#111"><p>${esc(hi)}</p><p>${items.length > 1 ? "Some calls you are on have changed:" : "A call you are on has changed:"}</p><ul style="padding-left:18px">` + items.map((i) => i.type === "cancelled" ? `<li style="margin-bottom:10px"><strong>${esc(head(i))}</strong><br>Was: <s>${esc(whenLine(i.before, venues))}</s></li>` : `<li style="margin-bottom:10px"><strong>${esc(head(i))}</strong><br>Now: ${esc(whenLine(i.after, venues))}<br>Was: <s>${esc(whenLine(i.before, venues))}</s></li>`).join("") + `</ul><p><a href="${esc(appUrl)}">Open TechDesk</a></p>${f.html}</div>`;
   return { subject, text: text2, html };
 }
 function shortStaffedMessage({ items, appUrl, unsubscribeUrl }) {
@@ -504,7 +504,7 @@ function shortStaffedMessage({ items, appUrl, unsubscribeUrl }) {
 
 Open the schedule: ${appUrl}
 ` + f.text;
-  const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;color:#111"><p>These calls in the next ${SHORT_STAFFED_DAYS} days still have open positions:</p><ul style="padding-left:18px">` + items.map((i) => `<li style="margin-bottom:10px"><strong>${esc(line(i))}</strong><br>Open: ${esc(i.roles.join(", "))}${i.place ? `<br>Where: ${esc(i.place)}` : ""}</li>`).join("") + `</ul><p><a href="${esc(appUrl)}">Open Tech Desk</a></p>${f.html}</div>`;
+  const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;color:#111"><p>These calls in the next ${SHORT_STAFFED_DAYS} days still have open positions:</p><ul style="padding-left:18px">` + items.map((i) => `<li style="margin-bottom:10px"><strong>${esc(line(i))}</strong><br>Open: ${esc(i.roles.join(", "))}${i.place ? `<br>Where: ${esc(i.place)}` : ""}</li>`).join("") + `</ul><p><a href="${esc(appUrl)}">Open TechDesk</a></p>${f.html}</div>`;
   return { subject, text: text2, html };
 }
 function computeChanges({ nowMs, settings, diff, people, accounts, sent, appUrl, unsubscribeUrl }) {
@@ -593,7 +593,8 @@ function computeShortStaffed({ nowMs, settings, shows, items, admins, sent, appU
 var TOKEN = /^[0-9a-f]{64}$/;
 var PAGE = 1e3;
 var text = (status, body, extra = {}) => new Response(body, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", ...extra } });
-var page = (status, body) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tech Desk</title><body style="font-family:system-ui,sans-serif;max-width:420px;margin:15vh auto;padding:0 20px;color:#111">${body}</body>`, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+var PAGE_STYLE = 'html{background:#0B0E11;color-scheme:dark}body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;max-width:420px;margin:15vh auto;padding:0 20px;color:#EDEFF2;line-height:1.5}h1{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.02em}p{color:#8A94A3}button{font:inherit;font-weight:500;background:#E8A33D;color:#0B0E11;border:0;border-radius:4px;cursor:pointer}button:focus-visible{outline:2px solid #E8A33D;outline-offset:2px}';
+var page = (status, body) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B0E11"><title>TechDesk \xB7 Upstage Systems</title><style>${PAGE_STYLE}</style><body>${body}</body>`, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 async function handleReminders(req, env) {
   const { supabaseUrl, serviceKey, fetchImpl, nowMs, appUrl, sendMail: sendMail2, sleep } = env;
   const path = new URL(req.url).pathname;
@@ -626,12 +627,12 @@ async function handleReminders(req, env) {
     const token = unsub[1];
     if (req.method === "GET") {
       if (!TOKEN.test(token)) return page(404, "<p>This link is not valid.</p>");
-      return page(200, `<h1 style="font-size:20px">Stop Tech Desk reminder emails?</h1><p>You will stop getting every Tech Desk reminder email: the evening-before, open-position, changed-call and short-staffed emails. You can turn them back on any time on the Me tab in Tech Desk.</p><form method="post"><button style="font-size:16px;padding:10px 16px">Stop all reminder emails</button></form>`);
+      return page(200, `<h1 style="font-size:20px">Stop TechDesk reminder emails?</h1><p>You will stop getting every TechDesk reminder email: the evening-before, open-position, changed-call and short-staffed emails. You can turn them back on any time on the Me tab in TechDesk.</p><form method="post"><button style="font-size:16px;padding:10px 16px">Stop all reminder emails</button></form>`);
     }
     if (req.method === "POST") {
       try {
         const ok = TOKEN.test(token) && await rpc("unsubscribe_notifications", { token });
-        return ok ? page(200, '<h1 style="font-size:20px">Done</h1><p>You will not get any more reminder emails. You can turn them back on any time on the Me tab in Tech Desk.</p>') : page(404, "<p>This link is not valid.</p>");
+        return ok ? page(200, '<h1 style="font-size:20px">Done</h1><p>You will not get any more reminder emails. You can turn them back on any time on the Me tab in TechDesk.</p>') : page(404, "<p>This link is not valid.</p>");
       } catch (e) {
         console.error("unsubscribe failed:", e && e.message);
         return page(500, "<p>Something went wrong. Please try again in a minute.</p>");
@@ -783,7 +784,7 @@ async function handleReminders(req, env) {
 }
 
 // supabase/functions/send-reminders/index.ts
-var FROM = Deno.env.get("REMINDER_FROM") || "Tech Desk <techdesk@upstage.systems>";
+var FROM = Deno.env.get("REMINDER_FROM") || "TechDesk <techdesk@upstage.systems>";
 async function sendMail({ to, subject, text: text2, html, headers }) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",

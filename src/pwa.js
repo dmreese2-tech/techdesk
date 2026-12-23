@@ -153,7 +153,7 @@ export function installGuide({ ua = '', touch = 0, standalone = false } = {}) {
         notSafari ? 'Easiest in Safari: open this page in Safari. (Other browsers can do it too if they show a Share button with “Add to Home Screen”.)' : 'Stay in Safari.',
         'Tap the Share button, the square with an arrow pointing up. On iPhone it is at the bottom of the screen; on iPad it is at the top.',
         'Scroll down in the sheet and tap “Add to Home Screen”.',
-        'Tap “Add”. Tech Desk is now an icon on your home screen. Open it from there.',
+        'Tap “Add”. TechDesk is now an icon on your home screen. Open it from there.',
       ],
     };
   }
@@ -165,7 +165,7 @@ export function installGuide({ ua = '', touch = 0, standalone = false } = {}) {
         'Use Chrome. In other browsers, look for “Add to Home screen” in the menu.',
         'Tap the ⋮ menu at the top right of Chrome.',
         'Tap “Install app”. If you only see “Add to Home screen”, tap that and then “Install”.',
-        'Tech Desk is now an icon on your home screen. Open it from there.',
+        'TechDesk is now an icon on your home screen. Open it from there.',
       ],
     };
   }
@@ -174,7 +174,7 @@ export function installGuide({ ua = '', touch = 0, standalone = false } = {}) {
     title: 'Install on this computer',
     steps: [
       'In Chrome or Edge, look for the install icon at the right end of the address bar (a monitor with a down arrow), and click it.',
-      'Or open the browser menu and choose “Install Tech Desk” or “Save and share → Install page as app”.',
+      'Or open the browser menu and choose “Install TechDesk” or “Save and share → Install page as app”.',
       'On a phone, open this same page in the phone’s browser and these steps will change to match it.',
     ],
   };

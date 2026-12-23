@@ -60,7 +60,7 @@ export async function handleCalendar(req, { supabaseUrl, serviceKey, fetchImpl, 
       get(`org_settings?org_id=eq.${org}&select=timezone,venues&limit=1`),
     ]);
 
-    const body = buildFeed({ shows, items, people, settings: settingsRows[0] || {}, nowMs, appUrl, name: 'Tech Desk calls' });
+    const body = buildFeed({ shows, items, people, settings: settingsRows[0] || {}, nowMs, appUrl, name: 'TechDesk calls' });
     return new Response(req.method === 'HEAD' ? null : body, {
       status: 200,
       headers: {

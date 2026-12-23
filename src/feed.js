@@ -88,7 +88,7 @@ export function buildFeed({ shows, items, people, settings, nowMs, appUrl, name 
   });
 
   events.sort((a, b) => (a.date + (a.time || '00:00')).localeCompare(b.date + (b.time || '00:00')) || a.ev.uid.localeCompare(b.ev.uid));
-  return buildCalendar({ name: name || 'Tech Desk calls', events: events.map((e) => e.ev), nowMs });
+  return buildCalendar({ name: name || 'TechDesk calls', events: events.map((e) => e.ev), nowMs });
 }
 
 // The two spellings of one link. https is what you paste into Google Calendar
