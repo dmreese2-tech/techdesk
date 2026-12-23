@@ -1,6 +1,6 @@
 -- Company timezone.
 --
--- Schedule times in Tech Desk are wall-clock: "6:00 PM" on a date, with no zone
+-- Schedule times in TechDesk are wall-clock: "6:00 PM" on a date, with no zone
 -- attached. That is fine on a screen in the theater, and not enough for
 -- anything that leaves the app. A calendar file needs a real instant, and
 -- "reminder at 5 pm the evening before" needs to know whose 5 pm. So the

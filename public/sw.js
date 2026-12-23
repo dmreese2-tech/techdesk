@@ -16,7 +16,7 @@
  *
  * Bump VERSION to drop every cache.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `td-shell-${VERSION}`;
 const ASSETS = `td-assets-${VERSION}`;
 const MAX_ASSETS = 80;

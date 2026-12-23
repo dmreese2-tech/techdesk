@@ -34,7 +34,7 @@ export function NoProductions({ personName, orgName, onSignOut }) {
     >
       {FONTS}
       <div style={{ maxWidth: 460, textAlign: 'center' }}>
-        <img src={techdeskMark} alt="" width={44} height={36} style={{ display: 'block', margin: '0 auto 22px', opacity: 0.9 }} />
+        <img src={techdeskMark} alt="" width={38} height={36} style={{ display: 'block', margin: '0 auto 22px', opacity: 0.9 }} />
         <div
           style={{
             display: 'inline-flex',

@@ -131,9 +131,9 @@ export function TopBar({ orgId, section, orgLogo, viewingAs = false, onViewAs })
           <img
             src={appMark}
             alt=""
-            width={29}
+            width={25}
             height={24}
-            style={{ width: 29, height: 24, flexShrink: 0, display: 'block' }}
+            style={{ width: 25, height: 24, flexShrink: 0, display: 'block' }}
           />
           <span className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.08em', whiteSpace: 'nowrap' }}>TechDesk</span>
           {(orgName || orgLogo) && (

@@ -2,7 +2,7 @@
 --
 -- Until now the org_members insert policy was `with check (user_id = auth.uid())`.
 -- It checked that you were adding *yourself* and nothing else — never whether
--- you had been invited. Any signed-in Tech Desk user who learned a company's
+-- you had been invited. Any signed-in TechDesk user who learned a company's
 -- UUID could add themselves to it, and `tier` defaults to 'staff', which under
 -- Phase 6 reads the whole company: every schedule, script and phone number.
 --

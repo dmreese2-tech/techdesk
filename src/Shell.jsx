@@ -961,7 +961,7 @@ export function Sidebar({ active, setActive, shows, currentShowId, setCurrentSho
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: collapsed && !isNarrow ? 'center' : 'space-between', padding: '0 6px 16px', gap: 6 }}>
         {(!collapsed || isNarrow) && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px' }}>
-            <img src={techdeskMark} alt="" width={24} height={20} style={{ display: 'block', flexShrink: 0 }} />
+            <img src={techdeskMark} alt="" width={21} height={20} style={{ display: 'block', flexShrink: 0 }} />
             <div className="td-display" style={{ color: COLOR.textPrimary, fontSize: 16, letterSpacing: '0.08em' }}>
               TechDesk
             </div>

@@ -1,5 +1,5 @@
 -- =============================================================================
--- Tech Desk Dashboard — Supabase schema
+-- TechDesk — Supabase schema
 -- =============================================================================
 -- Multi-tenant by "org" (one theater company / venue). Every data table has
 -- an org_id, and row-level security means a signed-in user can only ever

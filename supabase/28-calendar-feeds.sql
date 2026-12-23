@@ -1,6 +1,6 @@
 -- Calendar feed links.
 --
--- A person subscribes their phone's calendar to their own Tech Desk calls. A
+-- A person subscribes their phone's calendar to their own TechDesk calls. A
 -- calendar app cannot sign in, so the link carries a secret: anyone holding
 -- it can read that person's calls, which is why it is a long random token,
 -- shown only to its owner, and replaceable in one tap.

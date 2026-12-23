@@ -235,7 +235,7 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
       {FONTS}
       <div style={{ width: '100%', maxWidth: 360 }}>
         <div style={{ textAlign: 'center', marginBottom: 18 }}>
-          <img src={techdeskMark} alt="" width={52} height={43} style={{ display: 'block', margin: '0 auto 10px' }} />
+          <img src={techdeskMark} alt="" width={45} height={43} style={{ display: 'block', margin: '0 auto 10px' }} />
           <div className="td-display" style={{ fontSize: 18, color: COLOR.textPrimary, letterSpacing: '0.08em' }}>TechDesk</div>
         </div>
         {children}
