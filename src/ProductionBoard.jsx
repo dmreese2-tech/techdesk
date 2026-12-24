@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pencil, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { PHASES, PHASE_LABELS, STATUS_META, daysUntil, formatShortDate, nextMilestone, venueNames } from './shared.jsx';
+import { pastOpeningLabel } from './boardWords.js';
 
 // PRODUCTION BOARD — the dashboard cards, the add and edit production forms,
 // and the Get started checklist.
@@ -129,7 +130,7 @@ export function ShowCard({ show, isCurrent, onSetCurrent, onEdit }) {
             {dtOpen > 0 ? dtOpen : dtOpen === 0 ? 'OPENS' : '—'}
           </div>
           <div className="td-mono" style={{ fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>
-            {dtOpen > 0 ? 'DAYS TO OPEN' : dtOpen === 0 ? 'TONIGHT' : 'CLOSED'}
+            {dtOpen > 0 ? 'DAYS TO OPEN' : dtOpen === 0 ? 'TONIGHT' : pastOpeningLabel(show.status)}
           </div>
         </div>
       </div>
