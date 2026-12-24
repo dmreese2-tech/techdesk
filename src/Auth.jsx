@@ -349,7 +349,7 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
           </form>
         ) : (
           <form onSubmit={handleJoinOrg} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ color: COLOR.textSubtle, fontSize: 12 }}>Ask your TD or another admin for your company's ID (Settings → Company) and paste it here.</div>
+            <div style={{ color: COLOR.textSubtle, fontSize: 12 }}>Ask your TD or another admin for your company’s invite code (Settings → Company) and enter it here.</div>
             <input required placeholder="Invite code, e.g. K4TM-9QXB" value={joinOrgId} onChange={(e) => setJoinOrgId(e.target.value)} style={inputStyle} />
             <button type="submit" disabled={busy} style={{ ...buttonStyle, opacity: busy ? 0.6 : 1 }}>{busy ? 'Joining…' : 'Join company'}</button>
           </form>
