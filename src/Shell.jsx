@@ -307,6 +307,9 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
                   {c.email} says they are <strong>{c.person_name}</strong>
                   <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }}> {String(c.person_kind || '').toUpperCase()}</span>
                 </span>
+                {c.user_id === me && !iAmAdmin ? (
+                  <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }}>YOUR OWN CLAIM: AN ADMIN CONFIRMS IT</span>
+                ) : (
                 <button
                   className="td-focusable"
                   disabled={busyId === c.id}
@@ -315,6 +318,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
                 >
                   Confirm
                 </button>
+                )}
                 <button
                   className="td-focusable"
                   disabled={busyId === c.id}
@@ -537,7 +541,9 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
 
                     <td style={{ ...cell, textAlign: 'right' }}>
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                        {canManage && !m.person_id && (
+                        {/* Linking your own account would let you pick your own position,
+                            so the database leaves that to an admin (35-roster-guard.sql). */}
+                        {canManage && !m.person_id && (iAmAdmin || !isMe) && (
                           <select
                             className="td-focusable"
                             value=""
