@@ -45,7 +45,7 @@ export default function OfflineCalls({ snapshot, reason, onRetry }) {
               const when = whenLabel(c.date, TODAY_STR);
               return (
                 <li key={`${c.date}${c.time}${i}`} style={{ background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4, padding: '12px 14px' }}>
-                  <div className="td-mono" style={{ fontSize: 11, color: COLOR.amber, letterSpacing: '0.06em', marginBottom: 4 }}>
+                  <div className="td-mono" style={{ fontSize: 12, color: COLOR.amber, letterSpacing: '0.06em', marginBottom: 4 }}>
                     {formatShortDate(c.date).toUpperCase()}{when ? ` · ${when.toUpperCase()}` : ''}
                   </div>
                   <div className="td-display" style={{ fontSize: 17, color: COLOR.textPrimary, letterSpacing: '0.02em' }}>{c.label || 'Call'}</div>

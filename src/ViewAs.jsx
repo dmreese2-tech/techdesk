@@ -71,7 +71,7 @@ export function ViewAsPicker({ orgId, onPick, onClose }) {
               style={{ textAlign: 'left', background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4, padding: '10px 12px', cursor: 'pointer', minHeight: 44 }}
             >
               <div className="td-body" style={{ fontSize: 14, color: COLOR.textPrimary }}>{r.primary}</div>
-              <div className="td-mono" style={{ fontSize: 10.5, color: r.linked ? COLOR.textSubtle : COLOR.amber, marginTop: 2 }}>{r.secondary}</div>
+              <div className="td-mono" style={{ fontSize: 12, color: r.linked ? COLOR.textSubtle : COLOR.amber, marginTop: 2 }}>{r.secondary}</div>
             </button>
           ))}
         </div>

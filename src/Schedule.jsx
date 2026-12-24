@@ -317,7 +317,7 @@ const inputStyle = {
   fontSize: 13,
   width: '100%',
 };
-const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
 function Field({ label, children }) {
   return (
@@ -378,15 +378,15 @@ function PlacePicker({ venues, value, onChange }) {
         {value && !chosen && <option value={value}>{value} (not in Settings)</option>}
       </select>
       {chosen && hasAddress(chosen) && (
-        <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, marginTop: 5 }}>{venueAddressLine(chosen)}</div>
+        <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 5 }}>{venueAddressLine(chosen)}</div>
       )}
       {value && !chosen && (
-        <div className="td-body" style={{ fontSize: 11, color: COLOR.amber, marginTop: 5 }}>
+        <div className="td-body" style={{ fontSize: 12, color: COLOR.amber, marginTop: 5 }}>
           Not one of the company's places — add it in Settings → Places to give it an address.
         </div>
       )}
       {places.length === 0 && (
-        <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, marginTop: 5 }}>
+        <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 5 }}>
           No places set up yet. Settings → Places.
         </div>
       )}
@@ -422,19 +422,19 @@ function PlaceLine({ venues, name }) {
   return (
     <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
       <MapPin size={11} color={COLOR.blueprint} strokeWidth={1.75} style={{ position: 'relative', top: 1, flexShrink: 0 }} />
-      <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.blueprint, letterSpacing: '0.04em' }}>{name.toUpperCase()}</span>
+      <span className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, letterSpacing: '0.04em' }}>{name.toUpperCase()}</span>
       {venue && hasAddress(venue) && (
         <>
-          <span className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle }}>{venueAddressLine(venue)}</span>
+          <span className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle }}>{venueAddressLine(venue)}</span>
           {url && (
-            <a href={url} target="_blank" rel="noreferrer" className="td-focusable" style={{ fontSize: 11, color: COLOR.blueprint, fontFamily: "'Inter', sans-serif" }}>
+            <a href={url} target="_blank" rel="noreferrer" className="td-focusable" style={{ fontSize: 12, color: COLOR.blueprint, fontFamily: "'Inter', sans-serif" }}>
               Directions
             </a>
           )}
         </>
       )}
       {venue && venue.notes && (
-        <span className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, fontStyle: 'italic' }}>{venue.notes}</span>
+        <span className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, fontStyle: 'italic' }}>{venue.notes}</span>
       )}
     </div>
   );
@@ -472,7 +472,7 @@ function CoverageBar({ entry, slot }) {
       </div>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
         {segments.map((seg, i) => (
-          <span key={i} className="td-mono" style={{ fontSize: 9, color: seg.have < seg.need ? COLOR.amber : COLOR.textFaint }}>
+          <span key={i} className="td-mono" style={{ fontSize: 12, color: seg.have < seg.need ? COLOR.amber : COLOR.textFaint }}>
             {formatTime12h(fromMinutes(seg.from))}–{formatTime12h(fromMinutes(seg.to))} {seg.have}/{seg.need}
           </span>
         ))}
@@ -503,7 +503,7 @@ export function CalledPicker({ rosters, show, called, onToggle }) {
           <div key={col.type}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 6 }}>
               <Icon size={12} color={COLOR.textFaint} strokeWidth={1.75} />
-              <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.04em' }}>
+              <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.04em' }}>
                 {col.label.toUpperCase()} — {(called[col.type] || []).length}
               </span>
             </div>
@@ -512,11 +512,11 @@ export function CalledPicker({ rosters, show, called, onToggle }) {
                 people.map((p) => (
                   <label key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '3px 0', cursor: 'pointer' }}>
                     <input type="checkbox" checked={(called[col.type] || []).includes(p.id)} onChange={() => onToggle(col.type, p.id)} />
-                    <span className="td-body" style={{ fontSize: 11.5, color: COLOR.textMuted }}>{p.name}</span>
+                    <span className="td-body" style={{ fontSize: 12, color: COLOR.textMuted }}>{p.name}</span>
                   </label>
                 ))
               ) : (
-                <span className="td-body" style={{ fontSize: 10.5, color: COLOR.textSubtle }}>No one assigned yet</span>
+                <span className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle }}>No one assigned yet</span>
               )}
             </div>
           </div>
@@ -579,7 +579,7 @@ function SlotEditor({ entry, rosters, show, slots, setSlots, slotOptions, label 
             <button
               onClick={() => setSlots(suggested)}
               className="td-focusable"
-              style={{ background: 'transparent', color: COLOR.amber, border: `1px solid ${COLOR.amber}`, borderRadius: 3, padding: '5px 10px', fontSize: 11, cursor: 'pointer' }}
+              style={{ background: 'transparent', color: COLOR.amber, border: `1px solid ${COLOR.amber}`, borderRadius: 3, padding: '5px 10px', fontSize: 12, cursor: 'pointer' }}
             >
               Use the usual {label} crew
             </button>
@@ -587,7 +587,7 @@ function SlotEditor({ entry, rosters, show, slots, setSlots, slotOptions, label 
           <button
             onClick={addSlot}
             className="td-focusable"
-            style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '5px 10px', fontSize: 11, cursor: 'pointer' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '5px 10px', fontSize: 12, cursor: 'pointer' }}
           >
             <Plus size={12} /> Add a position
           </button>
@@ -595,7 +595,7 @@ function SlotEditor({ entry, rosters, show, slots, setSlots, slotOptions, label 
       </div>
 
       {slots.length === 0 && (
-        <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, marginBottom: 4 }}>
+        <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginBottom: 4 }}>
           No positions yet. Ticking people under "Who is called" is enough for a rehearsal; positions are for calls
           where you need a number of bodies rather than named people.
         </div>
@@ -653,7 +653,7 @@ function SlotEditor({ entry, rosters, show, slots, setSlots, slotOptions, label 
                     onChange={(e) => update(slot.id, 'needed', e.target.value)}
                     aria-label="How many needed"
                   />
-                  <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle }}>NEEDED</span>
+                  <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>NEEDED</span>
                 </div>
                 <button onClick={() => remove(slot.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label="Remove position">
                   <X size={14} />
@@ -661,7 +661,7 @@ function SlotEditor({ entry, rosters, show, slots, setSlots, slotOptions, label 
               </div>
 
               <CoverageBar entry={entry} slot={slot} />
-              {gaps && <div className="td-mono" style={{ fontSize: 10, color: COLOR.amber }}>{gaps}</div>}
+              {gaps && <div className="td-mono" style={{ fontSize: 12, color: COLOR.amber }}>{gaps}</div>}
 
               {(slot.signups || []).length > 0 && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -677,7 +677,7 @@ function SlotEditor({ entry, rosters, show, slots, setSlots, slotOptions, label 
                       </button>
                     </div>
                   ))}
-                  <div className="td-body" style={{ fontSize: 10.5, color: COLOR.textSubtle }}>Blank times mean the whole call.</div>
+                  <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle }}>Blank times mean the whole call.</div>
                 </div>
               )}
 
@@ -822,7 +822,7 @@ export function ScheduleEntryForm({ show, rosters, venues, inventory, setInvento
       </div>
 
       {time && (
-        <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle, marginTop: 8 }}>
+        <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 8 }}>
           {formatTime12h(time)} – {endTime}
           {breaksTotal > 0 ? ` (includes ${formatDuration(breaksTotal)} of breaks)` : ''}
         </div>
@@ -830,15 +830,15 @@ export function ScheduleEntryForm({ show, rosters, venues, inventory, setInvento
 
       <label style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 12, cursor: 'pointer' }}>
         <input type="checkbox" checked={isTechWeek} onChange={(e) => setIsTechWeek(e.target.checked)} />
-        <span className="td-mono" style={{ fontSize: 11, color: isTechWeek ? COLOR.amber : COLOR.textMuted }}>Part of tech week</span>
-        <span className="td-body" style={{ fontSize: 10.5, color: COLOR.textSubtle }}>— used to catch gear double-booked across overlapping productions</span>
+        <span className="td-mono" style={{ fontSize: 12, color: isTechWeek ? COLOR.amber : COLOR.textMuted }}>Part of tech week</span>
+        <span className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle }}>— used to catch gear double-booked across overlapping productions</span>
       </label>
 
       <label style={{ display: 'flex', alignItems: 'flex-start', gap: 7, marginTop: 10, cursor: 'pointer' }}>
         <input type="checkbox" checked={openSignup} onChange={(e) => setOpenSignup(e.target.checked)} style={{ marginTop: 3 }} />
         <span>
-          <span className="td-mono" style={{ fontSize: 11, color: openSignup ? COLOR.green : COLOR.textMuted }}>Open for sign-ups</span>
-          <span className="td-body" style={{ fontSize: 10.5, color: COLOR.textSubtle, display: 'block', marginTop: 2, maxWidth: 560, lineHeight: 1.5 }}>
+          <span className="td-mono" style={{ fontSize: 12, color: openSignup ? COLOR.green : COLOR.textMuted }}>Open for sign-ups</span>
+          <span className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, display: 'block', marginTop: 2, maxWidth: 560, lineHeight: 1.5 }}>
             Anyone in the company can claim a position below, whether or not they were called, and say which stretch of
             the call they can cover. Leave this off and only the people you tick are on it.
           </span>
@@ -860,9 +860,9 @@ export function ScheduleEntryForm({ show, rosters, venues, inventory, setInvento
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {show.acts.map((act) => (
               <div key={act.id}>
-                <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.04em', marginBottom: 5 }}>{act.name.toUpperCase()}</div>
+                <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.04em', marginBottom: 5 }}>{act.name.toUpperCase()}</div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  {(act.scenes || []).length === 0 && <span className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle }}>No scenes in this act yet.</span>}
+                  {(act.scenes || []).length === 0 && <span className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle }}>No scenes in this act yet.</span>}
                   {(act.scenes || []).map((sc, i) => (
                     <button
                       key={sc.id}
@@ -875,7 +875,7 @@ export function ScheduleEntryForm({ show, rosters, venues, inventory, setInvento
                         border: `1px solid ${sceneIds.includes(sc.id) ? COLOR.amber : COLOR.line}`,
                         borderRadius: 20,
                         padding: '4px 12px',
-                        fontSize: 11.5,
+                        fontSize: 12,
                         fontFamily: "'Inter', sans-serif",
                         cursor: 'pointer',
                       }}
@@ -888,7 +888,7 @@ export function ScheduleEntryForm({ show, rosters, venues, inventory, setInvento
             ))}
           </div>
         ) : (
-          <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle }}>No scenes set up for {show.title} yet — add Acts and Scenes on the Scenes page.</div>
+          <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle }}>No scenes set up for {show.title} yet — add Acts and Scenes on the Scenes page.</div>
         )}
       </div>
 
@@ -900,7 +900,7 @@ export function ScheduleEntryForm({ show, rosters, venues, inventory, setInvento
               onClick={() => setAddingGear((v) => !v)}
               disabled={(inventory || []).length === 0}
               className="td-focusable"
-              style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '5px 10px', fontSize: 11, cursor: (inventory || []).length ? 'pointer' : 'not-allowed' }}
+              style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '5px 10px', fontSize: 12, cursor: (inventory || []).length ? 'pointer' : 'not-allowed' }}
             >
               <Plus size={12} /> Pull gear
             </button>
@@ -911,8 +911,8 @@ export function ScheduleEntryForm({ show, rosters, venues, inventory, setInvento
                 const a = (item.assignments || []).find((x) => x.entryId === entryId);
                 return (
                   <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', background: COLOR.panel, borderRadius: 3 }}>
-                    <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.amber, flex: 1 }}>{item.assetNo} — {item.name}</span>
-                    <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }}>×{(a && a.qty) || 1}</span>
+                    <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber, flex: 1 }}>{item.assetNo} — {item.name}</span>
+                    <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>×{(a && a.qty) || 1}</span>
                     <button onClick={() => removeGear(item.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label="Remove gear">
                       <X size={12} />
                     </button>
@@ -921,7 +921,7 @@ export function ScheduleEntryForm({ show, rosters, venues, inventory, setInvento
               })}
             </div>
           )}
-          {linkedGear.length === 0 && !addingGear && <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle }}>No gear pulled for this call yet.</div>}
+          {linkedGear.length === 0 && !addingGear && <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle }}>No gear pulled for this call yet.</div>}
           {addingGear && (
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
               <select className="td-focusable" value={newGearItemId} onChange={(e) => setNewGearItemId(e.target.value)} style={{ ...inputStyle, width: 'auto', flex: 1, minWidth: 180 }}>
@@ -930,8 +930,8 @@ export function ScheduleEntryForm({ show, rosters, venues, inventory, setInvento
                 ))}
               </select>
               <input className="td-focusable" type="number" min="1" value={newGearQty} onChange={(e) => setNewGearQty(e.target.value)} style={{ ...inputStyle, width: 60 }} />
-              <button onClick={addGear} className="td-focusable" style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '7px 14px', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}>Add</button>
-              <button onClick={() => setAddingGear(false)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer' }}>Cancel</button>
+              <button onClick={addGear} className="td-focusable" style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '7px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>Add</button>
+              <button onClick={() => setAddingGear(false)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 12, cursor: 'pointer' }}>Cancel</button>
             </div>
           )}
         </div>
@@ -955,7 +955,7 @@ export function ScheduleEntryForm({ show, rosters, venues, inventory, setInvento
         <button
           onClick={addBreak}
           className="td-focusable"
-          style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '6px 12px', fontSize: 11.5, fontWeight: 500, cursor: 'pointer' }}
+          style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '6px 12px', fontSize: 12, fontWeight: 500, cursor: 'pointer' }}
         >
           <Plus size={12} /> Add a break
         </button>
@@ -1009,7 +1009,7 @@ function CalledNames({ entry, rosters, show, taxonomies }) {
 
   if (live.length === 0) {
     return (
-      <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, marginTop: 8 }}>
+      <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 8 }}>
         Nobody has been ticked as called for this entry
       </div>
     );
@@ -1025,13 +1025,13 @@ function CalledNames({ entry, rosters, show, taxonomies }) {
           <div key={col.type} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
               <Icon size={11} color={COLOR.textFaint} strokeWidth={1.75} />
-              <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.04em' }}>
+              <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.04em' }}>
                 {col.label.toUpperCase()} {col.count}
               </span>
             </span>
             <span style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap', minWidth: 0 }}>
               {col.chips.map((chip) => (
-                <span key={chip.key} className="td-mono" style={{ fontSize: 10, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '1px 6px', whiteSpace: 'nowrap' }}>
+                <span key={chip.key} className="td-mono" style={{ fontSize: 12, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '1px 6px', whiteSpace: 'nowrap' }}>
                   {chip.label}
                 </span>
               ))}
@@ -1042,18 +1042,18 @@ function CalledNames({ entry, rosters, show, taxonomies }) {
                 <button
                   onClick={() => setExpanded(true)}
                   className="td-focusable td-view-control"
-                  style={{ background: 'transparent', border: 'none', color: COLOR.blueprint, fontSize: 11.5, fontFamily: "'Inter', sans-serif", cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'transparent', border: 'none', color: COLOR.blueprint, fontSize: 12, fontFamily: "'Inter', sans-serif", cursor: 'pointer', padding: 0 }}
                 >
                   +{overflow} more
                 </button>
               )}
               {col.offShow.length > 0 && (
-                <span className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, fontStyle: 'italic' }}>
+                <span className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, fontStyle: 'italic' }}>
                   {col.offShow.join(' · ')} (no longer on this production)
                 </span>
               )}
               {col.missing > 0 && (
-                <span className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, fontStyle: 'italic' }}>
+                <span className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, fontStyle: 'italic' }}>
                   {col.missing} ticked {col.missing === 1 ? 'person is' : 'people are'} no longer on the roster
                 </span>
               )}
@@ -1111,7 +1111,7 @@ function SignUpSheet({ entry, showId, rosters, actingIds, actingName, canManage,
 
   return (
     <div style={{ marginTop: 12, paddingTop: 10, borderTop: `1px solid ${COLOR.line}` }}>
-      <div className="td-mono" style={{ fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.04em', marginBottom: 8 }}>POSITIONS</div>
+      <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.04em', marginBottom: 8 }}>POSITIONS</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {slots.map((slot) => {
           const covered = isFullyCovered(entry, slot);
@@ -1148,10 +1148,10 @@ function SignUpSheet({ entry, showId, rosters, actingIds, actingName, canManage,
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 5, width: 62, flexShrink: 0 }}>
                   <TypeIcon size={11} color={COLOR.textFaint} strokeWidth={1.75} />
-                  <span className="td-mono" style={{ fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.03em' }}>{meta.label.toUpperCase()}</span>
+                  <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.03em' }}>{meta.label.toUpperCase()}</span>
                 </div>
                 <span className="td-body" style={{ fontSize: 12.5, color: COLOR.textMuted, flex: 1, minWidth: 120 }}>{slot.role || 'Unnamed position'}</span>
-                <span className="td-mono" style={{ fontSize: 10, color: covered ? COLOR.green : COLOR.amber, flexShrink: 0 }}>
+                <span className="td-mono" style={{ fontSize: 12, color: covered ? COLOR.green : COLOR.amber, flexShrink: 0 }}>
                   {covered ? 'COVERED' : `NEEDS ${slot.needed}`}
                 </span>
                 {/* Open to everyone when the entry says so; open to a schedule
@@ -1163,13 +1163,13 @@ function SignUpSheet({ entry, showId, rosters, actingIds, actingName, canManage,
                   <button
                     onClick={() => begin(slot.id)}
                     className="td-focusable td-own-write"
-                    style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '3px 10px', fontSize: 10.5, fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}
+                    style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '3px 10px', fontSize: 12, fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}
                   >
                     {actingName ? `Sign up ${actingName.split(' ')[0]}` : 'Sign up'}
                   </button>
                 )}
                 {!entry.openSignup && canManage && !mine && myIdForSlot && (
-                  <span className="td-mono" style={{ fontSize: 9, color: COLOR.textSubtle, flexShrink: 0 }}>
+                  <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, flexShrink: 0 }}>
                     NOT OPEN — YOU CAN ADD ANYWAY
                   </span>
                 )}
@@ -1177,7 +1177,7 @@ function SignUpSheet({ entry, showId, rosters, actingIds, actingName, canManage,
                   <button
                     onClick={() => onWithdraw(entry.id, slot.id, mine.id)}
                     className="td-focusable td-own-write"
-                    style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 10.5, cursor: 'pointer', textDecoration: 'underline', flexShrink: 0 }}
+                    style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 12, cursor: 'pointer', textDecoration: 'underline', flexShrink: 0 }}
                   >
                     {actingName ? 'Remove' : 'Cancel mine'}
                   </button>
@@ -1185,7 +1185,7 @@ function SignUpSheet({ entry, showId, rosters, actingIds, actingName, canManage,
               </div>
 
               <CoverageBar entry={entry} slot={slot} />
-              {gaps && <div className="td-mono" style={{ fontSize: 10, color: COLOR.amber, marginTop: 4 }}>{gaps}</div>}
+              {gaps && <div className="td-mono" style={{ fontSize: 12, color: COLOR.amber, marginTop: 4 }}>{gaps}</div>}
 
               {openSlotId === slot.id && (
                 <div className="td-own-write" style={{ display: 'flex', gap: 8, alignItems: 'flex-end', marginTop: 8, flexWrap: 'wrap', background: COLOR.panel, padding: 10, borderRadius: 4 }}>
@@ -1200,19 +1200,19 @@ function SignUpSheet({ entry, showId, rosters, actingIds, actingName, canManage,
                   <button
                     onClick={() => attempt(slot.id, myIdForSlot)}
                     className="td-focusable"
-                    style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '8px 14px', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}
+                    style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '8px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
                   >
                     I'm in
                   </button>
-                  <button onClick={() => setOpenSlotId(null)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer', padding: '8px 4px' }}>
+                  <button onClick={() => setOpenSlotId(null)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 12, cursor: 'pointer', padding: '8px 4px' }}>
                     Cancel
                   </button>
-                  <span className="td-body" style={{ fontSize: 10.5, color: COLOR.textSubtle, flexBasis: '100%' }}>
+                  <span className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, flexBasis: '100%' }}>
                     Leave both blank if you can be there for the whole call.
                   </span>
                   {warn && warn.slotId === slot.id && (
                     <div role="alert" style={{ flexBasis: '100%', border: `1px solid ${COLOR.amberDim}`, borderLeft: `3px solid ${COLOR.amber}`, borderRadius: 3, padding: '10px 12px', background: COLOR.card }}>
-                      <div className="td-mono" style={{ fontSize: 10, color: COLOR.amber, letterSpacing: '0.04em', marginBottom: 6 }}>HEADS UP BEFORE YOU SIGN UP</div>
+                      <div className="td-mono" style={{ fontSize: 12, color: COLOR.amber, letterSpacing: '0.04em', marginBottom: 6 }}>HEADS UP BEFORE YOU SIGN UP</div>
                       {warn.check.conflicts.map((c) => (
                         <div key={c.row.id} className="td-body" style={{ fontSize: 12.5, color: COLOR.textPrimary, marginBottom: 4 }}>
                           {actingName ? `${actingName.split(' ')[0]} is marked` : 'You marked yourself'} unavailable — {describeRow(c.row)}
@@ -1226,10 +1226,10 @@ function SignUpSheet({ entry, showId, rosters, actingIds, actingName, canManage,
                         </div>
                       ))}
                       <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
-                        <button onClick={confirmWarn} className="td-focusable" style={{ background: 'transparent', color: COLOR.amber, border: `1px solid ${COLOR.amber}`, borderRadius: 3, padding: '6px 12px', fontSize: 11.5, fontWeight: 600, cursor: 'pointer' }}>
+                        <button onClick={confirmWarn} className="td-focusable" style={{ background: 'transparent', color: COLOR.amber, border: `1px solid ${COLOR.amber}`, borderRadius: 3, padding: '6px 12px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
                           Sign up anyway
                         </button>
-                        <button onClick={() => setWarn(null)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer', padding: '6px 4px' }}>
+                        <button onClick={() => setWarn(null)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 12, cursor: 'pointer', padding: '6px 4px' }}>
                           Change the times
                         </button>
                       </div>
@@ -1246,10 +1246,10 @@ function SignUpSheet({ entry, showId, rosters, actingIds, actingName, canManage,
                     const mark = (entry.roll && entry.roll[su.personId]) || 'pending';
                     return (
                       <div key={su.id} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                        <span className="td-mono" style={{ fontSize: 11, color: isMe ? COLOR.amber : COLOR.textPrimary }}>
+                        <span className="td-mono" style={{ fontSize: 12, color: isMe ? COLOR.amber : COLOR.textPrimary }}>
                           {name || 'Off the roster'}{isMe ? ' · you' : ''}
                         </span>
-                        <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }}>
+                        <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>
                           {su.from || su.to
                             ? `${su.from ? formatTime12h(su.from) : 'start'} – ${su.to ? formatTime12h(su.to) : 'end'}`
                             : 'whole call'}
@@ -1263,7 +1263,7 @@ function SignUpSheet({ entry, showId, rosters, actingIds, actingName, canManage,
                           <span
                             className="td-mono"
                             title="This sign-up was entered on their behalf"
-                            style={{ fontSize: 9, color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '0 5px' }}
+                            style={{ fontSize: 12, color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '0 5px' }}
                           >
                             ADDED BY {(nameForUserId(rosters, su.addedBy) || 'someone else').toUpperCase()}
                           </span>
@@ -1282,7 +1282,7 @@ function SignUpSheet({ entry, showId, rosters, actingIds, actingName, canManage,
                                   border: `1px solid ${mark === s ? ROLL_STATUS[s].color : COLOR.line}`,
                                   borderRadius: 3,
                                   padding: '0px 6px',
-                                  fontSize: 9,
+                                  fontSize: 12,
                                   fontFamily: "'IBM Plex Mono', monospace",
                                   cursor: 'pointer',
                                 }}
@@ -1325,7 +1325,7 @@ export function ScheduleEntryCard({
   return (
     <div style={{ display: 'flex', background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4, overflow: 'hidden', opacity: isPast ? 0.6 : 1 }}>
       <div style={{ width: 92, flexShrink: 0, background: COLOR.panel, borderRight: `1px solid ${COLOR.line}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '12px 6px' }}>
-        <span className="td-mono" style={{ fontSize: 11, color: COLOR.blueprint }}>{formatShortDate(entry.date).toUpperCase()}</span>
+        <span className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint }}>{formatShortDate(entry.date).toUpperCase()}</span>
         <span className="td-mono" style={{ fontSize: 13, color: COLOR.amber, marginTop: 2 }}>{formatTime12h(entry.time)}</span>
       </div>
       <div style={{ flex: 1, padding: '14px 16px', minWidth: 0 }}>
@@ -1334,22 +1334,22 @@ export function ScheduleEntryCard({
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <div className="td-display" style={{ fontSize: 15, color: COLOR.textPrimary, letterSpacing: '0.02em' }}>{entry.label}</div>
               {entry.isTechWeek && (
-                <span className="td-mono" style={{ fontSize: 8.5, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '1px 6px', letterSpacing: '0.04em' }}>
+                <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '1px 6px', letterSpacing: '0.04em' }}>
                   TECH WEEK
                 </span>
               )}
               {entry.openSignup && (
-                <span className="td-mono" style={{ fontSize: 8.5, color: COLOR.green, border: `1px solid ${COLOR.green}`, borderRadius: 3, padding: '1px 6px', letterSpacing: '0.04em' }}>
+                <span className="td-mono" style={{ fontSize: 12, color: COLOR.green, border: `1px solid ${COLOR.green}`, borderRadius: 3, padding: '1px 6px', letterSpacing: '0.04em' }}>
                   OPEN FOR SIGN-UPS
                 </span>
               )}
               {shortSlots.length > 0 && (
-                <span className="td-mono" style={{ fontSize: 8.5, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '1px 6px', letterSpacing: '0.04em' }}>
+                <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '1px 6px', letterSpacing: '0.04em' }}>
                   {shortSlots.length} POSITION{shortSlots.length === 1 ? '' : 'S'} SHORT
                 </span>
               )}
             </div>
-            <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle, marginTop: 3 }}>
+            <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 3 }}>
               {formatTime12h(entry.time)} – {endTime} · {formatDuration(entry.durationMinutes)}
               {breaksTotal > 0 ? ` + ${formatDuration(breaksTotal)} break` : ''}
             </div>
@@ -1386,7 +1386,7 @@ export function ScheduleEntryCard({
         {youAre && youAre.length > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8 }}>
             <UserCheck size={12} color={COLOR.amber} strokeWidth={2} />
-            <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.amber, letterSpacing: '0.03em' }}>
+            <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber, letterSpacing: '0.03em' }}>
               YOU ARE CALLED AS {youAre.join(' · ').toUpperCase()}
             </span>
           </div>
@@ -1395,7 +1395,7 @@ export function ScheduleEntryCard({
         {scenes.length > 0 && (
           <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginTop: 8 }}>
             {scenes.map((sc) => (
-              <span key={sc.id} className="td-mono" style={{ fontSize: 9.5, color: COLOR.blueprint, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '2px 7px' }}>
+              <span key={sc.id} className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '2px 7px' }}>
                 {sc.actName} — {sc.number}. {sc.name}
               </span>
             ))}
@@ -1432,12 +1432,12 @@ export function ScheduleEntryCard({
 
         {linkedGear.length > 0 && (
           <div style={{ marginTop: 10, paddingTop: 10, borderTop: `1px solid ${COLOR.line}` }}>
-            <div className="td-mono" style={{ fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.04em', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
+            <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.04em', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
               <Package size={10} strokeWidth={1.75} /> GEAR PULLED
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {linkedGear.map((item) => (
-                <span key={item.id} className="td-mono" style={{ fontSize: 10, color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '3px 8px' }}>
+                <span key={item.id} className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '3px 8px' }}>
                   {item.assetNo} · {item.name}
                 </span>
               ))}
@@ -1510,7 +1510,7 @@ function MyCallsView({ show, rosters, venues, inventory, taxonomies, sorted, myP
   );
 
   const bandLabel = (text) => (
-    <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.08em', marginBottom: 8 }}>{text}</div>
+    <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.08em', marginBottom: 8 }}>{text}</div>
   );
 
   if (mine.length === 0 && signedUp.length === 0 && open.length === 0 && unset.length === 0) {
@@ -1567,7 +1567,7 @@ function MyCallsView({ show, rosters, venues, inventory, taxonomies, sorted, myP
           <button
             onClick={() => setShowPast((v) => !v)}
             className="td-focusable td-view-control"
-            style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textMuted, fontSize: 11.5, fontFamily: "'Inter', sans-serif", padding: '6px 12px', cursor: 'pointer', marginBottom: showPast ? 12 : 0 }}
+            style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textMuted, fontSize: 12, fontFamily: "'Inter', sans-serif", padding: '6px 12px', cursor: 'pointer', marginBottom: showPast ? 12 : 0 }}
           >
             {showPast ? 'Hide' : 'Show'} {past.length} past {past.length === 1 ? 'call' : 'calls'}
           </button>
@@ -1590,7 +1590,7 @@ function ActingAsBar({ rosters, show, myPersonIds, actingId, setActingId }) {
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
-      <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>SIGNING UP AS</span>
+      <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>SIGNING UP AS</span>
       <select
         className="td-focusable"
         value={actingId}
@@ -1602,7 +1602,7 @@ function ActingAsBar({ rosters, show, myPersonIds, actingId, setActingId }) {
           <option key={p.id} value={p.id}>{p.name} — {p.columnLabel}</option>
         ))}
       </select>
-      {actingId && <span className="td-mono" style={{ fontSize: 10, color: COLOR.amber }}>Acting on someone else's behalf</span>}
+      {actingId && <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber }}>Acting on someone else's behalf</span>}
     </div>
   );
 }
@@ -1852,7 +1852,7 @@ export function ScheduleModule({
           style={{ display: 'flex', alignItems: 'center', gap: 8, background: COLOR.card, border: `1px solid ${COLOR.amber}`, borderLeft: `3px solid ${COLOR.amber}`, borderRadius: 4, padding: '9px 13px', marginBottom: 14 }}
         >
           <span className="td-body" style={{ fontSize: 12.5, color: COLOR.textPrimary, flex: 1 }}>{signupError}</span>
-          <button onClick={() => setSignupError('')} className="td-focusable td-view-control" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', fontSize: 11.5 }}>
+          <button onClick={() => setSignupError('')} className="td-focusable td-view-control" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', fontSize: 12 }}>
             Dismiss
           </button>
         </div>
@@ -1891,7 +1891,7 @@ export function ScheduleModule({
               <button
                 onClick={() => setShowPast((v) => !v)}
                 className="td-focusable td-view-control"
-                style={{ alignSelf: 'flex-start', background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textMuted, fontSize: 11.5, fontFamily: "'Inter', sans-serif", padding: '6px 12px', cursor: 'pointer' }}
+                style={{ alignSelf: 'flex-start', background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textMuted, fontSize: 12, fontFamily: "'Inter', sans-serif", padding: '6px 12px', cursor: 'pointer' }}
               >
                 {showPast ? 'Hide' : 'Show'} {pastCount} past {pastCount === 1 ? 'entry' : 'entries'}
               </button>
@@ -1938,7 +1938,7 @@ export function ScheduleModule({
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, marginBottom: 4 }}>
             {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
-              <div key={i} className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, textAlign: 'center', letterSpacing: '0.05em' }}>{d}</div>
+              <div key={i} className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, textAlign: 'center', letterSpacing: '0.05em' }}>{d}</div>
             ))}
           </div>
 
@@ -1960,7 +1960,7 @@ export function ScheduleModule({
                       background: isToday ? COLOR.panel : 'transparent',
                     }}
                   >
-                    <div className="td-mono" style={{ fontSize: 9.5, color: isToday ? COLOR.amber : COLOR.textFaint, marginBottom: 3 }}>{day.getDate()}</div>
+                    <div className="td-mono" style={{ fontSize: 12, color: isToday ? COLOR.amber : COLOR.textFaint, marginBottom: 3 }}>{day.getDate()}</div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                       {dayEntries.map((e) => {
                         const short = (e.slots || []).some((s) => !isFullyCovered(e, s));
@@ -1977,7 +1977,7 @@ export function ScheduleModule({
                               borderLeft: e.isTechWeek ? `2px solid ${selectedId === e.id ? COLOR.void : COLOR.amber}` : 'none',
                               borderRadius: 2,
                               padding: '2px 4px',
-                              fontSize: 9,
+                              fontSize: 12,
                               fontFamily: "'IBM Plex Mono', monospace",
                               textAlign: 'left',
                               cursor: 'pointer',

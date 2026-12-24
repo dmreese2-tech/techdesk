@@ -26,7 +26,7 @@ const inputStyle = {
 };
 
 const sectionTitle = { fontSize: 13, color: COLOR.textPrimary, letterSpacing: '0.05em' };
-const sectionNote = { fontSize: 11.5, color: COLOR.textSubtle, marginTop: 4, marginBottom: 12 };
+const sectionNote = { fontSize: 12, color: COLOR.textSubtle, marginTop: 4, marginBottom: 12 };
 
 function smallButton(enabled) {
   return {
@@ -206,20 +206,20 @@ export function CharactersPanel({ show, setShows }) {
                     value={character.name}
                     onChange={(e) => renameCharacter(character.id, e.target.value)}
                   />
-                  <span className="td-mono" style={{ fontSize: 10, color: inScenes.length ? COLOR.textMuted : COLOR.textFaint, whiteSpace: 'nowrap' }}>
+                  <span className="td-mono" style={{ fontSize: 12, color: inScenes.length ? COLOR.textMuted : COLOR.textFaint, whiteSpace: 'nowrap' }}>
                     {inScenes.length} / {totalScenes} SCENES
                   </span>
                   <button
                     className="td-focusable"
                     onClick={() => setExpandedId(open ? null : character.id)}
-                    style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textMuted, fontSize: 11, padding: '4px 8px', cursor: 'pointer' }}
+                    style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textMuted, fontSize: 12, padding: '4px 8px', cursor: 'pointer' }}
                   >
                     {open ? 'Done' : 'Scenes'}
                   </button>
                   <button
                     className="td-focusable"
                     onClick={() => removeCharacter(character.id)}
-                    style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textSubtle, fontSize: 11, padding: '4px 8px', cursor: 'pointer' }}
+                    style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textSubtle, fontSize: 12, padding: '4px 8px', cursor: 'pointer' }}
                   >
                     Remove
                   </button>
@@ -234,7 +234,7 @@ export function CharactersPanel({ show, setShows }) {
                     ) : (
                       acts.map((act, ai) => (
                         <div key={act.id || ai} style={{ marginBottom: 8 }}>
-                          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, marginBottom: 4 }}>
+                          <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, marginBottom: 4 }}>
                             {actLabel(act, ai).toUpperCase()}
                           </div>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -251,7 +251,7 @@ export function CharactersPanel({ show, setShows }) {
                                     border: `1px solid ${on ? COLOR.amber : COLOR.line}`,
                                     borderRadius: 3,
                                     padding: '4px 9px',
-                                    fontSize: 11.5,
+                                    fontSize: 12,
                                     cursor: 'pointer',
                                   }}
                                 >
@@ -267,7 +267,7 @@ export function CharactersPanel({ show, setShows }) {
                 )}
 
                 {!open && inScenes.length > 0 && (
-                  <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, marginTop: 4 }}>
+                  <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 4 }}>
                     {inScenes.join(' · ')}
                   </div>
                 )}

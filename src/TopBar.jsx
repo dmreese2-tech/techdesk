@@ -200,7 +200,7 @@ export function TopBar({ orgId, section, orgLogo, viewingAs = false, onViewAs })
           )}
           {HELP_SECTIONS.map((s) => (
             <div key={s.heading} style={{ marginBottom: 16 }}>
-              <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.blueprint, letterSpacing: '0.08em', marginBottom: 5 }}>{s.heading.toUpperCase()}</div>
+              <div className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, letterSpacing: '0.08em', marginBottom: 5 }}>{s.heading.toUpperCase()}</div>
               <div className="td-body" style={{ fontSize: 13, color: COLOR.textMuted, lineHeight: 1.55 }}>{s.body}</div>
             </div>
           ))}

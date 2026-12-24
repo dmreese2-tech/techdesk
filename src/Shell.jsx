@@ -298,7 +298,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
           account to a person on the roster, so it sits above the list. */}
       {canManage && claims.length > 0 && (
         <div style={{ marginBottom: 16 }}>
-          <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.amber, letterSpacing: '0.08em', marginBottom: 6 }}>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.amber, letterSpacing: '0.08em', marginBottom: 6 }}>
             {claims.length} IDENTITY {claims.length === 1 ? 'CLAIM' : 'CLAIMS'} WAITING
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 720 }}>
@@ -306,16 +306,16 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
               <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 10, background: COLOR.card, border: `1px solid ${COLOR.amber}`, borderRadius: 3, padding: '8px 10px' }}>
                 <span className="td-body" style={{ flex: 1, fontSize: 12.5, color: COLOR.textPrimary }}>
                   {c.email} says they are <strong>{c.person_name}</strong>
-                  <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }}> {String(c.person_kind || '').toUpperCase()}</span>
+                  <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}> {String(c.person_kind || '').toUpperCase()}</span>
                 </span>
                 {c.user_id === me && !iAmAdmin ? (
-                  <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }}>YOUR OWN CLAIM: AN ADMIN CONFIRMS IT</span>
+                  <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>YOUR OWN CLAIM: AN ADMIN CONFIRMS IT</span>
                 ) : (
                 <button
                   className="td-focusable"
                   disabled={busyId === c.id}
                   onClick={() => decideClaim(c, true)}
-                  style={{ background: COLOR.amber, border: 'none', borderRadius: 3, color: COLOR.void, fontSize: 11.5, padding: '5px 12px', cursor: 'pointer' }}
+                  style={{ background: COLOR.amber, border: 'none', borderRadius: 3, color: COLOR.void, fontSize: 12, padding: '5px 12px', cursor: 'pointer' }}
                 >
                   Confirm
                 </button>
@@ -324,7 +324,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
                   className="td-focusable"
                   disabled={busyId === c.id}
                   onClick={() => decideClaim(c, false)}
-                  style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textMuted, fontSize: 11.5, padding: '5px 12px', cursor: 'pointer' }}
+                  style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textMuted, fontSize: 12, padding: '5px 12px', cursor: 'pointer' }}
                 >
                   Reject
                 </button>
@@ -360,7 +360,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
               aria-label="Filter by account type"
-              style={{ background: COLOR.void, border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textPrimary, fontSize: 11.5, padding: '6px 8px' }}
+              style={{ background: COLOR.void, border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textPrimary, fontSize: 12, padding: '6px 8px' }}
             >
               <option value="all">All types</option>
               <option value="admin">Admin</option>
@@ -372,14 +372,14 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
               value={linkedFilter}
               onChange={(e) => setLinkedFilter(e.target.value)}
               aria-label="Filter by roster link"
-              style={{ background: COLOR.void, border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textPrimary, fontSize: 11.5, padding: '6px 8px' }}
+              style={{ background: COLOR.void, border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textPrimary, fontSize: 12, padding: '6px 8px' }}
             >
               <option value="all">Linked or not</option>
               <option value="linked">Linked only</option>
               <option value="unlinked">Not linked</option>
             </select>
             {(query || typeFilter !== 'all' || linkedFilter !== 'all') && (
-              <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle }}>
+              <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>
                 {visibleMembers.length} of {members.length}
               </span>
             )}
@@ -404,7 +404,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
                         className="td-mono"
                         style={{
                           textAlign: i === 7 ? 'right' : 'left',
-                          fontSize: 9.5,
+                          fontSize: 12,
                           fontWeight: 400,
                           color: COLOR.textSubtle,
                           letterSpacing: '0.08em',
@@ -457,11 +457,11 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
                         // Not an error — the claim flow needed an email field
                         // only Crew had, so whole rooms of people sat here.
                         // It is a row that wants an action, not a fault.
-                        <span className="td-mono" style={{ fontSize: 10, color: COLOR.amberDim }} title="No roster person is attached to this account yet. Until one is, their positions grant nothing.">
+                        <span className="td-mono" style={{ fontSize: 12, color: COLOR.amberDim }} title="No roster person is attached to this account yet. Until one is, their positions grant nothing.">
                           NOT LINKED
                         </span>
                       )}
-                      {isMe && <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle }}> YOU</span>}
+                      {isMe && <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}> YOU</span>}
                     </td>
 
                     <td style={{ ...cell, maxWidth: 140 }}>
@@ -470,7 +470,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
                           {position}
                         </span>
                       ) : (
-                        <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }} title={m.person_id ? 'Linked, but holding no position on any production yet.' : 'No roster person is linked to this account.'}>—</span>
+                        <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }} title={m.person_id ? 'Linked, but holding no position on any production yet.' : 'No roster person is linked to this account.'}>—</span>
                       )}
                     </td>
 
@@ -479,7 +479,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
                         className="td-mono"
                         title={access.note}
                         style={{
-                          fontSize: 9.5,
+                          fontSize: 12,
                           letterSpacing: '0.06em',
                           color: access.tone === 'wide' ? COLOR.blueprint : access.tone === 'show' ? COLOR.textMuted : COLOR.textFaint,
                           border: `1px solid ${access.tone === 'wide' ? COLOR.blueprint : COLOR.line}`,
@@ -503,7 +503,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
                     </td>
 
                     <td style={{ ...cell, whiteSpace: 'nowrap' }}>
-                      <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle }}>
+                      <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>
                         {m.joined_at ? new Date(m.joined_at).toLocaleDateString() : '—'}
                       </span>
                     </td>
@@ -512,7 +512,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
                       <span
                         className="td-mono"
                         title={lastLogin.note}
-                        style={{ fontSize: 10.5, color: lastLogin.tone === 'never' ? COLOR.amberDim : COLOR.textFaint }}
+                        style={{ fontSize: 12, color: lastLogin.tone === 'never' ? COLOR.amberDim : COLOR.textFaint }}
                       >
                         {lastLogin.label}
                       </span>
@@ -527,14 +527,14 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
                           onChange={(e) => changeTier(m, e.target.value)}
                           title={lastAdmin ? 'The last admin cannot be demoted — promote someone else first.' : TIER_META[tier]?.note}
                           aria-label={`Account type for ${m.email}`}
-                          style={{ background: COLOR.void, border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textPrimary, fontSize: 11.5, padding: '4px 6px' }}
+                          style={{ background: COLOR.void, border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textPrimary, fontSize: 12, padding: '4px 6px' }}
                         >
                           <option value="admin">Admin</option>
                           <option value="staff">Staff</option>
                           <option value="cast">Cast</option>
                         </select>
                       ) : (
-                        <span className="td-mono" style={{ fontSize: 10, color: COLOR.textMuted }}>
+                        <span className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted }}>
                           {TIER_META[tier]?.label.toUpperCase() || tier.toUpperCase()}
                         </span>
                       )}
@@ -552,7 +552,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
                             onChange={(e) => linkTo(m, e.target.value)}
                             title="Attach this account to someone on the Crew, Actors, Musicians or Staff roster. Until then their positions grant nothing."
                             aria-label={`Link ${m.email} to a roster person`}
-                            style={{ background: COLOR.void, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, color: COLOR.textMuted, fontSize: 11.5, padding: '4px 6px', maxWidth: 140 }}
+                            style={{ background: COLOR.void, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, color: COLOR.textMuted, fontSize: 12, padding: '4px 6px', maxWidth: 140 }}
                           >
                             <option value="">{unclaimed.length ? 'Link to roster…' : 'Nobody unlinked'}</option>
                             {unclaimed.map((p) => (
@@ -566,7 +566,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
                             disabled={busyId === m.user_id}
                             onClick={() => unlink(m)}
                             title={`Detach this account from ${m.person_name}. They stay on the roster and keep their account.`}
-                            style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textSubtle, fontSize: 11, padding: '4px 9px', cursor: 'pointer' }}
+                            style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textSubtle, fontSize: 12, padding: '4px 9px', cursor: 'pointer' }}
                           >
                             Unlink
                           </button>
@@ -577,7 +577,7 @@ export function MembersPanel({ orgId, roster, show, sectionTitle, sectionNote, h
                             disabled={busyId === m.user_id || lastAdmin}
                             onClick={() => removeMember(m)}
                             title={lastAdmin ? 'The last admin cannot be removed.' : `Remove ${m.email} from this company. Their roster entry stays.`}
-                            style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textSubtle, fontSize: 11, padding: '4px 9px', cursor: busyId === m.user_id || lastAdmin ? 'not-allowed' : 'pointer' }}
+                            style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textSubtle, fontSize: 12, padding: '4px 9px', cursor: busyId === m.user_id || lastAdmin ? 'not-allowed' : 'pointer' }}
                           >
                             Remove
                           </button>
@@ -698,8 +698,8 @@ export function MyAccountPanel({ sectionTitle, sectionNote, hideHeader = false }
   }
 
   const fieldStyle = { background: COLOR.void, border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textPrimary, fontSize: 12.5, padding: '7px 9px', width: '100%', maxWidth: 280 };
-  const labelStyle = { fontSize: 10.5, color: COLOR.textSubtle, letterSpacing: '0.04em', marginBottom: 3 };
-  const msgStyle = (tone) => ({ fontSize: 11.5, marginTop: 6, color: tone === 'error' ? '#C4553E' : COLOR.textMuted, maxWidth: 420, lineHeight: 1.4 });
+  const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.04em', marginBottom: 3 };
+  const msgStyle = (tone) => ({ fontSize: 12, marginTop: 6, color: tone === 'error' ? '#C4553E' : COLOR.textMuted, maxWidth: 420, lineHeight: 1.4 });
 
   return (
     <div>
@@ -717,7 +717,7 @@ export function MyAccountPanel({ sectionTitle, sectionNote, hideHeader = false }
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24, maxWidth: 900 }}>
         <form onSubmit={changePassword}>
-          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
             <KeyRound size={11} strokeWidth={1.75} /> CHANGE PASSWORD
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -741,7 +741,7 @@ export function MyAccountPanel({ sectionTitle, sectionNote, hideHeader = false }
         </form>
 
         <form onSubmit={changeEmail}>
-          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
             <Mail size={11} strokeWidth={1.75} /> CHANGE EMAIL
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -795,7 +795,7 @@ export function ShowSwitcher({ shows, currentShowId, setCurrentShowId }) {
         }}
       >
         <div style={{ minWidth: 0 }}>
-          <div className="td-mono" style={{ fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 3 }}>WORKING ON</div>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 3 }}>WORKING ON</div>
           {current ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <span style={{ width: 6, height: 6, borderRadius: '50%', background: meta.color, flexShrink: 0 }} />
@@ -849,7 +849,7 @@ export function ShowSwitcher({ shows, currentShowId, setCurrentShowId }) {
               >
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: m.color, flexShrink: 0 }} />
                 <span className="td-body" style={{ fontSize: 12.5, color: isSel ? COLOR.amber : COLOR.textPrimary, flex: 1 }}>{s.title}</span>
-                <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle }}>{s.venue}</span>
+                <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>{s.venue}</span>
               </button>
             );
           })}
@@ -1066,7 +1066,7 @@ export function HouseClock() {
   return (
     <div style={{ textAlign: 'right' }}>
       <div className="td-mono" style={{ fontSize: 18, color: COLOR.textPrimary, letterSpacing: '0.03em' }}>{time}</div>
-      <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>{date.toUpperCase()}</div>
+      <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>{date.toUpperCase()}</div>
     </div>
   );
 }
@@ -1105,7 +1105,7 @@ export function NoShowSelected({ shows, setCurrentShowId, label }) {
                 <span className="td-body" style={{ fontSize: 13, color: COLOR.textPrimary }}>{s.title}</span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span className={meta.cls} style={{ width: 7, height: 7, borderRadius: '50%', background: meta.color, display: 'inline-block' }} />
-                  <span className="td-mono" style={{ fontSize: 9.5, color: meta.color }}>{meta.label.toUpperCase()}</span>
+                  <span className="td-mono" style={{ fontSize: 12, color: meta.color }}>{meta.label.toUpperCase()}</span>
                 </span>
               </button>
             );

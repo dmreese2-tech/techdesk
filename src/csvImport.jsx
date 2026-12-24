@@ -93,7 +93,7 @@ export function TemplateButton({ label = 'CSV template', filename, columns, samp
       style={{
         display: 'flex', alignItems: 'center', gap: 6, background: 'transparent',
         border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textMuted,
-        fontSize: 11.5, padding: '6px 10px', cursor: 'pointer', whiteSpace: 'nowrap',
+        fontSize: 12, padding: '6px 10px', cursor: 'pointer', whiteSpace: 'nowrap',
       }}
     >
       <FileDown size={13} /> {label}
@@ -137,7 +137,7 @@ export function ImportCsvButton({ label = 'Import CSV', filename, columns, sampl
         style={{
           display: 'flex', alignItems: 'center', gap: 6, background: 'transparent',
           border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textMuted,
-          fontSize: 11.5, padding: '6px 10px', cursor: disabled ? 'not-allowed' : 'pointer',
+          fontSize: 12, padding: '6px 10px', cursor: disabled ? 'not-allowed' : 'pointer',
           whiteSpace: 'nowrap', opacity: disabled ? 0.5 : 1,
         }}
       >
@@ -148,7 +148,7 @@ export function ImportCsvButton({ label = 'Import CSV', filename, columns, sampl
           className="td-mono"
           onClick={() => setResult(null)}
           title={result.detail && result.detail.length ? result.detail.join('\n') : 'Click to dismiss'}
-          style={{ fontSize: 10.5, color: result.bad ? COLOR.amber : COLOR.green, cursor: 'pointer', maxWidth: 320 }}
+          style={{ fontSize: 12, color: result.bad ? COLOR.amber : COLOR.green, cursor: 'pointer', maxWidth: 320 }}
         >
           {result.message}
           {result.detail && result.detail.length > 0 && ' — hover for detail'}

@@ -35,7 +35,7 @@ const inputStyle = {
   width: '100%',
   fontFamily: "'Inter', sans-serif",
 };
-const labelStyle = { fontSize: 11, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 const primaryBtn = { background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '0 16px', minHeight: 44, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: "'Inter', sans-serif" };
 const ghostBtn = { background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.lineBright}`, borderRadius: 3, padding: '0 14px', minHeight: 44, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: "'Inter', sans-serif" };
 
@@ -200,7 +200,7 @@ export function AvailabilityModule({ rows, ready, rosters, shows, currentShow, m
 
       {clashes.length > 0 && (
         <div role="alert" style={{ border: `1px solid ${COLOR.red}`, borderLeft: `3px solid ${COLOR.red}`, borderRadius: 3, padding: '10px 12px', marginBottom: 16, background: COLOR.card }}>
-          <div className="td-mono" style={{ fontSize: 11, color: COLOR.red, letterSpacing: '0.04em', marginBottom: 6 }}>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.red, letterSpacing: '0.04em', marginBottom: 6 }}>
             {clashes.length} UPCOMING CALL{clashes.length === 1 ? '' : 'S'} CLASH{clashes.length === 1 ? 'ES' : ''} WITH A CONFLICT
           </div>
           {clashes.slice(0, 6).map(({ show, entry, s }) => (
@@ -226,7 +226,7 @@ export function AvailabilityModule({ rows, ready, rosters, shows, currentShow, m
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 3 }}>
           {WEEKDAY_SHORT.map((d) => (
-            <div key={d} className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, textAlign: 'center', padding: '2px 0' }}>{d.toUpperCase()}</div>
+            <div key={d} className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, textAlign: 'center', padding: '2px 0' }}>{d.toUpperCase()}</div>
           ))}
           {weeks.flat().map((d, i) => {
             if (!d) return <div key={i} />;
@@ -260,10 +260,10 @@ export function AvailabilityModule({ rows, ready, rosters, shows, currentShow, m
           })}
         </div>
         <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 10 }} className="td-mono">
-          <span style={{ fontSize: 11, color: COLOR.red }}>✕ can't</span>
-          <span style={{ fontSize: 11, color: COLOR.red }}>◐ part of the day</span>
-          <span style={{ fontSize: 11, color: COLOR.signal }}>✓ free</span>
-          <span style={{ fontSize: 11, color: COLOR.amber }}>● a call</span>
+          <span style={{ fontSize: 12, color: COLOR.red }}>✕ can't</span>
+          <span style={{ fontSize: 12, color: COLOR.red }}>◐ part of the day</span>
+          <span style={{ fontSize: 12, color: COLOR.signal }}>✓ free</span>
+          <span style={{ fontSize: 12, color: COLOR.amber }}>● a call</span>
         </div>
       </div>
 
@@ -277,13 +277,13 @@ export function AvailabilityModule({ rows, ready, rosters, shows, currentShow, m
         )}
         {dayInfo.rows.map((r) => (
           <div key={r.id} className="td-body" style={{ fontSize: 13, color: COLOR.textMuted, padding: '2px 0' }}>
-            <span className="td-mono" style={{ fontSize: 11, color: KIND[r.kind].color, marginRight: 8 }}>{KIND[r.kind].label}</span>
+            <span className="td-mono" style={{ fontSize: 12, color: KIND[r.kind].color, marginRight: 8 }}>{KIND[r.kind].label}</span>
             {r.startTime ? `${formatTime12h(r.startTime)} – ${formatTime12h(r.endTime)}` : 'All day'}{r.reason ? ` · ${r.reason}` : ''}
           </div>
         ))}
         {dayCalls.map(({ show, entry }) => (
           <div key={`${show.id}:${entry.id}`} className="td-body" style={{ fontSize: 13, color: COLOR.textMuted, padding: '2px 0' }}>
-            <span className="td-mono" style={{ fontSize: 11, color: COLOR.amber, marginRight: 8 }}>CALL</span>
+            <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber, marginRight: 8 }}>CALL</span>
             {formatTime12h(entry.time)} · {entry.label || 'Call'} <span style={{ color: COLOR.textSubtle }}>({show.title})</span>
           </div>
         ))}
@@ -386,7 +386,7 @@ export function AvailabilityModule({ rows, ready, rosters, shows, currentShow, m
       )}
 
       {/* List */}
-      <div className="td-mono" style={{ fontSize: 11, color: COLOR.textSubtle, letterSpacing: '0.06em', marginBottom: 8 }}>
+      <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.06em', marginBottom: 8 }}>
         {person.name.toUpperCase()}'S ENTRIES
       </div>
       {upcoming.length === 0 && (
@@ -399,7 +399,7 @@ export function AvailabilityModule({ rows, ready, rosters, shows, currentShow, m
           <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 10, background: COLOR.card, border: `1px solid ${COLOR.line}`, borderLeft: `3px solid ${KIND[r.kind].color}`, borderRadius: 3, padding: '8px 10px', opacity: r.endDate < TODAY_STR ? 0.6 : 1 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
-                <span className="td-mono" style={{ fontSize: 11, color: KIND[r.kind].color }}>{KIND[r.kind].label}</span>
+                <span className="td-mono" style={{ fontSize: 12, color: KIND[r.kind].color }}>{KIND[r.kind].label}</span>
                 <span className="td-body" style={{ fontSize: 13, color: COLOR.textPrimary }}>{describeRow(r)}</span>
               </div>
               {r.reason && <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textSubtle, marginTop: 2 }}>{r.reason}</div>}

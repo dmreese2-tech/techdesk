@@ -32,7 +32,7 @@ export function CueRow({ cue, cues, isNext, onFire, onSave, onRemove, onMove, is
     fontSize: 12.5,
     width: '100%',
   };
-  const labelStyle = { fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
+  const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
 
   if (editing) {
     return (
@@ -57,7 +57,7 @@ export function CueRow({ cue, cues, isNext, onFire, onSave, onRemove, onMove, is
           </div>
         </div>
         {duplicate && (
-          <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.amber, marginBottom: 8 }}>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.amber, marginBottom: 8 }}>
             {CUE_DEPTS[draft.dept]?.label || draft.dept} {draft.num} already exists on this cue sheet.
           </div>
         )}
@@ -66,14 +66,14 @@ export function CueRow({ cue, cues, isNext, onFire, onSave, onRemove, onMove, is
             onClick={() => { onSave(draft); setEditing(false); }}
             disabled={!String(draft.num).trim() || !draft.desc.trim() || duplicate}
             className="td-focusable"
-            style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '6px 14px', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}
+            style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '6px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
           >
             Save
           </button>
           <button
             onClick={() => setEditing(false)}
             className="td-focusable"
-            style={{ background: 'transparent', color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '6px 14px', fontSize: 11.5, cursor: 'pointer' }}
+            style={{ background: 'transparent', color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '6px 14px', fontSize: 12, cursor: 'pointer' }}
           >
             Cancel
           </button>
@@ -110,13 +110,13 @@ export function CueRow({ cue, cues, isNext, onFire, onSave, onRemove, onMove, is
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 5, width: 76, flexShrink: 0 }}>
         <Icon size={12} color={COLOR.textFaint} strokeWidth={1.75} />
-        <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.04em' }}>{dept.label}</span>
+        <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.04em' }}>{dept.label}</span>
       </div>
       <div className="td-body" style={{ flex: 1, fontSize: 13, color: cue.fired ? COLOR.textFaint : COLOR.textMuted }}>
         {cue.desc}
       </div>
       {cue.fired ? (
-        <span className="td-mono" style={{ fontSize: 10, color: COLOR.green, display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+        <span className="td-mono" style={{ fontSize: 12, color: COLOR.green, display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
           <Check size={12} strokeWidth={2.5} /> CALLED
         </span>
       ) : isNext ? (
@@ -129,7 +129,7 @@ export function CueRow({ cue, cues, isNext, onFire, onSave, onRemove, onMove, is
             border: 'none',
             borderRadius: 3,
             padding: '6px 18px',
-            fontSize: 11.5,
+            fontSize: 12,
             fontWeight: 700,
             letterSpacing: '0.06em',
             cursor: 'pointer',
@@ -139,7 +139,7 @@ export function CueRow({ cue, cues, isNext, onFire, onSave, onRemove, onMove, is
           GO
         </button>
       ) : (
-        <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, flexShrink: 0 }}>STANDBY</span>
+        <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, flexShrink: 0 }}>STANDBY</span>
       )}
       <div style={{ display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0, marginLeft: 4 }}>
         <button onClick={() => onMove(-1)} disabled={isFirst} className="td-focusable" style={{ background: 'none', border: 'none', color: isFirst ? COLOR.slateDim : COLOR.textFaint, cursor: isFirst ? 'default' : 'pointer', display: 'flex', padding: 2 }} aria-label="Move up">
@@ -173,7 +173,7 @@ export function NewCueForm({ cues, onAdd, onClose, CUE_DEPTS }) {
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   function handleDeptChange(d) {
     setDept(d);
@@ -207,7 +207,7 @@ export function NewCueForm({ cues, onAdd, onClose, CUE_DEPTS }) {
         </div>
       </div>
       {duplicate && (
-        <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.amber, marginTop: 8 }}>
+        <div className="td-mono" style={{ fontSize: 12, color: COLOR.amber, marginTop: 8 }}>
           {CUE_DEPTS[dept]?.label || dept} {num} already exists on this cue sheet.
         </div>
       )}
@@ -309,7 +309,7 @@ export function RunOfShowModule({ show, cueSheets, setCueSheets, CUE_DEPTS }) {
           <div style={{ height: 6, background: COLOR.line, borderRadius: 3, overflow: 'hidden' }}>
             <div style={{ width: `${cues.length ? (firedCount / cues.length) * 100 : 0}%`, height: '100%', background: COLOR.green, transition: 'width 0.2s ease' }} />
           </div>
-          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, marginTop: 6, letterSpacing: '0.03em' }}>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 6, letterSpacing: '0.03em' }}>
             {firedCount} OF {cues.length} CUES CALLED
           </div>
         </div>
@@ -343,7 +343,7 @@ export function RunOfShowModule({ show, cueSheets, setCueSheets, CUE_DEPTS }) {
             border: `1px solid ${COLOR.line}`,
             borderRadius: 3,
             padding: '7px 14px',
-            fontSize: 11.5,
+            fontSize: 12,
             fontWeight: 500,
             cursor: cues.length === 0 ? 'default' : 'pointer',
             flexShrink: 0,

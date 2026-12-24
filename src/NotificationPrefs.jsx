@@ -48,7 +48,7 @@ export default function NotificationPrefs({ orgId }) {
   if (!prefs && !note) return null;
   return (
     <section aria-label="Email reminders" style={{ marginTop: 18 }}>
-      <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle, letterSpacing: '0.08em', marginBottom: 8 }}>EMAIL REMINDERS</div>
+      <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.08em', marginBottom: 8 }}>EMAIL REMINDERS</div>
       <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textSubtle, lineHeight: 1.55, marginBottom: 10 }}>
         Sent to the address you sign in with. Each email has only your own calls.
       </div>

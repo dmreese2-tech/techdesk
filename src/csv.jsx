@@ -82,7 +82,7 @@ export function ExportCsvButton({ filename, rows, label = 'Export CSV', title })
         border: `1px solid ${COLOR.line}`,
         borderRadius: 3,
         color: empty ? COLOR.amber : COLOR.textMuted,
-        fontSize: 11.5,
+        fontSize: 12,
         padding: '6px 10px',
         cursor: 'pointer',
         whiteSpace: 'nowrap',
