@@ -45,6 +45,7 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
   // options.data on signUp() rather than being asked for after the fact.
   const [signupInviteCode, setSignupInviteCode] = useState('');
   const [error, setError] = useState('');
+  const [signupSentTo, setSignupSentTo] = useState('');
   const [busy, setBusy] = useState(false);
 
   // Forgot-password flow, entirely separate from sign-in/sign-up mode above.
@@ -102,6 +103,15 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
       }
       const list = (data || []).map((row) => ({ id: row.org_id, name: row.orgs?.name || 'Untitled company', role: row.role }));
       setOrgs(list);
+      if (list.length === 0) {
+        // Signed up with email confirmation on, so nothing happened at sign-up
+        // time: pick up the invite code they typed then.
+        const meta = session.user.user_metadata || {};
+        if (meta.invite_code) {
+          setOrgMode('join');
+          setJoinOrgId((v) => v || String(meta.invite_code));
+        }
+      }
       if (!forcePicker) {
         // One company: go straight in. Several: go to the one you were last in, if you still belong to it.
         const remembered = list.length === 1 ? list[0].id : recallCompany(session.user.id, list.map((o) => o.id));
@@ -125,12 +135,18 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
         // created at all and rejects the request if it's missing or doesn't
         // match a company — this call throws with that message in that
         // case, same as any other signUp error.
-        const { error: err } = await supabase.auth.signUp({
+        const { data: signed, error: err } = await supabase.auth.signUp({
           email,
           password,
           options: { data: { invite_code: signupInviteCode.trim() } },
         });
         if (err) throw err;
+        if (!signed?.session) {
+          // Email confirmation is on. Once they confirm and sign in, the
+          // company screen picks up the code they typed here.
+          setSignupSentTo(email);
+          return;
+        }
         // The account only exists because the code was valid, so use that
         // same code to actually join that company now. Calling onReady
         // directly (rather than waiting on the session-change effect below
@@ -294,6 +310,20 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
   }
 
   if (!session) {
+    if (signupSentTo) {
+      return wrap(
+        <div style={{ background: COLOR.panel, border: `1px solid ${COLOR.line}`, borderRadius: 6, padding: 24, textAlign: 'center' }}>
+          <div style={{ color: COLOR.textPrimary, fontSize: 13, marginBottom: 8 }}>Check your email</div>
+          <div style={{ color: COLOR.textSubtle, fontSize: 12, lineHeight: 1.5, marginBottom: 16 }}>
+            We sent a link to {signupSentTo}. Open it to confirm your account, then sign in here.
+          </div>
+          <button type="button" onClick={() => { setSignupSentTo(''); setMode('signin'); setPassword(''); }} style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 12, cursor: 'pointer', textDecoration: 'underline' }}>
+            Back to sign in
+          </button>
+        </div>
+      );
+    }
+
     if (resetStage === 'sent') {
       return wrap(
         <div style={{ background: COLOR.panel, border: `1px solid ${COLOR.line}`, borderRadius: 6, padding: 24, textAlign: 'center' }}>
