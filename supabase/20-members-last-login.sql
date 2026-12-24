@@ -79,11 +79,12 @@ grant execute on function public.org_members_list(uuid) to authenticated;
 -- signed in and null for anyone who has not. If every row is null, the accounts
 -- genuinely have not been used — this reads auth.users directly, so there is no
 -- caching or replication lag to blame.
-select
-  email,
-  person_name,
-  tier,
-  joined_at::date   as joined,
-  last_sign_in_at   as last_login
-from public.org_members_list('<your org id>'::uuid)
-order by last_sign_in_at desc nulls last;
+-- To check by hand, put your company's id in place of <your org id> and run:
+-- select
+--   email,
+--   person_name,
+--   tier,
+--   joined_at::date   as joined,
+--   last_sign_in_at   as last_login
+-- from public.org_members_list('<your org id>'::uuid)
+-- order by last_sign_in_at desc nulls last;

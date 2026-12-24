@@ -27,7 +27,16 @@ On load, pick a show from the Dashboard (or work with no show selected to manage
 This is now a real multi-user tool backed by Supabase — every signed-in member of your company shares the same production data, isolated per company via row-level security.
 
 1. **Create a Supabase project** at [supabase.com](https://supabase.com).
-2. **Run the schema**: open the SQL editor in your project and run `supabase/schema.sql` from this repo. It creates every table, row-level security policy, and the private Storage bucket used for uploaded scripts.
+2. **Run the schema**: open the SQL editor in your project and run `supabase/schema.sql` from this repo. It creates every table, row-level security policy, and the private Storage bucket used for uploaded scripts. Then run the numbered files in `supabase/` in number order, one at a time, leaving out these:
+   - `04` to `11`: `schema.sql` already holds them.
+   - `06-drop-show-columns.sql` and `08-revert-enforce.sql`: one-off steps for older databases.
+   - `29b-reminder-schedule.sql`: run it last, after deploying the `send-reminders` function, and put your own project's address in it first.
+
+   `tools/fresh-db-test.sh` runs the same steps on an empty local PostgreSQL and stops at the first error, so a passing run means these steps work.
+
+   **Turn on invite-only sign-up.** `22-invite-gated-signup.sql` makes the check, but Supabase only uses it once you switch it on: Authentication → Hooks → add a **Before User Created** hook, type Postgres, function `public.hook_require_invite_code`. Without it, anyone can make an account and start a company of their own.
+
+   To see whether an existing project matches the repo, run `tools/schema-inventory.sql` in its SQL editor, download the result as CSV, and run `tools/fresh-db-test.sh that-file.csv`. It lists anything only one side has, and functions defined differently.
 3. **Copy your project's API values**: Project Settings → API, then:
    ```bash
    cp .env.example .env.local

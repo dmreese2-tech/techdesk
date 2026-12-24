@@ -757,6 +757,13 @@ create policy "org members can delete show_items" on public.show_items
 --
 -- `on conflict do nothing` makes this safe to run twice.
 
+-- A database made from this repo never had these old columns, so only old
+-- databases run the copy. Without this check a clean database stops here.
+do $copy$
+begin
+  if exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'shows' and column_name = 'schedule') then
+    execute $sql$
 insert into public.show_items (id, org_id, show_id, module, data, sort_order)
 select
   coalesce(nullif(e.value->>'id', ''), gen_random_uuid()::text),
@@ -781,6 +788,10 @@ cross join lateral jsonb_array_elements(coalesce(m.arr, '[]'::jsonb))
   with ordinality as e(value, ord)
 where jsonb_typeof(coalesce(m.arr, '[]'::jsonb)) = 'array'
 on conflict (id) do nothing;
+    $sql$;
+  end if;
+end;
+$copy$;
 
 -- ---------------------------------------------------------------------------
 -- 4. Realtime
@@ -1058,7 +1069,8 @@ as $$
   cross join (values
     ('production'), ('schedule'), ('scenes'), ('characters'), ('choreography'),
     ('costumes'), ('props'), ('set'), ('audio'), ('crew'), ('actors'),
-    ('musicians'), ('staff'), ('calls'), ('runofshow'), ('script'), ('groups')
+    ('musicians'), ('staff'), ('calls'), ('runofshow'), ('script'), ('groups'),
+    ('links')
   ) as m(module)
   where s.org_id = check_org_id
     and can_write(check_org_id, s.id, m.module);

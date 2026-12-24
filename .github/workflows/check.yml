@@ -1,0 +1,35 @@
+name: Check
+
+# Runs on every pull request, before anything reaches main. It deploys nothing
+# and uses no secrets; deploy.yml still builds and publishes after a merge.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: node tools/check-tokens.mjs
+      - run: node tools/run-tests.mjs
+      - run: node tools/build-functions.mjs --check
+      - run: npm run build
+
+  database:
+    # Builds a new database from the repo alone, on the runner's own PostgreSQL.
+    # No Supabase project is involved.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo systemctl start postgresql.service
+      - run: sudo -u postgres bash tools/fresh-db-test.sh

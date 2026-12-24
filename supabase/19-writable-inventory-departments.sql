@@ -44,7 +44,8 @@ $$;
 
 -- Check: this should return the same rows as the old function did, for the same
 -- signed-in user. Expect the stock departments they hold a grant on.
-select * from public.my_writable_inventory('<your org id>'::uuid);
+-- To check by hand, put your company's id in place of <your org id> and run:
+-- select * from public.my_writable_inventory('<your org id>'::uuid);
 
 -- And the taxonomy side, to eyeball what the function is now walking.
 select k as stock_department, v->>'label' as label

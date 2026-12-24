@@ -254,7 +254,8 @@ as $$
   cross join (values
     ('production'), ('schedule'), ('scenes'), ('characters'), ('choreography'),
     ('costumes'), ('props'), ('set'), ('audio'), ('crew'), ('actors'),
-    ('musicians'), ('staff'), ('calls'), ('runofshow'), ('script'), ('groups')
+    ('musicians'), ('staff'), ('calls'), ('runofshow'), ('script'), ('groups'),
+    ('links')
   ) as m(module)
   where s.org_id = check_org_id
     and can_write(check_org_id, s.id, m.module);
