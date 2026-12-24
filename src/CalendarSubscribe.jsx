@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { CalendarDays, Copy, RefreshCw } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { feedLinks } from './feed.js';

@@ -1,10 +1,6 @@
 // Run: node tools/run-tests.mjs   (bundles with esbuild so the real shared.jsx helpers are used)
 import assert from 'node:assert/strict';
-import {
-  dayNumber, dateFromDayNumber, weekdayOf, normalizeRow, validateRow, rowCoversDate, rowIntervals,
-  callInterval, conflictsFor, statusForCall, rollupForEntry, suggestFor, commitmentsFor, signupCheck,
-  dayState, describeRow, hhmm,
-} from '../src/availability.js';
+import { dayNumber, dateFromDayNumber, weekdayOf, normalizeRow, validateRow, rowCoversDate, callInterval, conflictsFor, statusForCall, rollupForEntry, suggestFor, commitmentsFor, signupCheck, dayState, describeRow, hhmm } from '../src/availability.js';
 
 let passed = 0;
 const t = (name, fn) => { try { fn(); passed++; } catch (e) { console.error('FAIL', name, '\n ', e.message); process.exitCode = 1; } };

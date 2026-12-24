@@ -11,7 +11,6 @@
 // no longer a member — gets the same bare 404, so the response never tells a
 // guesser anything.
 // ---------------------------------------------------------------------------
-/* global Response, URL */
 import { buildFeed } from './feed.js';
 
 const TOKEN = /^[0-9a-f]{64}$/;

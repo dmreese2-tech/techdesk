@@ -1,4 +1,3 @@
-import React from 'react';
 
 // ---------------------------------------------------------------------------
 // DESIGN TOKENS AND GLOBAL TYPE

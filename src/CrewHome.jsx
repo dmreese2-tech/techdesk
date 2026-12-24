@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import InstallGuide from './InstallGuide.jsx';
 import { CalendarCheck, CalendarDays, Download, Hand, LayoutGrid, LogOut, UserCircle } from 'lucide-react';
 import { COLOR } from './theme.jsx';

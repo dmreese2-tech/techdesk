@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Menu, Building2, LogOut, LayoutGrid, Users, Boxes, ListChecks, Settings, Plus, X, Zap, Hammer, Volume2, Package, Shirt, ClipboardList, Phone, Mail, Link2, Battery, AlertTriangle, Check, MapPin, Layers, RotateCcw, ChevronDown, ChevronUp, Star, Repeat, Copy, Megaphone, Briefcase, Music, Mic, Pencil, Radio, Bell, CalendarDays, Footprints, Video, Map, Maximize2, Wrench, DollarSign, Box, UserCheck, UserX, Clapperboard, Upload, Download, Crosshair, FileText } from 'lucide-react';
+import { Menu, Plus, Layers, Star } from 'lucide-react';
 // Requires two extra dependencies not used elsewhere in this file:
 //   npm install pdfjs-dist pdf-lib
 // pdfjs-dist renders the uploaded script to a canvas so cues can be placed
@@ -12,13 +12,7 @@ import { Menu, Building2, LogOut, LayoutGrid, Users, Boxes, ListChecks, Settings
 // monolith, unused — except for the worker line, which ran *after*
 // Script.jsx set its own and quietly put the CDN path back. Last write won,
 // so bundling the worker had no effect until this went.
-import {
-  loadOrgData, saveShows, acceptShowModule, savePeople,
-  scheduleSignUp, scheduleWithdraw, viewAsSnapshot,
-  loadAvailability, saveAvailabilityRow, deleteAvailabilityRow,
-  saveInventory, saveCueSheets, saveSettings, subscribeToOrgChanges,
-  uploadScriptPdf, downloadScriptPdf, deleteScriptPdf,
-} from './persistence.js';
+import { loadOrgData, saveShows, acceptShowModule, savePeople, scheduleSignUp, scheduleWithdraw, viewAsSnapshot, loadAvailability, saveAvailabilityRow, deleteAvailabilityRow, saveInventory, saveCueSheets, saveSettings, subscribeToOrgChanges } from './persistence.js';
 import { supabase, setViewAsBlock } from './supabaseClient.js';
 import { isSaveClash } from './rowWrites.js';
 import { ViewAsPicker, ViewAsBanner, PhoneFrame } from './ViewAs.jsx';
@@ -215,7 +209,7 @@ import { Sidebar, HouseClock, NoShowSelected, useIsNarrow } from './Shell.jsx';
 import { ShowCard, GetStarted, EditShowForm, NewShowForm } from './ProductionBoard.jsx';
 import { ScriptModule } from './Script.jsx';
 import { ScenesModule } from './Scenes.jsx';
-import { TaxonomyEditor, SettingsModule } from './Settings.jsx';
+import { SettingsModule } from './Settings.jsx';
 import { CrewModule } from './Crew.jsx';
 import { ActorsModule, StaffModule, MusiciansModule } from './People.jsx';
 import { SetModule } from './Set.jsx';
@@ -245,64 +239,7 @@ import { putBack, putBackInShows, removalMessage, removedFrom, removedFromShows 
 // sheets) will hang off of. Kept intentionally plain so it can later be
 // swapped for a real API/store without touching the components below.
 // ---------------------------------------------------------------------------
-import {
-  PHASES,
-  PHASE_LABELS,
-  STATUS_META,
-  TODAY_STR,
-  TODAY,
-  seedShows,
-  MILESTONE_PRESETS,
-  INITIAL_DEPARTMENTS,
-  INITIAL_DEPARTMENT_ORDER,
-  seedCrew,
-  INITIAL_CAST_TYPES,
-  INITIAL_CAST_TYPE_ORDER,
-  seedActors,
-  seedStaff,
-  seedMusicians,
-  assignmentFor,
-  PERSON_TYPES,
-  PERSON_TYPE_ORDER,
-  BUILD_STATUSES,
-  BUILD_STATUS_ORDER,
-  COSTUME_SOURCES,
-  COSTUME_SOURCE_ORDER,
-  PROP_SOURCES,
-  PROP_SOURCE_ORDER,
-  SCENE_TYPES,
-  SCENE_TYPE_ORDER,
-  allScenes,
-  sceneById,
-  sceneLabel,
-  rosterForType,
-  setterForType,
-  defaultAssignmentFields,
-  seedInventory,
-  cueDepartments,
-  stockDepartments,
-  orderFor,
-  positionNames,
-  cueCode,
-  isDuplicateCue,
-  nextCueNumber,
-  seedCueSheets,
-  absorbLegacyCalls,
-  seedVenues,
-  seedLocations,
-  seedInstruments,
-  itemCheckedOut,
-  itemOutOfService,
-  conditionForItem,
-  itemConflicts,
-  daysUntil,
-  formatShortDate,
-  nextMilestone,
-  parseTime12hTo24h,
-  addMinutesToTime,
-  formatDuration,
-  buildAudioPlot,
-} from './shared.jsx';
+import { PHASES, PHASE_LABELS, STATUS_META, TODAY_STR, seedShows, INITIAL_DEPARTMENTS, INITIAL_DEPARTMENT_ORDER, seedCrew, INITIAL_CAST_TYPES, INITIAL_CAST_TYPE_ORDER, seedActors, seedStaff, seedMusicians, seedInventory, cueDepartments, stockDepartments, orderFor, positionNames, seedCueSheets, absorbLegacyCalls, seedVenues, seedLocations, seedInstruments } from './shared.jsx';
 
 
 
@@ -558,7 +495,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
   const [saveProblem, setSaveProblem] = useState(null); // { kind: 'save' | 'refresh', what }
   const [retryToken, setRetryToken] = useState(0);
   const [undoOffer, setUndoOffer] = useState(null); // { id, message, restore }
-  const [lastSavedAt, setLastSavedAt] = useState(null);
+  const [, setLastSavedAt] = useState(null);
 
   // Load this org's shared data from Supabase once, on mount. `currentShowId`
   // and the four `currentXId` sign-in values are deliberately NOT part of
@@ -647,7 +584,6 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orgId]);
 
   // Last-active heartbeat — the People table's "last login" column used to
@@ -821,6 +757,8 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
         setViewAsError(err?.message || 'That member could not be viewed.');
       });
     return () => { cancelled = true; };
+    // Look the member up again only when a different one is picked.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewAs?.userId, realIsAdmin, orgId]);
 
   function startViewAs(row) {

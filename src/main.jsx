@@ -20,6 +20,8 @@ function Root() {
   // No signal: the sign-in gate and the dashboard both need the server, so
   // above them sits the saved copy of this person's calls, if there is one.
   const online = useOnline();
+  // Read the saved copy again whenever the connection drops or comes back.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const saved = useMemo(() => loadSnapshot(), [online]);
   if (!online && saved) {
     return <OfflineCalls snapshot={saved} reason="offline" onRetry={() => window.location.reload()} />;

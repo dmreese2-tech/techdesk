@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { byName, positionList } from './shared.jsx';
 import { COLOR } from './theme.jsx';
 

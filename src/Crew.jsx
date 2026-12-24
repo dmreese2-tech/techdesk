@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Mail, Pencil, Phone, Plus, Settings, Trash2, UserMinus, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Mail, Pencil, Phone, Plus, Trash2, UserMinus, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { ExportCsvButton } from './csv.jsx';
 import { ImportCsvButton } from './csvImport.jsx';
@@ -542,7 +542,7 @@ export function IdentitySignIn({ show, crew, setCrew, currentUserId, setCurrentU
 }
 export function CrewModule({ show, shows, crew, setCrew, currentUserId, setCurrentUserId, DEPARTMENTS, DEPARTMENT_ORDER, positions }) {
   const [showForm, setShowForm] = useState(false);
-  const onShow = show ? crew.filter((m) => assignmentFor(m, show.id)) : [];
+  const onShow = useMemo(() => (show ? crew.filter((m) => assignmentFor(m, show.id)) : []), [crew, show]);
   const notOnShow = show ? crew.filter((m) => !assignmentFor(m, show.id)) : crew;
 
   const byDept = useMemo(() => {
@@ -555,7 +555,7 @@ export function CrewModule({ show, shows, crew, setCrew, currentUserId, setCurre
       grouped[a.dept].push(m);
     });
     return grouped;
-  }, [onShow, show]);
+  }, [onShow, show, DEPARTMENT_ORDER]);
 
   function handleManualAdd({ name, role, dept, phone, email }) {
     const existing = crew.find((c) => c.name.toLowerCase() === name.toLowerCase());

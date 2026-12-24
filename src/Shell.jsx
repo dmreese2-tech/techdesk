@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PanelLeftClose, PanelLeftOpen, ArrowDown, ArrowUp, ArrowUpDown, Drama, Box, Boxes, Briefcase, Building2, CalendarCheck, CalendarDays, ChevronDown, Clapperboard, FileText, Footprints, KeyRound, LayoutGrid, Link2, ListChecks, LogOut, Mail, Music, Package, Radio, Search, Settings, Shirt, Star, Users } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { supabase } from './supabaseClient.js';

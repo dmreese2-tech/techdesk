@@ -1,8 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { assignmentsFor, attachedPersonIds, isFullyCovered, ROSTER_KEYS } from './shared.jsx';
-import { describeRow, formatRange, rollupForEntry, suggestFor } from './availability.js';
+import { describeRow, rollupForEntry, suggestFor } from './availability.js';
 
 // ---------------------------------------------------------------------------
 // AVAILABILITY PANEL — what a stage manager sees under one call.

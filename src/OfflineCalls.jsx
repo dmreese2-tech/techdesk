@@ -1,4 +1,3 @@
-import React from 'react';
 import { WifiOff } from 'lucide-react';
 import { COLOR, FONTS } from './theme.jsx';
 import { TODAY_STR, formatShortDate, formatTime12h } from './shared.jsx';

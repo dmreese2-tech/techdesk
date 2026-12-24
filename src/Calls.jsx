@@ -1,8 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pencil, Plus, UserCheck, UserX, Users, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { ExportCsvButton } from './csv.jsx';
-import { PERSON_TYPES, PERSON_TYPE_ORDER, TODAY, TODAY_STR, assignmentFor, defaultAssignmentFields, formatShortDate, formatTime12h, parseTime12hTo24h, rosterForType, sceneById, setterForType } from './shared.jsx';
+import { PERSON_TYPES, PERSON_TYPE_ORDER, TODAY_STR, assignmentFor, defaultAssignmentFields, formatShortDate, formatTime12h, parseTime12hTo24h, rosterForType, sceneById, setterForType } from './shared.jsx';
 import { StubPanel } from './ui.jsx';
 
 // CALLS — the callboard: who is called when, which scenes are being worked,
