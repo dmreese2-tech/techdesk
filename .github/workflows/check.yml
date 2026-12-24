@@ -34,3 +34,4 @@ jobs:
       - run: sudo systemctl start postgresql.service
       - run: sudo -u postgres bash tools/fresh-db-test.sh
       - run: sudo -u postgres bash tools/tidy-ups-rls-test.sh
+      - run: sudo -u postgres bash tools/roster-by-show-rls-test.sh
