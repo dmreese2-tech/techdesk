@@ -1457,6 +1457,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
               CAST_TYPE_ORDER={castTypeOrder}
               DEPARTMENTS={departments}
               DEPARTMENT_ORDER={departmentOrder}
+              setShows={setShows}
             />
           ) : (
             <NoShowSelected shows={shows} setCurrentShowId={setCurrentShowId} label="schedule" />
