@@ -17,7 +17,6 @@
 //   * Only a person's own calls go in their email (see reminders.js).
 //   * The response and the logs carry counts, never addresses or tokens.
 // ---------------------------------------------------------------------------
-/* global Response, URL */
 import { computeReminders, dueNow } from './reminders.js';
 import { normalizeRow } from './availability.js';
 import { affectedUsers, computeChanges, computeShortStaffed, diffCalls, MASS_CANCEL_MIN, sameSnapshot, shortStaffedCalls, snapshotEntries } from './changes.js';

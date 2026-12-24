@@ -53,6 +53,8 @@ This is now a real multi-user tool backed by Supabase — every signed-in member
 
 For a production build: `npm run build` then `npm run preview`, or deploy the `dist/` folder to any static host (Netlify and Cloudflare Pages both allow commercial use on their free tiers; Vercel's free tier is personal-use-only).
 
+To check the code for mistakes: `npm run lint`. CI runs it on every pull request; errors block a merge, warnings don't.
+
 ## Notes on data
 
 Shared production data (shows, rosters, calls, inventory, cue sheets, taxonomies) lives in Supabase Postgres, scoped to your company by row-level security — verified by standing up a real local Postgres instance and confirming a simulated second company genuinely cannot read or write the first company's data, in either direction. Uploaded scripts are stored as files in Supabase Storage, not embedded in the database.
