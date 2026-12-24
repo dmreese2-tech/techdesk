@@ -43,10 +43,10 @@ revoke execute on function public.create_org(text) from public;
 grant execute on function public.create_org(text) to authenticated;
 
 -- Check (read-only): companies with no admin. Any made with create_org since
--- 04 ran will show here. To fix one, make its first member admin in the SQL
--- editor:
---   update org_members set tier = 'admin'
---   where org_id = '<company id>' and user_id = '<that member>';
+-- 04 ran will show here. A plain update of tier from the SQL editor won't fix
+-- one: the tier guard in 12-roster-managers.sql (org_members_protect_tier)
+-- refuses tier changes from anyone who isn't already an admin there, and the
+-- SQL editor has no signed-in user.
 -- select o.id, o.name, o.created_at
 -- from orgs o
 -- where not exists (select 1 from org_members m where m.org_id = o.id and m.tier = 'admin')
