@@ -12,7 +12,7 @@ import { Menu, Plus, Layers, Star } from 'lucide-react';
 // monolith, unused — except for the worker line, which ran *after*
 // Script.jsx set its own and quietly put the CDN path back. Last write won,
 // so bundling the worker had no effect until this went.
-import { loadOrgData, saveShows, acceptShowModule, savePeople, scheduleSignUp, scheduleWithdraw, viewAsSnapshot, loadAvailability, saveAvailabilityRow, deleteAvailabilityRow, saveInventory, saveCueSheets, saveSettings, subscribeToOrgChanges } from './persistence.js';
+import { loadOrgData, saveShows, acceptShowModule, savePeople, scheduleSignUp, scheduleWithdraw, viewAsSnapshot, loadAvailability, saveAvailabilityRow, deleteAvailabilityRow, saveInventory, saveCueSheets, saveSettings, subscribeToOrgChanges, deleteShowFiles } from './persistence.js';
 import { supabase, setViewAsBlock } from './supabaseClient.js';
 import { isSaveClash } from './rowWrites.js';
 import { ViewAsPicker, ViewAsBanner, PhoneFrame } from './ViewAs.jsx';
@@ -239,7 +239,7 @@ import { putBack, putBackInCueSheets, putBackInShows, removalMessage, removedFro
 // sheets) will hang off of. Kept intentionally plain so it can later be
 // swapped for a real API/store without touching the components below.
 // ---------------------------------------------------------------------------
-import { STAGES, STAGE_LABELS, STATUS_META, TODAY_STR, isStruck, showStage, stageFields, seedShows, INITIAL_DEPARTMENTS, INITIAL_DEPARTMENT_ORDER, seedCrew, INITIAL_CAST_TYPES, INITIAL_CAST_TYPE_ORDER, seedActors, seedStaff, seedMusicians, seedInventory, cueDepartments, stockDepartments, orderFor, positionNames, seedCueSheets, absorbLegacyCalls, seedVenues, seedLocations, seedInstruments } from './shared.jsx';
+import { STAGES, STAGE_LABELS, STATUS_META, TODAY_STR, isStruck, showStage, stageFields, withoutShowAssignments, seedShows, INITIAL_DEPARTMENTS, INITIAL_DEPARTMENT_ORDER, seedCrew, INITIAL_CAST_TYPES, INITIAL_CAST_TYPE_ORDER, seedActors, seedStaff, seedMusicians, seedInventory, cueDepartments, stockDepartments, orderFor, positionNames, seedCueSheets, absorbLegacyCalls, seedVenues, seedLocations, seedInstruments } from './shared.jsx';
 
 
 
@@ -1075,6 +1075,36 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
       if (nextShow) setCurrentShowId(nextShow.id);
     }
   }
+  // Deleting a show: its files first (while the show still exists for the
+  // storage rules to check), then the show itself, whose rows in the database
+  // go with it. Everyone's assignments to it go too. Asked for in the Edit
+  // form, which says what goes with it.
+  async function deleteShow(show) {
+    await deleteShowFiles(orgId, show.id);
+    setShows((prev) => prev.filter((s) => s.id !== show.id));
+    // The roster guard only lets an admin change every entry (35-roster-guard),
+    // so for anyone else the positions stay on the people, pointing at a show
+    // that no longer exists, where nothing shows them.
+    if (isAdmin) {
+      setCrew((l) => withoutShowAssignments(l, show.id));
+      setActors((l) => withoutShowAssignments(l, show.id));
+      setStaff((l) => withoutShowAssignments(l, show.id));
+      setMusicians((l) => withoutShowAssignments(l, show.id));
+      setInventory((l) => withoutShowAssignments(l, show.id));
+    }
+    setCueSheets((sheets) => {
+      if (!sheets || !(show.id in sheets)) return sheets;
+      const rest = { ...sheets };
+      delete rest[show.id];
+      return rest;
+    });
+    setEditingShowId(null);
+    if (show.id === currentShowId) {
+      const nextShow = shows.find((s) => s.id !== show.id && !isStruck(s)) || shows.find((s) => s.id !== show.id);
+      setCurrentShowId(nextShow ? nextShow.id : null);
+    }
+  }
+
   const currentShow = shows.find((s) => s.id === currentShowId) || null;
   const headerConfig = {
     dashboard: { eyebrow: 'PRODUCTION BOARD', title: `${shows.filter((s) => !isStruck(s)).length} Active Productions` },
@@ -1401,6 +1431,8 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
                       setEditingShowId(null);
                     }}
                     onClose={() => setEditingShowId(null)}
+                    onDelete={() => deleteShow(show)}
+                    cueCount={(cueSheets[show.id] || []).length}
                   />
                 ) : (
                   <ShowCard

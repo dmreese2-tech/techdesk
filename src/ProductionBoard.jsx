@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pencil, X } from 'lucide-react';
+import { Pencil, Trash2, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
-import { STAGES, STAGE_LABELS, daysUntil, formatShortDate, nextMilestone, nextStage, showStage, stageFields, statusMetaFor, strikeDueSince, venueNames } from './shared.jsx';
+import { STAGES, STAGE_LABELS, daysUntil, formatShortDate, nextMilestone, nextStage, showContentsSummary, showStage, showTooBigToDelete, stageFields, statusMetaFor, strikeDueSince, venueNames } from './shared.jsx';
 import { pastOpeningLabel } from './boardWords.js';
 
 // PRODUCTION BOARD — the dashboard cards, the add and edit production forms,
@@ -324,7 +324,83 @@ export function GetStarted({ steps, onGo, hasShow }) {
     </div>
   );
 }
-export function EditShowForm({ show, venues, onSave, onClose }) {
+// Deleting a show can't be undone, so it asks first, says what goes with it,
+// points to Strike for a show that is only finished, and wants the show's
+// name typed before the button works.
+function DeleteShow({ show, cueCount, onDelete }) {
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const matches = typed.trim().toLowerCase() === String(show.title || '').trim().toLowerCase() && typed.trim() !== '';
+
+  if (open && showTooBigToDelete(show, cueCount)) {
+    return (
+      <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textMuted, padding: '8px 4px' }}>
+        {show.title} has more than 1000 cues or items, which is more than the app deletes at once. Strike it instead, or ask for it to be deleted in the database.
+      </div>
+    );
+  }
+
+  if (!open) {
+    return (
+      <button
+        className="td-focusable"
+        onClick={() => setOpen(true)}
+        style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'transparent', border: 'none', color: COLOR.textSubtle, fontSize: 12, fontWeight: 600, padding: '8px 4px', minHeight: 36, cursor: 'pointer' }}
+      >
+        <Trash2 size={14} /> Delete show
+      </button>
+    );
+  }
+
+  return (
+    <div role="group" aria-label="Delete this show" style={{ marginTop: 14, padding: '12px 14px', border: `1px solid ${COLOR.red}`, borderRadius: 3 }}>
+      <div className="td-body" style={{ fontSize: 13, color: COLOR.textPrimary, marginBottom: 6 }}>
+        Delete {show.title} for good? {showContentsSummary(show, cueCount)} People and inventory stay, without their positions on this show. This can't be undone.
+      </div>
+      <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textMuted, marginBottom: 10 }}>
+        If the show is only over, strike it instead. It moves to Past shows and keeps everything.
+      </div>
+      <label className="td-mono" htmlFor={`delete-${show.id}`} style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' }}>
+        TYPE THE SHOW'S NAME TO DELETE IT
+      </label>
+      <input
+        id={`delete-${show.id}`}
+        className="td-focusable"
+        value={typed}
+        onChange={(e) => setTyped(e.target.value)}
+        autoComplete="off"
+        style={{ background: COLOR.void, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '8px 10px', color: COLOR.textPrimary, fontSize: 13, width: '100%', marginBottom: 10 }}
+      />
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button
+          className="td-focusable"
+          disabled={!matches || busy}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              await onDelete();
+            } finally {
+              setBusy(false);
+            }
+          }}
+          style={{ background: matches ? COLOR.red : 'transparent', color: matches ? COLOR.void : COLOR.textFaint, border: `1px solid ${matches ? COLOR.red : COLOR.line}`, borderRadius: 3, padding: '8px 14px', minHeight: 36, fontSize: 12, fontWeight: 600, cursor: matches && !busy ? 'pointer' : 'not-allowed' }}
+        >
+          {busy ? 'Deleting…' : 'Delete show'}
+        </button>
+        <button
+          className="td-focusable"
+          onClick={() => { setOpen(false); setTyped(''); }}
+          style={{ background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '8px 14px', minHeight: 36, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+        >
+          Keep it
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function EditShowForm({ show, venues, onSave, onClose, onDelete, cueCount = 0 }) {
   // Places carry addresses now; a production still stores just the name.
   const venueOptions = venueNames(venues);
   const [title, setTitle] = useState(show.title || '');
@@ -422,6 +498,11 @@ export function EditShowForm({ show, venues, onSave, onClose }) {
       >
         Save changes
       </button>
+      {onDelete && (
+        <div style={{ marginTop: 10, borderTop: `1px solid ${COLOR.line}`, paddingTop: 6 }}>
+          <DeleteShow show={show} cueCount={cueCount} onDelete={onDelete} />
+        </div>
+      )}
     </div>
   );
 }
