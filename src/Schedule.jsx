@@ -17,6 +17,7 @@ import { buildCalendar, eventForEntry, icsFilename } from './ics.js';
 import { signupCheck, describeRow, formatRange } from './availability.js';
 import { AvailabilityPanel } from './AvailabilityPanel.jsx';
 import { rollOpen } from './rollDay.js';
+import { CallGroupsPanel } from './CallGroups.jsx';
 
 // SCHEDULE — load-in, rehearsals, tech week, performances and strike, and the
 // callboard that used to be a second module describing the same events.
@@ -493,6 +494,52 @@ function shortfallSummary(entry, slot) {
 // CALLED PICKER — one column per roster, scoped to people already linked to
 // this show.
 // ---------------------------------------------------------------------------
+// The members of a call group who are on this show, and the called-column
+// they go in. People who left the show stay in the group but aren't called.
+export function groupMembersOnShow(group, rosters, showId) {
+  const type = COLUMN_FOR_PERSON_TYPE[group.personType];
+  if (!type) return { type: null, ids: [] };
+  const onShow = new Set(eligibleFor(rosters, type, showId).map((p) => p.id));
+  return { type, ids: (group.memberIds || []).filter((id) => onShow.has(id)) };
+}
+
+// CALL A GROUP — one tap ticks a named group (Set them up under Groups on
+// the Schedule page). A chip reads as done once everyone in it is called.
+function GroupCallChips({ show, rosters, called, onCallGroup }) {
+  const groups = (show.groups || []).filter((g) => (g.memberIds || []).length > 0 && COLUMN_FOR_PERSON_TYPE[g.personType]);
+  if (groups.length === 0) return null;
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
+      <span className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle }}>Call a group:</span>
+      {groups.map((g) => {
+        const { type, ids: members } = groupMembersOnShow(g, rosters, show.id);
+        const allCalled = members.length > 0 && members.every((id) => (called[type] || []).includes(id));
+        return (
+          <button
+            key={g.id}
+            type="button"
+            onClick={() => onCallGroup(g)}
+            disabled={members.length === 0 || allCalled}
+            className="td-focusable"
+            title={members.length === 0 ? 'No one in this group is on the show' : undefined}
+            style={{
+              background: allCalled ? COLOR.amber : 'transparent',
+              color: allCalled ? COLOR.void : members.length ? COLOR.textMuted : COLOR.textFaint,
+              border: `1px solid ${allCalled ? COLOR.amber : COLOR.line}`,
+              borderRadius: 20,
+              padding: '3px 10px',
+              fontSize: 12,
+              cursor: members.length === 0 || allCalled ? 'default' : 'pointer',
+            }}
+          >
+            {g.name} · {members.length}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function CalledPicker({ rosters, show, called, onToggle }) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
@@ -744,6 +791,13 @@ export function ScheduleEntryForm({ show, rosters, venues, inventory, setInvento
   function toggleScene(sceneId) {
     setSceneIds((prev) => (prev.includes(sceneId) ? prev.filter((id) => id !== sceneId) : [...prev, sceneId]));
   }
+  // Ticks everyone in the group who is on this show. Calling a group adds
+  // people; it never unticks anyone already called.
+  function callGroup(group) {
+    const { type, ids } = groupMembersOnShow(group, rosters, show.id);
+    if (!type) return;
+    setCalled((prev) => ({ ...prev, [type]: [...new Set([...(prev[type] || []), ...ids])] }));
+  }
   function addGear() {
     if (!newGearItemId || !setInventory) return;
     const qty = Math.max(1, Number(newGearQty) || 1);
@@ -851,6 +905,7 @@ export function ScheduleEntryForm({ show, rosters, venues, inventory, setInvento
 
       <div style={sectionStyle}>
         <label className="td-mono" style={labelStyle}>WHO IS CALLED</label>
+        <GroupCallChips show={show} rosters={rosters} called={called} onCallGroup={callGroup} />
         <CalledPicker rosters={rosters} show={show} called={called} onToggle={toggleCalled} />
       </div>
 
@@ -1652,8 +1707,11 @@ export function ScheduleModule({
   CAST_TYPE_ORDER,
   DEPARTMENTS,
   DEPARTMENT_ORDER,
+  // Optional: without it the Groups button stays hidden.
+  setShows,
 }) {
   const [adding, setAdding] = useState(false);
+  const [showingGroups, setShowingGroups] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
   const [calendarDate, setCalendarDate] = useState(TODAY);
@@ -1852,6 +1910,16 @@ export function ScheduleModule({
           label={mineView ? 'Export my calls' : 'Export CSV'}
           rows={exportRows}
         />
+        {!mineView && canEdit && setShows && (
+          <button
+            onClick={() => setShowingGroups((v) => !v)}
+            className="td-focusable"
+            aria-expanded={showingGroups}
+            style={{ display: 'flex', alignItems: 'center', gap: 6, background: showingGroups ? COLOR.amber : 'transparent', color: showingGroups ? COLOR.void : COLOR.textMuted, border: `1px solid ${showingGroups ? COLOR.amber : COLOR.line}`, borderRadius: 3, padding: '7px 14px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+          >
+            <Users size={14} /> Groups
+          </button>
+        )}
         {!mineView && (
           <button
             onClick={() => { setAdding((v) => !v); setEditingId(null); }}
@@ -1878,6 +1946,8 @@ export function ScheduleModule({
       {canEdit && (
         <ActingAsBar rosters={rosters} show={show} myPersonIds={myPersonIds} actingId={actingId} setActingId={setActingId} />
       )}
+
+      {showingGroups && !mineView && canEdit && setShows && <CallGroupsPanel show={show} rosters={rosters} setShows={setShows} />}
 
       {adding && !mineView && <ScheduleEntryForm {...formProps} onSave={addEntry} onCancel={() => setAdding(false)} />}
 
