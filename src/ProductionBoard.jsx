@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pencil, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { PHASES, PHASE_LABELS, STATUS_META, daysUntil, formatShortDate, nextMilestone, venueNames } from './shared.jsx';
@@ -78,9 +78,9 @@ export function ShowCard({ show, isCurrent, onSetCurrent, onEdit }) {
               onClick={onEdit}
               title="Edit production"
               aria-label="Edit production"
-              style={{ background: 'none', border: 'none', padding: 0, marginRight: 2, cursor: 'pointer', color: COLOR.textSubtle, display: 'flex' }}
+              style={{ background: 'none', border: 'none', padding: 0, margin: '-10px 2px -10px -10px', minWidth: 36, minHeight: 36, cursor: 'pointer', color: COLOR.textSubtle, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >
-              <Pencil size={13} />
+              <Pencil size={15} />
             </button>
           )}
           <span
@@ -251,16 +251,24 @@ export function EditShowForm({ show, venues, onSave, onClose }) {
   };
   const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
+  // The form opens where the card was. On a phone the cards are one long
+  // column, so bring it into view or the tap looks like it did nothing.
+  const boxRef = useRef(null);
+  useEffect(() => {
+    const el = boxRef.current;
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, [show.id]);
+
   return (
-    <div style={{ background: COLOR.card, border: `1px solid ${COLOR.lineBright}`, borderRadius: 4, padding: 18, marginBottom: 20 }}>
+    <div ref={boxRef} style={{ gridColumn: '1 / -1', scrollMarginTop: 'calc(var(--topbar-h, 44px) + var(--safe-top, 0px) + 12px)', background: COLOR.card, border: `1px solid ${COLOR.lineBright}`, borderRadius: 4, padding: 18 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
         <div className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.05em' }}>Edit production</div>
-        <button onClick={onClose} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textSubtle }} aria-label="Close">
+        <button onClick={onClose} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textSubtle, minWidth: 36, minHeight: 36, margin: -10, display: 'flex', alignItems: 'center', justifyContent: 'center' }} aria-label="Close">
           <X size={16} />
         </button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 12, marginBottom: 12 }}>
+      <div className="td-form-grid" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 12, marginBottom: 12 }}>
         <div>
           <label className="td-mono" style={labelStyle}>TITLE</label>
           <input className="td-focusable" style={inputStyle} value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -279,7 +287,7 @@ export function EditShowForm({ show, venues, onSave, onClose }) {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 12 }}>
+      <div className="td-form-grid" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 12 }}>
         <div>
           <label className="td-mono" style={labelStyle}>DIRECTOR</label>
           <input className="td-focusable" style={inputStyle} value={director} onChange={(e) => setDirector(e.target.value)} placeholder="Unassigned" />
@@ -354,11 +362,11 @@ export function NewShowForm({ venues, onAdd, onClose }) {
     <div style={{ background: COLOR.card, border: `1px solid ${COLOR.lineBright}`, borderRadius: 4, padding: 18, marginBottom: 20 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
         <div className="td-display" style={{ fontSize: 14, color: COLOR.textPrimary, letterSpacing: '0.05em' }}>Add production</div>
-        <button onClick={onClose} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textSubtle }} aria-label="Close">
+        <button onClick={onClose} className="td-focusable" style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLOR.textSubtle, minWidth: 36, minHeight: 36, margin: -10, display: 'flex', alignItems: 'center', justifyContent: 'center' }} aria-label="Close">
           <X size={16} />
         </button>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 12 }}>
+      <div className="td-form-grid" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 12 }}>
         <div>
           <label className="td-mono" style={labelStyle}>TITLE</label>
           <input className="td-focusable" style={inputStyle} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Show title" />

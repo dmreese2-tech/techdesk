@@ -34,6 +34,8 @@
 /* Top bar on a phone: the icons stay, the long labels go, so Install and Help fit. */
 @media (max-width: 560px) {
   .td-topbar-label { display: none; }
+  /* Three fields side by side are too narrow to tap on a phone. */
+  .td-form-grid { grid-template-columns: 1fr !important; }
 }
 
 /* ---------------------------------------------------------------------------
