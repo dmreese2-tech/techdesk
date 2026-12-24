@@ -1321,6 +1321,10 @@ export function ScheduleEntryCard({
   const scenes = (entry.sceneIds || []).map((id) => sceneById(show, id)).filter(Boolean);
   const linkedGear = (inventory || []).filter((i) => (i.assignments || []).some((a) => a.entryId === entry.id));
   const shortSlots = (entry.slots || []).filter((s) => !isFullyCovered(entry, s));
+  // Removing an entry takes its sign-ups with it, and the schedule has no Undo
+  // (sign-ups are written by the server), so it asks once first.
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
+  const signupCount = (entry.slots || []).reduce((n, s) => n + (s.signups || []).length, 0);
 
   return (
     <div style={{ display: 'flex', background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4, overflow: 'hidden', opacity: isPast ? 0.6 : 1 }}>
@@ -1361,10 +1365,23 @@ export function ScheduleEntryCard({
                   <Pencil size={13} />
                 </button>
               )}
-              {onRemove && (
-                <button onClick={onRemove} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label={`Remove ${entry.label}`}>
+              {onRemove && !confirmingRemove && (
+                <button onClick={() => setConfirmingRemove(true)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label={`Remove ${entry.label}`}>
                   <X size={13} />
                 </button>
+              )}
+              {onRemove && confirmingRemove && (
+                <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                  <span className="td-mono" style={{ fontSize: 12, color: COLOR.red }}>
+                    REMOVE?{signupCount ? ` ${signupCount} SIGN-UP${signupCount === 1 ? '' : 'S'} GO WITH IT` : ''}
+                  </span>
+                  <button onClick={() => { setConfirmingRemove(false); onRemove(); }} className="td-focusable" style={{ background: COLOR.red, color: COLOR.void, border: 'none', borderRadius: 3, padding: '3px 9px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+                    Remove
+                  </button>
+                  <button onClick={() => setConfirmingRemove(false)} className="td-focusable" style={{ background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '3px 9px', fontSize: 12, cursor: 'pointer' }}>
+                    Keep
+                  </button>
+                </span>
               )}
             </div>
           )}

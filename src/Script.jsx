@@ -204,6 +204,7 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
   const [adding, setAdding] = useState(false);
   const [newType, setNewType] = useState('cues');
   const [newLabel, setNewLabel] = useState('');
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   // Which choreography entry's "Insert page" picker is open, and which of
   // its formations are checked, so several can go in as one action.
   const [insertPickerFor, setInsertPickerFor] = useState(null);
@@ -605,7 +606,7 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
           return (
             <button
               key={v.id}
-              onClick={() => setActiveId(v.id)}
+              onClick={() => { setActiveId(v.id); setConfirmingDelete(false); }}
               className="td-focusable"
               title={`${v.fileName || ''} — ${v.pageCount || '?'} pages`}
               style={{
@@ -632,13 +633,13 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
             </button>
           );
         })}
-        {canEdit && (
+        {canEdit && base && (
           <button
             onClick={() => setAdding((a) => !a)}
             className="td-focusable"
             style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'transparent', color: COLOR.blueprint, border: `1px dashed ${COLOR.line}`, borderRadius: 20, padding: '5px 12px', fontSize: 12, cursor: 'pointer' }}
           >
-            <Plus size={12} /> Add a version
+            <Plus size={12} /> Add a markup
           </button>
         )}
       </div>
@@ -651,13 +652,16 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
         </div>
       )}
 
-      {canEdit && adding && (
+      {canEdit && adding && base && (
         <div style={{ marginTop: 12, background: COLOR.card, border: `1px solid ${COLOR.lineBright}`, borderRadius: 4, padding: 14 }}>
+          <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginBottom: 10 }}>
+            A new markup reads {base.fileName || 'the base script'} and starts with no markers. To swap the PDF itself, use Replace PDF on the base script.
+          </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: 10, marginBottom: 10 }}>
             <div>
               <label className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, display: 'block', marginBottom: 4 }}>WHICH SCRIPT IS THIS?</label>
               <select className="td-focusable" style={{ ...inputStyle, width: '100%' }} value={newType} onChange={(e) => setNewType(e.target.value)}>
-                {SCRIPT_TYPES.map((t) => (
+                {SCRIPT_TYPES.filter((t) => t.key !== 'original').map((t) => (
                   <option key={t.key} value={t.key}>{t.label}</option>
                 ))}
               </select>
@@ -673,16 +677,22 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
               />
             </div>
           </div>
-          <input ref={fileInputRef} type="file" accept="application/pdf" onChange={handleUpload} style={{ display: 'none' }} />
-          <button
-            onClick={() => fileInputRef.current && fileInputRef.current.click()}
-            disabled={uploading}
-            className="td-focusable"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '8px 16px', fontSize: 12.5, fontWeight: 700, cursor: uploading ? 'default' : 'pointer', opacity: uploading ? 0.6 : 1 }}
-          >
-            <Upload size={14} /> {uploading ? 'Reading PDF…' : 'Choose PDF'}
-          </button>
-          {uploadError && <div className="td-mono" style={{ fontSize: 12, color: COLOR.amber, marginTop: 10 }}>{uploadError}</div>}
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              onClick={addMarkup}
+              className="td-focusable"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '8px 16px', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}
+            >
+              <Plus size={14} /> Add markup
+            </button>
+            <button
+              onClick={() => { setAdding(false); setNewLabel(''); }}
+              className="td-focusable"
+              style={{ background: 'transparent', color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '8px 16px', fontSize: 12.5, cursor: 'pointer' }}
+            >
+              Cancel
+            </button>
+          </div>
         </div>
       )}
     </div>
@@ -792,9 +802,32 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
                 {script.published ? <><Check size={12} /> Published</> : <><Eye size={12} /> Publish to cast</>}
               </button>
             )}
-            {canEdit && (
+            {canEdit && confirmingDelete && (
+              <>
+                <span className="td-mono" style={{ fontSize: 12, color: COLOR.red, alignSelf: 'center' }}>
+                  {script === base
+                    ? `DELETE THE PDF${markups.length ? ` AND ${markups.length} MARKUP${markups.length === 1 ? '' : 'S'}` : ''}? THIS CAN'T BE UNDONE`
+                    : 'DELETE THIS MARKUP?'}
+                </span>
+                <button
+                  onClick={() => { setConfirmingDelete(false); replaceScript(); }}
+                  className="td-focusable"
+                  style={{ background: COLOR.red, color: COLOR.void, border: 'none', borderRadius: 3, padding: '7px 12px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+                >
+                  Delete
+                </button>
+                <button
+                  onClick={() => setConfirmingDelete(false)}
+                  className="td-focusable"
+                  style={{ background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '7px 12px', fontSize: 12, cursor: 'pointer' }}
+                >
+                  Keep
+                </button>
+              </>
+            )}
+            {canEdit && !confirmingDelete && (
             <button
-              onClick={replaceScript}
+              onClick={() => setConfirmingDelete(true)}
               className="td-focusable"
               title={script === base
                 ? `Delete the base PDF${markups.length ? ` and the ${markups.length} markup${markups.length === 1 ? '' : 's'} over it` : ''}.`
