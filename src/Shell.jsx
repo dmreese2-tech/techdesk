@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { PanelLeftClose, PanelLeftOpen, ArrowDown, ArrowUp, ArrowUpDown, Drama, Box, Boxes, Briefcase, Building2, CalendarCheck, CalendarDays, ChevronDown, Clapperboard, FileText, Footprints, KeyRound, LayoutGrid, Link2, ListChecks, LogOut, Mail, Music, Package, Radio, Search, Settings, Shirt, Star, Users } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { supabase } from './supabaseClient.js';
-import { STATUS_META, byName, assignmentFor } from './shared.jsx';
+import { byName, assignmentFor, isStruck, statusMetaFor } from './shared.jsx';
 import { loadPositionPermissions } from './permissions.js';
 import { StubPanel } from './ui.jsx';
 import techdeskMark from './assets/brand/techdesk-mark-on-dark.svg';
@@ -773,7 +773,10 @@ export function MyAccountPanel({ sectionTitle, sectionNote, hideHeader = false }
 export function ShowSwitcher({ shows, currentShowId, setCurrentShowId }) {
   const [open, setOpen] = useState(false);
   const current = shows.find((s) => s.id === currentShowId);
-  const meta = current ? STATUS_META[current.status] : null;
+  const meta = current ? statusMetaFor(current) : null;
+  // Struck shows live under Past shows on the Dashboard. The one you are on
+  // stays in the list so you can see where you are.
+  const listed = shows.filter((s) => !isStruck(s) || s.id === currentShowId);
 
   return (
     <div style={{ position: 'relative', marginBottom: 16 }}>
@@ -826,8 +829,8 @@ export function ShowSwitcher({ shows, currentShowId, setCurrentShowId }) {
             boxShadow: '0 8px 20px rgba(0,0,0,0.4)',
           }}
         >
-          {shows.map((s) => {
-            const m = STATUS_META[s.status];
+          {listed.map((s) => {
+            const m = statusMetaFor(s);
             const isSel = s.id === currentShowId;
             return (
               <button
@@ -1078,13 +1081,14 @@ export function HouseClock() {
 // then every module downstream already knows.
 // ---------------------------------------------------------------------------
 export function NoShowSelected({ shows, setCurrentShowId, label }) {
+  const listed = shows.filter((s) => !isStruck(s));
   return (
     <div>
-      <StubPanel label={`Select a show to view its ${label}`} hint="Pick a production from the switcher at the top of the sidebar, or create one on the Dashboard. Everything except the company rosters and Settings is scoped to one show." />
-      {shows.length > 0 && (
+      <StubPanel label={`Select a show to view its ${label}`} hint="Pick a production from the switcher at the top of the sidebar, or create one on the Dashboard. Everything except the company rosters and Settings is scoped to one show. Struck shows are under Past shows on the Dashboard." />
+      {listed.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 16, maxWidth: 420 }}>
-          {shows.map((s) => {
-            const meta = STATUS_META[s.status];
+          {listed.map((s) => {
+            const meta = statusMetaFor(s);
             return (
               <button
                 key={s.id}

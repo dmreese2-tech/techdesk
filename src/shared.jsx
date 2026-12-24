@@ -33,11 +33,62 @@ export {
 export const PHASES = ['design', 'build', 'tech', 'run', 'strike'];
 export const PHASE_LABELS = { design: 'Design', build: 'Build', tech: 'Tech', run: 'Run', strike: 'Strike' };
 
+// SHOW STAGES — one track a show moves along. It is stored as the two older
+// columns, phase and status, so nothing in the database changes: each stage
+// writes both, and a show read back gets its stage from them.
+export const STAGES = ['design', 'build', 'tech', 'run', 'struck'];
+export const STAGE_LABELS = { design: 'Design', build: 'Build', tech: 'Tech', run: 'Run', struck: 'Struck' };
+
+export function showStage(show) {
+  if (!show) return 'design';
+  if (show.status === 'dark') return 'struck';
+  // Strike was a phase of its own; a show in it that isn't marked struck yet
+  // is still on the board, as running.
+  let stage = show.phase === 'strike' ? 'run' : STAGES.includes(show.phase) ? show.phase : 'design';
+  if (show.status === 'running' && STAGES.indexOf(stage) < STAGES.indexOf('run')) stage = 'run';
+  return stage;
+}
+
+export function stageFields(stage) {
+  if (stage === 'struck') return { phase: 'strike', status: 'dark' };
+  if (stage === 'run') return { phase: 'run', status: 'running' };
+  return { phase: STAGES.includes(stage) ? stage : 'design', status: 'standby' };
+}
+
+export function nextStage(stage) {
+  const i = STAGES.indexOf(stage);
+  return i >= 0 && i < STAGES.length - 1 ? STAGES[i + 1] : null;
+}
+
+export const isStruck = (show) => showStage(show) === 'struck';
+
+// Is this show finished but not struck yet? Yes once every schedule entry is
+// in the past. A show with nothing on its schedule counts as finished two
+// weeks after it opened. Returns the date it finished, or null.
+const DONE_AFTER_OPENING_DAYS = 14;
+export function strikeDueSince(show, todayStr = TODAY_STR) {
+  if (!show || isStruck(show)) return null;
+  const dates = (show.schedule || []).map((e) => e && e.date).filter(Boolean).sort();
+  if (dates.length > 0) {
+    const last = dates[dates.length - 1];
+    return last < todayStr ? last : null;
+  }
+  if (!show.openDate) return null;
+  const opened = new Date(`${show.openDate}T00:00:00`);
+  const today = new Date(`${todayStr}T00:00:00`);
+  if (Number.isNaN(opened.getTime())) return null;
+  return (today - opened) / 86400000 >= DONE_AFTER_OPENING_DAYS ? show.openDate : null;
+}
+
 export const STATUS_META = {
   standby: { label: 'In prep', color: COLOR.amber, dim: COLOR.amberDim, cls: 'cue-light-standby' },
   running: { label: 'Running', color: COLOR.green, dim: COLOR.greenDim, cls: 'cue-light-running' },
   dark: { label: 'Struck', color: COLOR.slate, dim: COLOR.slateDim, cls: '' },
 };
+
+// The light and word for a show, read through its stage so odd stored values
+// still get one.
+export const statusMetaFor = (show) => STATUS_META[stageFields(showStage(show)).status];
 
 export const TODAY_STR = (() => {
   const d = new Date();

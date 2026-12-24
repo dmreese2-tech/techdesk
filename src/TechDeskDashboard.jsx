@@ -239,7 +239,7 @@ import { putBack, putBackInCueSheets, putBackInShows, removalMessage, removedFro
 // sheets) will hang off of. Kept intentionally plain so it can later be
 // swapped for a real API/store without touching the components below.
 // ---------------------------------------------------------------------------
-import { PHASES, PHASE_LABELS, STATUS_META, TODAY_STR, seedShows, INITIAL_DEPARTMENTS, INITIAL_DEPARTMENT_ORDER, seedCrew, INITIAL_CAST_TYPES, INITIAL_CAST_TYPE_ORDER, seedActors, seedStaff, seedMusicians, seedInventory, cueDepartments, stockDepartments, orderFor, positionNames, seedCueSheets, absorbLegacyCalls, seedVenues, seedLocations, seedInstruments } from './shared.jsx';
+import { STAGES, STAGE_LABELS, STATUS_META, TODAY_STR, isStruck, showStage, stageFields, seedShows, INITIAL_DEPARTMENTS, INITIAL_DEPARTMENT_ORDER, seedCrew, INITIAL_CAST_TYPES, INITIAL_CAST_TYPE_ORDER, seedActors, seedStaff, seedMusicians, seedInventory, cueDepartments, stockDepartments, orderFor, positionNames, seedCueSheets, absorbLegacyCalls, seedVenues, seedLocations, seedInstruments } from './shared.jsx';
 
 
 
@@ -1050,15 +1050,34 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     applyScheduleEntry(showId, updated);
   }
 
+  // The board shows the shows still in progress. Struck shows wait under
+  // Past shows, where they can be brought back.
   const filtered = useMemo(() => {
-    if (filter === 'all') return shows;
-    return shows.filter((s) => s.phase === filter);
+    if (filter === 'all') return shows.filter((s) => !isStruck(s));
+    if (filter === 'past') return shows.filter((s) => isStruck(s));
+    return shows.filter((s) => showStage(s) === filter);
   }, [shows, filter]);
 
-  const filters = [{ id: 'all', label: 'All' }, ...PHASES.map((p) => ({ id: p, label: PHASE_LABELS[p] }))];
+  const pastCount = shows.filter((s) => isStruck(s)).length;
+  const filters = [
+    { id: 'all', label: 'All' },
+    ...STAGES.filter((p) => p !== 'struck').map((p) => ({ id: p, label: STAGE_LABELS[p] })),
+    { id: 'past', label: `Past shows${pastCount ? ` (${pastCount})` : ''}` },
+  ];
+
+  // One way to change a show, for the Edit form and the card's stage buttons.
+  // A show that is struck while you are working on it hands over to the next
+  // show still in progress, so the menu doesn't stay on a finished show.
+  function saveShow(showId, patch) {
+    setShows((prev) => prev.map((s) => (s.id === showId ? { ...s, ...patch } : s)));
+    if (showId === currentShowId && patch.status === 'dark') {
+      const nextShow = shows.find((s) => s.id !== showId && !isStruck(s));
+      if (nextShow) setCurrentShowId(nextShow.id);
+    }
+  }
   const currentShow = shows.find((s) => s.id === currentShowId) || null;
   const headerConfig = {
-    dashboard: { eyebrow: 'PRODUCTION BOARD', title: `${shows.filter((s) => s.status !== 'dark').length} Active Productions` },
+    dashboard: { eyebrow: 'PRODUCTION BOARD', title: `${shows.filter((s) => !isStruck(s)).length} Active Productions` },
     schedule: currentShow
       ? {
           eyebrow: `SCHEDULE — ${currentShow.title.toUpperCase()}`,
@@ -1378,7 +1397,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
                     show={show}
                     venues={venues}
                     onSave={(patch) => {
-                      setShows((prev) => prev.map((s) => (s.id === editingShowId ? { ...s, ...patch } : s)));
+                      saveShow(show.id, patch);
                       setEditingShowId(null);
                     }}
                     onClose={() => setEditingShowId(null)}
@@ -1389,12 +1408,15 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
                     show={show}
                     isCurrent={show.id === currentShowId}
                     onEdit={() => setEditingShowId(show.id)}
+                    onStage={(stage) => saveShow(show.id, stageFields(stage))}
                     onSetCurrent={() => setCurrentShowId(show.id)}
                   />
                 )))}
               </div>
             ) : (
-              <StubPanel label="No productions in this phase" hint="No production is in this phase right now. Switch the filter above, or open a production and change its phase from the pencil on its card." />
+              filter === 'past'
+                ? <StubPanel label="No past shows" hint="A show lands here once it is struck. Strike one from its card when the run is over." />
+                : <StubPanel label="No productions at this stage" hint="No production is at this stage right now. Switch the filter above, or move a show along with the button on its card." />
             )}
 
             {/* Legend */}
