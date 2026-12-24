@@ -42,7 +42,7 @@ export function AudioOptionsFields({ audioOptions, value, onChange }) {
             checked={!!value.miced}
             onChange={(e) => onChange({ ...value, miced: e.target.checked, micType: e.target.checked ? value.micType || 'Wireless Lav' : '' })}
           />
-          <span className="td-mono" style={{ fontSize: 11, color: COLOR.textMuted }}>Mic'd for this show</span>
+          <span className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted }}>Mic'd for this show</span>
         </label>
         {value.miced && (
           <input
@@ -62,11 +62,11 @@ export function AudioOptionsFields({ audioOptions, value, onChange }) {
       <div style={rowStyle}>
         <label style={checkboxLabel}>
           <input type="checkbox" checked={!!value.electric} onChange={(e) => onChange({ ...value, electric: e.target.checked })} />
-          <span className="td-mono" style={{ fontSize: 11, color: COLOR.textMuted }}>Plays electric</span>
+          <span className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted }}>Plays electric</span>
         </label>
         <label style={checkboxLabel}>
           <input type="checkbox" checked={!!value.monitorMix} onChange={(e) => onChange({ ...value, monitorMix: e.target.checked })} />
-          <span className="td-mono" style={{ fontSize: 11, color: COLOR.textMuted }}>Needs own monitor mix</span>
+          <span className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted }}>Needs own monitor mix</span>
         </label>
       </div>
     );
@@ -144,7 +144,7 @@ function RoleRows({ rows, setRows, roleLabel, rolePlaceholder, roleOptions, cate
           type="button"
           onClick={addRow}
           className="td-focusable"
-          style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: 'none', color: COLOR.amber, cursor: 'pointer', fontSize: 11, padding: '2px 0', marginBottom: 4 }}
+          style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: 'none', color: COLOR.amber, cursor: 'pointer', fontSize: 12, padding: '2px 0', marginBottom: 4 }}
         >
           <Plus size={12} /> Add another role
         </button>
@@ -170,7 +170,7 @@ export function PeopleSignIn({ personLabel, roleLabel, rolePlaceholder, roleOpti
     color: COLOR.textPrimary,
     fontSize: 13,
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   if (currentUser && currentAssignment) {
     return (
@@ -188,14 +188,14 @@ export function PeopleSignIn({ personLabel, roleLabel, rolePlaceholder, roleOpti
       >
         <span className="td-body" style={{ fontSize: 13, color: COLOR.textPrimary }}>
           Signed in as <strong>{currentUser.name}</strong>
-          <span className="td-mono" style={{ fontSize: 11, color: COLOR.textSubtle, marginLeft: 8 }}>
+          <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, marginLeft: 8 }}>
             {currentAssignment.roleTitle} · {categoryMap[currentAssignment.category]?.label} · {show.title}
           </span>
         </span>
         <button
           onClick={() => setCurrentUserId(null)}
           className="td-focusable"
-          style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer', textDecoration: 'underline' }}
+          style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 12, cursor: 'pointer', textDecoration: 'underline' }}
         >
           Not you? Sign out
         </button>
@@ -356,7 +356,7 @@ function PersonEditForm({ person, assignment, show, shows, categoryMap, category
     fontSize: 12.5,
     width: '100%',
   };
-  const labelStyle = { fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
+  const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
 
   function save() {
     setPeople((prev) =>
@@ -391,7 +391,7 @@ function PersonEditForm({ person, assignment, show, shows, categoryMap, category
   return (
     <div>
       {show && (
-        <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.blueprint, letterSpacing: '0.04em', marginBottom: 8 }}>
+        <div className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, letterSpacing: '0.04em', marginBottom: 8 }}>
           {roleLabel} & CATEGORY ARE SPECIFIC TO {show.title.toUpperCase()}
         </div>
       )}
@@ -441,7 +441,7 @@ function PersonEditForm({ person, assignment, show, shows, categoryMap, category
             {history.map((a) => {
               const s = shows.find((sh) => sh.id === a.showId);
               return (
-                <span key={a.id} className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '3px 8px' }}>
+                <span key={a.id} className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '3px 8px' }}>
                   {s ? s.title : a.showId} — {a.roleTitle}
                 </span>
               );
@@ -454,14 +454,14 @@ function PersonEditForm({ person, assignment, show, shows, categoryMap, category
           onClick={save}
           disabled={!draft.name.trim() || (!!show && !draft.roleRows.some((r) => r.roleTitle.trim()))}
           className="td-focusable"
-          style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '6px 14px', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}
+          style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '6px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
         >
           Save
         </button>
         <button
           onClick={onDone}
           className="td-focusable"
-          style={{ background: 'transparent', color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '6px 14px', fontSize: 11.5, cursor: 'pointer' }}
+          style={{ background: 'transparent', color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '6px 14px', fontSize: 12, cursor: 'pointer' }}
         >
           Cancel
         </button>
@@ -548,7 +548,7 @@ export function PeopleRosterRow({ person, assignment: assignmentProp, show, show
       <div style={{ minWidth: 0, flex: '0 1 auto' }}>
         <div className="td-body" style={{ fontSize: 13.5, color: COLOR.textPrimary, fontWeight: 500, ...truncate }}>{person.name}</div>
         {show && (
-          <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle, marginTop: 2, fontStyle: assignment ? 'normal' : 'italic', ...truncate }}>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 2, fontStyle: assignment ? 'normal' : 'italic', ...truncate }}>
             {assignment ? assignment.roleTitle : `Not on ${show.title}`}
           </div>
         )}
@@ -557,18 +557,18 @@ export function PeopleRosterRow({ person, assignment: assignmentProp, show, show
         {history.map((a) => {
           const s = shows.find((sh) => sh.id === a.showId);
           return (
-            <span key={a.id} className="td-mono" style={{ fontSize: 9.5, color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '2px 6px' }}>
+            <span key={a.id} className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '2px 6px' }}>
               {s ? s.title : a.showId} — {a.roleTitle}
             </span>
           );
         })}
         {audioOptions === 'mic' && assignment?.miced && (
-          <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '2px 6px' }}>
+          <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '2px 6px' }}>
             MIC'D · {assignment.micType || 'Wireless Lav'}
           </span>
         )}
         {audioOptions === 'electric' && assignment?.electric && (
-          <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '2px 6px' }}>
+          <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '2px 6px' }}>
             ELECTRIC{assignment.monitorMix ? ' · OWN MIX' : ''}
           </span>
         )}
@@ -622,7 +622,7 @@ export function PeopleRosterRow({ person, assignment: assignmentProp, show, show
           <button
             onClick={startEdit}
             className="td-focusable"
-            style={{ background: 'transparent', color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '3px 9px', fontSize: 10.5, fontWeight: 600, cursor: 'pointer' }}
+            style={{ background: 'transparent', color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '3px 9px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
           >
             Add to show
           </button>
@@ -648,7 +648,7 @@ export function PeopleRosterRow({ person, assignment: assignmentProp, show, show
           borderRadius: 3,
         }}
       >
-        <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.amber, flex: 1, minWidth: 120, lineHeight: 1.5 }}>
+        <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber, flex: 1, minWidth: 120, lineHeight: 1.5 }}>
           {confirmingDelete ? (
             <>
               DELETE {person.name.toUpperCase()} FROM THE COMPANY?
@@ -662,14 +662,14 @@ export function PeopleRosterRow({ person, assignment: assignmentProp, show, show
         <button
           onClick={confirmingDelete ? deleteFromCompany : takeOffShow}
           className="td-focusable"
-          style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '4px 11px', fontSize: 10.5, fontWeight: 600, cursor: 'pointer' }}
+          style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '4px 11px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
         >
           {confirmingDelete ? 'Delete' : 'Remove'}
         </button>
         <button
           onClick={() => { setConfirmingDelete(false); setConfirmingRemove(false); }}
           className="td-focusable"
-          style={{ background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '4px 11px', fontSize: 10.5, cursor: 'pointer' }}
+          style={{ background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '4px 11px', fontSize: 12, cursor: 'pointer' }}
         >
           {confirmingDelete ? 'Cancel' : 'Keep'}
         </button>
@@ -741,7 +741,7 @@ export function PeopleRosterGroups({ people, show, shows, categoryMap, categoryO
       {notOnShow.length > 0 && (
         <div>
           {show && (
-            <div className="td-mono" style={{ fontSize: 11, color: COLOR.blueprint, letterSpacing: '0.1em', marginBottom: 10 }}>
+            <div className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, letterSpacing: '0.1em', marginBottom: 10 }}>
               REST OF THE COMPANY — {notOnShow.length}
             </div>
           )}
@@ -821,46 +821,46 @@ function PeopleTableRow({ person, assignment: assignmentProp, show, shows, categ
         </td>
         {show && (
           <td style={cellStyle}>
-            <span className="td-mono" style={{ fontSize: 11.5, color: assignment ? COLOR.textMuted : COLOR.textFaint, fontStyle: assignment ? 'normal' : 'italic' }}>
+            <span className="td-mono" style={{ fontSize: 12, color: assignment ? COLOR.textMuted : COLOR.textFaint, fontStyle: assignment ? 'normal' : 'italic' }}>
               {roleText || `Not on ${show.title}`}
             </span>
           </td>
         )}
         {show && (
           <td style={cellStyle}>
-            <span className="td-mono" style={{ fontSize: 11.5, color: COLOR.textMuted }}>{categoryText || '—'}</span>
+            <span className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted }}>{categoryText || '—'}</span>
           </td>
         )}
         <td style={cellStyle}>
           {person.phone ? (
-            <a href={`tel:${person.phone}`} className="td-focusable td-mono" style={{ color: COLOR.textMuted, fontSize: 11.5, textDecoration: 'none' }}>
+            <a href={`tel:${person.phone}`} className="td-focusable td-mono" style={{ color: COLOR.textMuted, fontSize: 12, textDecoration: 'none' }}>
               {person.phone}
             </a>
           ) : (
-            <span className="td-mono" style={{ fontSize: 11.5, color: COLOR.textSubtle }}>—</span>
+            <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>—</span>
           )}
         </td>
         <td style={cellStyle}>
           {person.email ? (
-            <a href={`mailto:${person.email}`} className="td-focusable td-mono" style={{ color: COLOR.textMuted, fontSize: 11.5, textDecoration: 'none' }}>
+            <a href={`mailto:${person.email}`} className="td-focusable td-mono" style={{ color: COLOR.textMuted, fontSize: 12, textDecoration: 'none' }}>
               {person.email}
             </a>
           ) : (
             <span title={`No email for ${person.name}. Without one they can't link their account to this roster entry.`} style={{ color: COLOR.amberDim, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
               <MailWarning size={12} strokeWidth={1.75} />
-              <span className="td-mono" style={{ fontSize: 11 }}>Missing</span>
+              <span className="td-mono" style={{ fontSize: 12 }}>Missing</span>
             </span>
           )}
         </td>
         {showAudioCol && (
           <td style={cellStyle}>
             {audioOptions === 'mic' && assignment?.miced && (
-              <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '2px 6px', whiteSpace: 'nowrap' }}>
+              <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '2px 6px', whiteSpace: 'nowrap' }}>
                 MIC'D{assignment.micType ? ` · ${assignment.micType}` : ''}
               </span>
             )}
             {audioOptions === 'electric' && assignment?.electric && (
-              <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '2px 6px', whiteSpace: 'nowrap' }}>
+              <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '2px 6px', whiteSpace: 'nowrap' }}>
                 ELECTRIC{assignment.monitorMix ? ' · OWN MIX' : ''}
               </span>
             )}
@@ -868,7 +868,7 @@ function PeopleTableRow({ person, assignment: assignmentProp, show, shows, categ
         )}
         {!show && (
           <td style={cellStyle}>
-            <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle }}>
+            <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>
               {history.length ? `${history.length} show${history.length === 1 ? '' : 's'}` : '—'}
             </span>
           </td>
@@ -903,7 +903,7 @@ function PeopleTableRow({ person, assignment: assignmentProp, show, shows, categ
               <button
                 onClick={() => setEditing(true)}
                 className="td-focusable"
-                style={{ background: 'transparent', color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '3px 9px', fontSize: 10, fontWeight: 600, cursor: 'pointer' }}
+                style={{ background: 'transparent', color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '3px 9px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
               >
                 Add to show
               </button>
@@ -915,7 +915,7 @@ function PeopleTableRow({ person, assignment: assignmentProp, show, shows, categ
         <tr>
           <td colSpan={colCount} style={{ padding: '8px 10px', borderBottom: `1px solid ${COLOR.amberDim}`, background: COLOR.void }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.amber, flex: 1, minWidth: 120, lineHeight: 1.5 }}>
+              <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber, flex: 1, minWidth: 120, lineHeight: 1.5 }}>
                 {confirmingDelete ? (
                   <>
                     DELETE {person.name.toUpperCase()} FROM THE COMPANY?
@@ -929,14 +929,14 @@ function PeopleTableRow({ person, assignment: assignmentProp, show, shows, categ
               <button
                 onClick={confirmingDelete ? deleteFromCompany : takeOffShow}
                 className="td-focusable"
-                style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '4px 11px', fontSize: 10.5, fontWeight: 600, cursor: 'pointer' }}
+                style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '4px 11px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
               >
                 {confirmingDelete ? 'Delete' : 'Remove'}
               </button>
               <button
                 onClick={() => { setConfirmingDelete(false); setConfirmingRemove(false); }}
                 className="td-focusable"
-                style={{ background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '4px 11px', fontSize: 10.5, cursor: 'pointer' }}
+                style={{ background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '4px 11px', fontSize: 12, cursor: 'pointer' }}
               >
                 {confirmingDelete ? 'Cancel' : 'Keep'}
               </button>
@@ -959,7 +959,7 @@ export function PeopleTable({ people, show, shows, categoryMap, categoryOrder, r
   const th = {
     textAlign: 'left',
     padding: '7px 8px',
-    fontSize: 9.5,
+    fontSize: 12,
     letterSpacing: '0.06em',
     color: COLOR.textSubtle,
     borderBottom: `1px solid ${COLOR.lineBright}`,
@@ -971,7 +971,7 @@ export function PeopleTable({ people, show, shows, categoryMap, categoryOrder, r
     return (
       <div style={{ marginBottom: 22 }}>
         {title && (
-          <div className="td-mono" style={{ fontSize: 11, color: COLOR.blueprint, letterSpacing: '0.1em', marginBottom: 8 }}>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, letterSpacing: '0.1em', marginBottom: 8 }}>
             {title}
           </div>
         )}
@@ -1045,7 +1045,7 @@ export function NewPersonForm({ show, personLabel, roleLabel, rolePlaceholder, r
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   return (
     <div style={{ background: COLOR.card, border: `1px solid ${COLOR.lineBright}`, borderRadius: 4, padding: 18, marginBottom: 20 }}>
@@ -1090,7 +1090,7 @@ export function NewPersonForm({ show, personLabel, roleLabel, rolePlaceholder, r
 
       {show && <AudioOptionsFields audioOptions={audioOptions} value={audioFields} onChange={setAudioFields} />}
 
-      <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, marginTop: 12 }}>
+      <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 12 }}>
         {show
           ? `If this name matches someone already on the ${personLabel} list, this just adds them to ${show.title} — it won't create a duplicate person.`
           : 'Adds a baseline entry with no show assigned yet. Pick a show later to give them a role.'}
@@ -1216,7 +1216,7 @@ export function PeopleModule({ show, shows, people, setPeople, currentUserId, se
       )}
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, gap: 12, flexWrap: 'wrap' }}>
-        <div className="td-mono" style={{ fontSize: 11, color: COLOR.blueprint, letterSpacing: '0.1em' }}>
+        <div className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, letterSpacing: '0.1em' }}>
           {people.length} ON THE {personLabel.toUpperCase()} LIST
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -1238,7 +1238,7 @@ export function PeopleModule({ show, shows, people, setPeople, currentUserId, se
                 color: view === 'grouped' ? COLOR.amber : COLOR.textFaint,
                 border: 'none',
                 padding: '6px 10px',
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 600,
                 cursor: 'pointer',
               }}
@@ -1260,7 +1260,7 @@ export function PeopleModule({ show, shows, people, setPeople, currentUserId, se
                 border: 'none',
                 borderLeft: `1px solid ${COLOR.line}`,
                 padding: '6px 10px',
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 600,
                 cursor: 'pointer',
               }}

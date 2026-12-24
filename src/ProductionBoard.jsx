@@ -27,7 +27,7 @@ export function PhaseRule({ phase }) {
           <div
             className="td-mono"
             style={{
-              fontSize: 9,
+              fontSize: 12,
               marginTop: 4,
               color: i === activeIndex ? COLOR.amber : COLOR.textFaint,
               letterSpacing: '0.05em',
@@ -64,7 +64,7 @@ export function ShowCard({ show, isCurrent, onSetCurrent, onEdit }) {
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
-          <div className="td-mono" style={{ fontSize: 10, color: COLOR.blueprint, letterSpacing: '0.08em', marginBottom: 4 }}>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, letterSpacing: '0.08em', marginBottom: 4 }}>
             {show.venue.toUpperCase()}
           </div>
           <h3 className="td-display" style={{ fontSize: 20, fontWeight: 600, color: COLOR.textPrimary, letterSpacing: '0.02em', margin: 0 }}>
@@ -93,7 +93,7 @@ export function ShowCard({ show, isCurrent, onSetCurrent, onEdit }) {
               display: 'inline-block',
             }}
           />
-          <span className="td-mono" style={{ fontSize: 10, color: meta.color, letterSpacing: '0.05em' }}>
+          <span className="td-mono" style={{ fontSize: 12, color: meta.color, letterSpacing: '0.05em' }}>
             {meta.label.toUpperCase()}
           </span>
         </div>
@@ -106,7 +106,7 @@ export function ShowCard({ show, isCurrent, onSetCurrent, onEdit }) {
       <PhaseRule phase={show.phase} />
 
       <div style={{ marginTop: 14 }}>
-        <span className="td-mono" style={{ fontSize: 10, color: next ? COLOR.amber : COLOR.textFaint, letterSpacing: '0.04em' }}>
+        <span className="td-mono" style={{ fontSize: 12, color: next ? COLOR.amber : COLOR.textFaint, letterSpacing: '0.04em' }}>
           {next ? `NEXT: ${next.label.toUpperCase()} · ${formatShortDate(next.date)}` : schedule.length > 0 ? 'SCHEDULE COMPLETE' : 'NO SCHEDULE YET'}
         </span>
       </div>
@@ -122,14 +122,14 @@ export function ShowCard({ show, isCurrent, onSetCurrent, onEdit }) {
         }}
       >
         <div>
-          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, marginBottom: 3 }}>TODAY'S CALL</div>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, marginBottom: 3 }}>TODAY'S CALL</div>
           <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textPrimary }}>{show.crewCallToday}</div>
         </div>
         <div style={{ textAlign: 'right' }}>
           <div className="td-mono" style={{ fontSize: 22, color: dtOpen >= 0 && dtOpen <= 7 ? COLOR.amber : COLOR.textPrimary, lineHeight: 1 }}>
             {dtOpen > 0 ? dtOpen : dtOpen === 0 ? 'OPENS' : '—'}
           </div>
-          <div className="td-mono" style={{ fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>
             {dtOpen > 0 ? 'DAYS TO OPEN' : dtOpen === 0 ? 'TONIGHT' : pastOpeningLabel(show.status)}
           </div>
         </div>
@@ -147,7 +147,7 @@ export function ShowCard({ show, isCurrent, onSetCurrent, onEdit }) {
           border: `1px solid ${isCurrent ? COLOR.amberDim : COLOR.line}`,
           borderRadius: 3,
           padding: '7px 0',
-          fontSize: 11.5,
+          fontSize: 12,
           fontFamily: "'Inter', sans-serif",
           fontWeight: 600,
           letterSpacing: '0.02em',
@@ -201,7 +201,7 @@ export function GetStarted({ steps, onGo, hasShow }) {
         <button
           onClick={toggle}
           className="td-focusable"
-          style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textMuted, fontSize: 11, padding: '5px 10px', cursor: 'pointer', whiteSpace: 'nowrap' }}
+          style={{ background: 'transparent', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textMuted, fontSize: 12, padding: '5px 10px', cursor: 'pointer', whiteSpace: 'nowrap' }}
         >
           {doneCount}/{steps.length} · {collapsed ? 'Show' : 'Hide'}
         </button>
@@ -216,12 +216,12 @@ export function GetStarted({ steps, onGo, hasShow }) {
               className="td-focusable"
               style={{ display: 'flex', alignItems: 'flex-start', gap: 12, background: 'transparent', border: 'none', borderRadius: 3, padding: '8px', cursor: 'pointer', textAlign: 'left' }}
             >
-              <span className="td-mono" style={{ width: 22, flexShrink: 0, fontSize: 11, color: step.done ? COLOR.green : COLOR.textFaint, paddingTop: 2 }}>
+              <span className="td-mono" style={{ width: 22, flexShrink: 0, fontSize: 12, color: step.done ? COLOR.green : COLOR.textFaint, paddingTop: 2 }}>
                 {step.done ? '✓' : String(i + 1).padStart(2, '0')}
               </span>
               <span style={{ flex: 1 }}>
                 <span className="td-body" style={{ display: 'block', fontSize: 13, color: step.done ? COLOR.textMuted : COLOR.textPrimary }}>{step.label}</span>
-                <span className="td-body" style={{ display: 'block', fontSize: 11.5, color: COLOR.textSubtle, marginTop: 2 }}>{step.note}</span>
+                <span className="td-body" style={{ display: 'block', fontSize: 12, color: COLOR.textSubtle, marginTop: 2 }}>{step.note}</span>
               </span>
             </button>
           ))}
@@ -249,7 +249,7 @@ export function EditShowForm({ show, venues, onSave, onClose }) {
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   return (
     <div style={{ background: COLOR.card, border: `1px solid ${COLOR.lineBright}`, borderRadius: 4, padding: 18, marginBottom: 20 }}>
@@ -348,7 +348,7 @@ export function NewShowForm({ venues, onAdd, onClose }) {
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   return (
     <div style={{ background: COLOR.card, border: `1px solid ${COLOR.lineBright}`, borderRadius: 4, padding: 18, marginBottom: 20 }}>
@@ -377,7 +377,7 @@ export function NewShowForm({ venues, onAdd, onClose }) {
         </div>
       </div>
 
-      <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, marginTop: 12 }}>
+      <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 12 }}>
         Load-in, rehearsals, and strike get built out in the Schedule section once this show is on the board.
       </div>
 

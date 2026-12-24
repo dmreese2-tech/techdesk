@@ -41,7 +41,7 @@ export default function CalendarSubscribe({ orgId }) {
 
   return (
     <section aria-label="Calendar" style={{ marginTop: 18 }}>
-      <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle, letterSpacing: '0.08em', marginBottom: 8 }}>CALENDAR</div>
+      <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.08em', marginBottom: 8 }}>CALENDAR</div>
       <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textSubtle, lineHeight: 1.55, marginBottom: 10 }}>
         Put your calls in your phone's calendar. They update on their own when a call moves; Google Calendar can take several hours to catch up.
       </div>
@@ -69,7 +69,7 @@ export default function CalendarSubscribe({ orgId }) {
         )}
       </div>
       {note && <div role="status" className="td-body" style={{ fontSize: 12.5, color: COLOR.textPrimary, marginTop: 10, lineHeight: 1.5 }}>{note}</div>}
-      <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, marginTop: 10, lineHeight: 1.5 }}>
+      <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 10, lineHeight: 1.5 }}>
         Keep this link private. Anyone who has it can see your calls.
       </div>
     </section>

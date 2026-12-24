@@ -36,7 +36,7 @@ export function CostumeForm({ show, showActors, inventory, locations, characters
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   function pickInventoryItem(id) {
     setInventoryItemId(id);
@@ -162,7 +162,7 @@ export function CostumeForm({ show, showActors, inventory, locations, characters
 
       <label style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 12, cursor: 'pointer' }}>
         <input type="checkbox" checked={acquired} onChange={(e) => setAcquired(e.target.checked)} />
-        <span className="td-mono" style={{ fontSize: 11, color: acquired ? COLOR.green : COLOR.textMuted }}>Acquired</span>
+        <span className="td-mono" style={{ fontSize: 12, color: acquired ? COLOR.green : COLOR.textMuted }}>Acquired</span>
       </label>
 
       <div style={{ marginTop: 12 }}>
@@ -215,7 +215,7 @@ export function CostumeCard({ costume, show, inventory, onEdit, onRemove, orgId,
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
         <div>
           <div className="td-body" style={{ fontSize: 13, color: COLOR.textPrimary, fontWeight: 500 }}>{costume.description}</div>
-          <div className="td-mono" style={{ fontSize: 10, color: COLOR.blueprint, marginTop: 3 }}>{sceneLabel(show, costume.sceneId)}</div>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, marginTop: 3 }}>{sceneLabel(show, costume.sceneId)}</div>
         </div>
         <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
           <button onClick={onEdit} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label="Edit costume need">
@@ -230,25 +230,25 @@ export function CostumeCard({ costume, show, inventory, onEdit, onRemove, orgId,
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
         <span
           className="td-mono"
-          style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 9.5, color: costume.acquired ? COLOR.green : COLOR.amber, border: `1px solid ${costume.acquired ? COLOR.green : COLOR.amberDim}`, borderRadius: 3, padding: '2px 7px' }}
+          style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: costume.acquired ? COLOR.green : COLOR.amber, border: `1px solid ${costume.acquired ? COLOR.green : COLOR.amberDim}`, borderRadius: 3, padding: '2px 7px' }}
         >
           {costume.acquired ? <Check size={10} /> : <AlertTriangle size={10} />}
           {costume.acquired ? 'ACQUIRED' : 'STILL NEEDED'}
         </span>
-        <span className="td-mono" style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 9.5, color: COLOR.textSubtle }}>
+        <span className="td-mono" style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: COLOR.textSubtle }}>
           <SourceIcon size={10} /> {sourceMeta.label.toUpperCase()}
         </span>
-        {costume.location && <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle }}>· {costume.location}</span>}
-        {costume.cost > 0 && <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle }}>· ${costume.cost}</span>}
+        {costume.location && <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>· {costume.location}</span>}
+        {costume.cost > 0 && <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>· ${costume.cost}</span>}
       </div>
 
       {linkedItem && (
-        <div className="td-mono" style={{ fontSize: 10, color: COLOR.amber, marginTop: 6 }}>
+        <div className="td-mono" style={{ fontSize: 12, color: COLOR.amber, marginTop: 6 }}>
           {linkedItem.assetNo} — {linkedItem.name}
         </div>
       )}
 
-      {costume.notes && <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, marginTop: 6, lineHeight: 1.4 }}>{costume.notes}</div>}
+      {costume.notes && <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 6, lineHeight: 1.4 }}>{costume.notes}</div>}
       <ReferenceImages
         orgId={orgId}
         showId={show.id}
@@ -375,13 +375,13 @@ export function CostumesModule({ show, actors, inventory, locations, setShows, c
         />
       </div>
       <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', marginBottom: 18 }}>
-        <span className="td-mono" style={{ fontSize: 11, color: COLOR.textMuted }}>
+        <span className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted }}>
           <strong style={{ color: COLOR.amber }}>{costumes.length}</strong> costume needs
         </span>
-        <span className="td-mono" style={{ fontSize: 11, color: COLOR.textMuted }}>
+        <span className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted }}>
           <strong style={{ color: COLOR.green }}>{acquiredCount}</strong> acquired
         </span>
-        <span className="td-mono" style={{ fontSize: 11, color: COLOR.textMuted }}>
+        <span className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted }}>
           <strong style={{ color: COLOR.amber }}>{neededCount}</strong> still needed
         </span>
       </div>
@@ -434,14 +434,14 @@ export function CostumesModule({ show, actors, inventory, locations, setShows, c
               <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 8, flexWrap: 'wrap' }}>
                 <span className="td-display" style={{ fontSize: 14, color: COLOR.textMuted, letterSpacing: '0.03em' }}>{g.title}</span>
                 {g.cast ? (
-                  <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle }}>{g.cast.name}</span>
+                  <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>{g.cast.name}</span>
                 ) : (
                   // The work is real whether or not the part is filled; this
                   // says which without hiding anything.
                   <span
                     className="td-mono"
                     title={g.orphan ? 'These costumes are not attached to a character yet — edit one to attach it.' : 'Nobody is cast in this role yet. The costumes still count.'}
-                    style={{ fontSize: 9.5, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 20, padding: '2px 8px', letterSpacing: '0.06em' }}
+                    style={{ fontSize: 12, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 20, padding: '2px 8px', letterSpacing: '0.06em' }}
                   >
                     {g.orphan ? 'NO ROLE' : 'NOT CAST'}
                   </span>

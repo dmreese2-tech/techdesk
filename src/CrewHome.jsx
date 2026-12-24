@@ -76,7 +76,7 @@ function TabBar({ tab, setTab, openCount }) {
               <span
                 className="td-mono"
                 aria-label={`${openCount} open`}
-                style={{ position: 'absolute', top: 6, left: '50%', marginLeft: 10, minWidth: 18, height: 18, borderRadius: 9, padding: '0 5px', background: COLOR.signal, color: COLOR.void, fontSize: 11, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                style={{ position: 'absolute', top: 6, left: '50%', marginLeft: 10, minWidth: 18, height: 18, borderRadius: 9, padding: '0 5px', background: COLOR.signal, color: COLOR.void, fontSize: 12, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               >
                 {openCount > 99 ? '99+' : openCount}
               </span>
@@ -101,7 +101,7 @@ function NextUp({ next, onOpen }) {
       aria-label={`Next call: ${entry.label || 'Call'}, ${formatShortDate(entry.date)} ${formatTime12h(entry.time)}, ${show.title}. Open my calls.`}
       style={{ display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer', background: COLOR.card, border: `1px solid ${COLOR.line}`, borderLeft: `3px solid ${COLOR.amber}`, borderRadius: 4, padding: '10px 12px', marginBottom: 16, minHeight: 44 }}
     >
-      <div className="td-mono" style={{ fontSize: 11, color: COLOR.amber, letterSpacing: '0.06em', marginBottom: 3 }}>
+      <div className="td-mono" style={{ fontSize: 12, color: COLOR.amber, letterSpacing: '0.06em', marginBottom: 3 }}>
         NEXT UP{when ? ` · ${when.toUpperCase()}` : ''}
       </div>
       <div className="td-body" style={{ fontSize: 14, color: COLOR.textPrimary }}>

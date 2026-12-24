@@ -301,7 +301,7 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
           <div style={{ color: COLOR.textSubtle, fontSize: 12, lineHeight: 1.5, marginBottom: 16 }}>
             If {resetEmail} has an account here, a reset link is on its way.
           </div>
-          <button type="button" onClick={() => { setResetStage(null); setResetEmail(''); }} style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer', textDecoration: 'underline' }}>
+          <button type="button" onClick={() => { setResetStage(null); setResetEmail(''); }} style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 12, cursor: 'pointer', textDecoration: 'underline' }}>
             Back to sign in
           </button>
         </div>
@@ -316,7 +316,7 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
             <input type="email" required autoFocus autoComplete="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} style={inputStyle} />
           </Field>
           <button type="submit" disabled={busy} style={{ ...buttonStyle, opacity: busy ? 0.6 : 1 }}>{busy ? 'Sending…' : 'Send reset link'}</button>
-          <button type="button" onClick={() => setResetStage(null)} style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer', textDecoration: 'underline' }}>
+          <button type="button" onClick={() => setResetStage(null)} style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 12, cursor: 'pointer', textDecoration: 'underline' }}>
             Back to sign in
           </button>
         </form>
@@ -362,7 +362,7 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
           <button
             type="button"
             onClick={() => { setResetStage('request'); setResetEmail(email); setError(''); }}
-            style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer', textDecoration: 'underline', textAlign: 'center' }}
+            style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 12, cursor: 'pointer', textDecoration: 'underline', textAlign: 'center' }}
           >
             Forgot password?
           </button>
@@ -373,7 +373,7 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
           </div>
         )}
         {mode === 'signup' && (
-          <div style={{ color: COLOR.textSubtle, fontSize: 11, textAlign: 'center' }}>
+          <div style={{ color: COLOR.textSubtle, fontSize: 12, textAlign: 'center' }}>
             Ask your TD or another admin for your company's invite code — an account can't be created without one.
           </div>
         )}
@@ -411,12 +411,12 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
           <button
             type="button"
             onClick={() => setAddMode(false)}
-            style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, marginTop: 16, cursor: 'pointer', textDecoration: 'underline', display: 'block', marginLeft: 'auto', marginRight: 'auto' }}
+            style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 12, marginTop: 16, cursor: 'pointer', textDecoration: 'underline', display: 'block', marginLeft: 'auto', marginRight: 'auto' }}
           >
             Back to your companies
           </button>
         )}
-        <button type="button" onClick={() => supabase.auth.signOut()} style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, marginTop: 16, cursor: 'pointer', textDecoration: 'underline', display: 'block', marginLeft: 'auto', marginRight: 'auto' }}>
+        <button type="button" onClick={() => supabase.auth.signOut()} style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 12, marginTop: 16, cursor: 'pointer', textDecoration: 'underline', display: 'block', marginLeft: 'auto', marginRight: 'auto' }}>
           Sign out
         </button>
       </div>
@@ -438,14 +438,14 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
       <button
         type="button"
         onClick={() => { setOrgMode('create'); setAddMode(true); }}
-        style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, marginTop: 16, cursor: 'pointer', textDecoration: 'underline', display: 'block', marginLeft: 'auto', marginRight: 'auto' }}
+        style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 12, marginTop: 16, cursor: 'pointer', textDecoration: 'underline', display: 'block', marginLeft: 'auto', marginRight: 'auto' }}
       >
         Join or start another company
       </button>
       <button
         type="button"
         onClick={() => supabase.auth.signOut()}
-        style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, marginTop: 10, cursor: 'pointer', textDecoration: 'underline', display: 'block', marginLeft: 'auto', marginRight: 'auto' }}
+        style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 12, marginTop: 10, cursor: 'pointer', textDecoration: 'underline', display: 'block', marginLeft: 'auto', marginRight: 'auto' }}
       >
         Sign out
       </button>

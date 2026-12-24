@@ -36,7 +36,7 @@ export function RosterRow({ member, show, shows, setCrew, DEPARTMENTS, DEPARTMEN
     fontSize: 12.5,
     width: '100%',
   };
-  const labelStyle = { fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
+  const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
 
   function startEdit() {
     setDraft({
@@ -87,7 +87,7 @@ export function RosterRow({ member, show, shows, setCrew, DEPARTMENTS, DEPARTMEN
     return (
       <div style={{ padding: '12px 4px', borderBottom: `1px solid ${COLOR.line}`, background: COLOR.panel }}>
         {show && (
-          <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.blueprint, letterSpacing: '0.04em', marginBottom: 8 }}>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, letterSpacing: '0.04em', marginBottom: 8 }}>
             ROLE & DEPARTMENT ARE SPECIFIC TO {show.title.toUpperCase()}
           </div>
         )}
@@ -130,7 +130,7 @@ export function RosterRow({ member, show, shows, setCrew, DEPARTMENTS, DEPARTMEN
               {history.map((a) => {
                 const s = shows.find((sh) => sh.id === a.showId);
                 return (
-                  <span key={a.id} className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '3px 8px' }}>
+                  <span key={a.id} className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '3px 8px' }}>
                     {s ? s.title : a.showId} — {a.role}
                   </span>
                 );
@@ -143,14 +143,14 @@ export function RosterRow({ member, show, shows, setCrew, DEPARTMENTS, DEPARTMEN
             onClick={save}
             disabled={!draft.name.trim() || (!!show && !draft.role.trim())}
             className="td-focusable"
-            style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '6px 14px', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}
+            style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '6px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
           >
             Save
           </button>
           <button
             onClick={() => setEditing(false)}
             className="td-focusable"
-            style={{ background: 'transparent', color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '6px 14px', fontSize: 11.5, cursor: 'pointer' }}
+            style={{ background: 'transparent', color: COLOR.textSubtle, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '6px 14px', fontSize: 12, cursor: 'pointer' }}
           >
             Cancel
           </button>
@@ -173,7 +173,7 @@ export function RosterRow({ member, show, shows, setCrew, DEPARTMENTS, DEPARTMEN
       <div style={{ minWidth: 160 }}>
         <div className="td-body" style={{ fontSize: 13.5, color: COLOR.textPrimary, fontWeight: 500 }}>{member.name}</div>
         {show && (
-          <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle, marginTop: 2, fontStyle: assignment ? 'normal' : 'italic' }}>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 2, fontStyle: assignment ? 'normal' : 'italic' }}>
             {assignment ? assignment.role : `Not on ${show.title}`}
           </div>
         )}
@@ -185,7 +185,7 @@ export function RosterRow({ member, show, shows, setCrew, DEPARTMENTS, DEPARTMEN
             <span
               key={a.id}
               className="td-mono"
-              style={{ fontSize: 9.5, color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '2px 6px' }}
+              style={{ fontSize: 12, color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '2px 6px' }}
             >
               {s ? s.title : a.showId} — {a.role}
             </span>
@@ -202,11 +202,11 @@ export function RosterRow({ member, show, shows, setCrew, DEPARTMENTS, DEPARTMEN
         {show && assignment && (
           confirmingRemove ? (
             <>
-              <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.amber }}>OFF {show.title.toUpperCase()}?</span>
-              <button onClick={takeOffShow} className="td-focusable" style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '3px 9px', fontSize: 10.5, fontWeight: 600, cursor: 'pointer' }}>
+              <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber }}>OFF {show.title.toUpperCase()}?</span>
+              <button onClick={takeOffShow} className="td-focusable" style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '3px 9px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
                 Remove
               </button>
-              <button onClick={() => setConfirmingRemove(false)} className="td-focusable" style={{ background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '3px 9px', fontSize: 10.5, cursor: 'pointer' }}>
+              <button onClick={() => setConfirmingRemove(false)} className="td-focusable" style={{ background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '3px 9px', fontSize: 12, cursor: 'pointer' }}>
                 Keep
               </button>
             </>
@@ -224,14 +224,14 @@ export function RosterRow({ member, show, shows, setCrew, DEPARTMENTS, DEPARTMEN
         )}
         {confirmingDelete ? (
           <>
-            <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.amber, textAlign: 'right' }}>
+            <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber, textAlign: 'right' }}>
               DELETE FROM COMPANY?{(member.assignments || []).length ? ` ON ${(member.assignments || []).length} SHOW${(member.assignments || []).length === 1 ? '' : 'S'}` : ''}
               {member.userId ? ' — an account is linked to them' : ''}
             </span>
-            <button onClick={deleteFromCompany} className="td-focusable" style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '3px 9px', fontSize: 10.5, fontWeight: 600, cursor: 'pointer' }}>
+            <button onClick={deleteFromCompany} className="td-focusable" style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '3px 9px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
               Delete
             </button>
-            <button onClick={() => setConfirmingDelete(false)} className="td-focusable" style={{ background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '3px 9px', fontSize: 10.5, cursor: 'pointer' }}>
+            <button onClick={() => setConfirmingDelete(false)} className="td-focusable" style={{ background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '3px 9px', fontSize: 12, cursor: 'pointer' }}>
               Cancel
             </button>
           </>
@@ -254,7 +254,7 @@ export function RosterRow({ member, show, shows, setCrew, DEPARTMENTS, DEPARTMEN
           <button
             onClick={startEdit}
             className="td-focusable"
-            style={{ background: 'transparent', color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '3px 9px', fontSize: 10.5, fontWeight: 600, cursor: 'pointer' }}
+            style={{ background: 'transparent', color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '3px 9px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
           >
             Add to show
           </button>
@@ -282,7 +282,7 @@ export function NewCrewForm({ show, onAdd, onClose, DEPARTMENTS, DEPARTMENT_ORDE
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   return (
     <div style={{ background: COLOR.card, border: `1px solid ${COLOR.lineBright}`, borderRadius: 4, padding: 18, marginBottom: 20 }}>
@@ -335,7 +335,7 @@ export function NewCrewForm({ show, onAdd, onClose, DEPARTMENTS, DEPARTMENT_ORDE
           <input className="td-focusable" style={inputStyle} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@venue.org" />
         </div>
       </div>
-      <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, marginTop: 10 }}>
+      <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 10 }}>
         {show
           ? `If this name matches someone already on the roster, this just adds them to ${show.title} — it won't create a duplicate person.`
           : "Adds a baseline company member with no show assigned yet. Pick a show later to give them a role."}
@@ -384,7 +384,7 @@ export function IdentitySignIn({ show, crew, setCrew, currentUserId, setCurrentU
     color: COLOR.textPrimary,
     fontSize: 13,
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   if (currentUser && currentAssignment) {
     return (
@@ -402,14 +402,14 @@ export function IdentitySignIn({ show, crew, setCrew, currentUserId, setCurrentU
       >
         <span className="td-body" style={{ fontSize: 13, color: COLOR.textPrimary }}>
           Signed in as <strong>{currentUser.name}</strong>
-          <span className="td-mono" style={{ fontSize: 11, color: COLOR.textSubtle, marginLeft: 8 }}>
+          <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, marginLeft: 8 }}>
             {currentAssignment.role} · {DEPARTMENTS[currentAssignment.dept]?.label} · {show.title}
           </span>
         </span>
         <button
           onClick={() => setCurrentUserId(null)}
           className="td-focusable"
-          style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer', textDecoration: 'underline' }}
+          style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 12, cursor: 'pointer', textDecoration: 'underline' }}
         >
           Not you? Sign out
         </button>
@@ -614,7 +614,7 @@ export function CrewModule({ show, shows, crew, setCrew, currentUserId, setCurre
       )}
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-        <div className="td-mono" style={{ fontSize: 11, color: COLOR.blueprint, letterSpacing: '0.1em' }}>
+        <div className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, letterSpacing: '0.1em' }}>
           {show ? `ON ${show.title.toUpperCase()} — ${onShow.length} CREW` : `COMPANY ROSTER — ${crew.length} CREW`}
         </div>
         <button
@@ -671,7 +671,7 @@ export function CrewModule({ show, shows, crew, setCrew, currentUserId, setCurre
       {notOnShow.length > 0 && (
         <div>
           {show && (
-            <div className="td-mono" style={{ fontSize: 11, color: COLOR.blueprint, letterSpacing: '0.1em', marginBottom: 10 }}>
+            <div className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, letterSpacing: '0.1em', marginBottom: 10 }}>
               REST OF THE COMPANY — {notOnShow.length}
             </div>
           )}

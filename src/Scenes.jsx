@@ -29,7 +29,7 @@ export function SceneForm({ showActors, initial, onSave, onCancel }) {
     fontSize: 12.5,
     width: '100%',
   };
-  const labelStyle = { fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
+  const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
 
   function toggleActor(id) {
     setActorIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -58,7 +58,7 @@ export function SceneForm({ showActors, initial, onSave, onCancel }) {
       <div style={{ marginBottom: 8 }}>
         <label className="td-mono" style={labelStyle}>CAST IN THIS {type === 'number' ? 'NUMBER' : 'SCENE'}</label>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {showActors.length === 0 && <span className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle }}>No cast assigned to this show yet.</span>}
+          {showActors.length === 0 && <span className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle }}>No cast assigned to this show yet.</span>}
           {showActors.map((a) => (
             <button
               key={a.id}
@@ -71,7 +71,7 @@ export function SceneForm({ showActors, initial, onSave, onCancel }) {
                 border: `1px solid ${actorIds.includes(a.id) ? COLOR.amber : COLOR.line}`,
                 borderRadius: 20,
                 padding: '4px 10px',
-                fontSize: 11,
+                fontSize: 12,
                 fontFamily: "'Inter', sans-serif",
                 cursor: 'pointer',
               }}
@@ -90,11 +90,11 @@ export function SceneForm({ showActors, initial, onSave, onCancel }) {
           onClick={handleSave}
           disabled={!name.trim()}
           className="td-focusable"
-          style={{ background: name.trim() ? COLOR.amber : COLOR.slateDim, color: name.trim() ? COLOR.void : COLOR.textFaint, border: 'none', borderRadius: 3, padding: '6px 14px', fontSize: 11.5, fontWeight: 700, cursor: name.trim() ? 'pointer' : 'not-allowed' }}
+          style={{ background: name.trim() ? COLOR.amber : COLOR.slateDim, color: name.trim() ? COLOR.void : COLOR.textFaint, border: 'none', borderRadius: 3, padding: '6px 14px', fontSize: 12, fontWeight: 700, cursor: name.trim() ? 'pointer' : 'not-allowed' }}
         >
           Save
         </button>
-        <button onClick={onCancel} className="td-focusable" style={{ background: 'none', border: `1px solid ${COLOR.line}`, color: COLOR.textSubtle, borderRadius: 3, padding: '6px 14px', fontSize: 11.5, cursor: 'pointer' }}>
+        <button onClick={onCancel} className="td-focusable" style={{ background: 'none', border: `1px solid ${COLOR.line}`, color: COLOR.textSubtle, borderRadius: 3, padding: '6px 14px', fontSize: 12, cursor: 'pointer' }}>
           Cancel
         </button>
       </div>
@@ -112,7 +112,7 @@ export function SceneCard({ scene, number, showActors, onEdit, onRemove, onMove,
     <div style={{ background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4, padding: '10px 12px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span className="td-mono" style={{ fontSize: 11, color: COLOR.amber, width: 16, flexShrink: 0 }}>{number}</span>
+          <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber, width: 16, flexShrink: 0 }}>{number}</span>
           <TypeIcon size={12} color={COLOR.textFaint} strokeWidth={1.75} />
           <span className="td-body" style={{ fontSize: 13, color: COLOR.textPrimary, fontWeight: 500 }}>{scene.name}</span>
         </div>
@@ -134,13 +134,13 @@ export function SceneCard({ scene, number, showActors, onEdit, onRemove, onMove,
       {cast.length > 0 && (
         <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginTop: 8 }}>
           {cast.map((a) => (
-            <span key={a.id} className="td-mono" style={{ fontSize: 9.5, color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '2px 6px' }}>
+            <span key={a.id} className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '2px 6px' }}>
               {a.name}
             </span>
           ))}
         </div>
       )}
-      {scene.notes && <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, marginTop: 6 }}>{scene.notes}</div>}
+      {scene.notes && <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 6 }}>{scene.notes}</div>}
     </div>
   );
 }
@@ -172,8 +172,8 @@ export function ActRow({ act, showActors, onRenameAct, onRemoveAct, onAddScene, 
               onKeyDown={(e) => e.key === 'Enter' && saveName()}
               style={{ background: COLOR.void, border: `1px solid ${COLOR.lineBright}`, borderRadius: 3, padding: '6px 9px', color: COLOR.textPrimary, fontSize: 14, fontFamily: "'Oswald', sans-serif" }}
             />
-            <button onClick={saveName} className="td-focusable" style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '5px 12px', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Save</button>
-            <button onClick={() => { setEditingName(false); setNameDraft(act.name); }} className="td-focusable" style={{ background: 'none', border: `1px solid ${COLOR.line}`, color: COLOR.textSubtle, borderRadius: 3, padding: '5px 12px', fontSize: 11, cursor: 'pointer' }}>Cancel</button>
+            <button onClick={saveName} className="td-focusable" style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '5px 12px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>Save</button>
+            <button onClick={() => { setEditingName(false); setNameDraft(act.name); }} className="td-focusable" style={{ background: 'none', border: `1px solid ${COLOR.line}`, color: COLOR.textSubtle, borderRadius: 3, padding: '5px 12px', fontSize: 12, cursor: 'pointer' }}>Cancel</button>
           </>
         ) : (
           <>
@@ -189,7 +189,7 @@ export function ActRow({ act, showActors, onRenameAct, onRemoveAct, onAddScene, 
         <button
           onClick={() => setAddingScene((v) => !v)}
           className="td-focusable"
-          style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'transparent', color: COLOR.amber, border: `1px solid ${COLOR.amber}`, borderRadius: 3, padding: '5px 12px', fontSize: 11.5, fontWeight: 600, cursor: 'pointer', marginLeft: 'auto' }}
+          style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'transparent', color: COLOR.amber, border: `1px solid ${COLOR.amber}`, borderRadius: 3, padding: '5px 12px', fontSize: 12, fontWeight: 600, cursor: 'pointer', marginLeft: 'auto' }}
         >
           <Plus size={12} /> Add scene
         </button>
@@ -224,7 +224,7 @@ export function ActRow({ act, showActors, onRenameAct, onRemoveAct, onAddScene, 
           )}
         </div>
       ) : (
-        !addingScene && <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle }}>No scenes in this act yet.</div>
+        !addingScene && <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle }}>No scenes in this act yet.</div>
       )}
     </div>
   );
@@ -289,15 +289,15 @@ export function ScenesModule({ show, actors, setShows }) {
   return (
     <div>
       <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', marginBottom: 18 }}>
-        <span className="td-mono" style={{ fontSize: 11, color: COLOR.textMuted }}>
+        <span className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted }}>
           <strong style={{ color: COLOR.amber }}>{acts.length}</strong> acts
         </span>
-        <span className="td-mono" style={{ fontSize: 11, color: COLOR.textMuted }}>
+        <span className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted }}>
           <strong style={{ color: COLOR.amber }}>{totalScenes}</strong> scenes & numbers
         </span>
       </div>
 
-      <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, marginBottom: 18 }}>
+      <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginBottom: 18 }}>
         This is the canonical scene list — Choreography, Costumes, and Props all reference scenes from here instead of typing a scene name each time.
       </div>
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 14 }}>

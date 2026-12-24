@@ -28,9 +28,9 @@ export function StockBar({ item }) {
         <div style={{ width: `${seg(outOfService)}%`, background: COLOR.slate }} />
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6 }}>
-        <span className="td-mono" style={{ fontSize: 9.5, color: available < 0 ? COLOR.amber : COLOR.green }}>{available} AVAIL</span>
-        <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.amber }}>{checkedOut} OUT</span>
-        {outOfService > 0 && <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.slate }}>{outOfService} OOS</span>}
+        <span className="td-mono" style={{ fontSize: 12, color: available < 0 ? COLOR.amber : COLOR.green }}>{available} AVAIL</span>
+        <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber }}>{checkedOut} OUT</span>
+        {outOfService > 0 && <span className="td-mono" style={{ fontSize: 12, color: COLOR.slate }}>{outOfService} OOS</span>}
       </div>
     </div>
   );
@@ -69,11 +69,11 @@ export function ItemCard({ item, shows, onOpen, INVENTORY_CATEGORIES }) {
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.blueprint, letterSpacing: '0.06em' }}>{item.assetNo}</span>
+        <span className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, letterSpacing: '0.06em' }}>{item.assetNo}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
             <Icon size={12.5} color={COLOR.textFaint} strokeWidth={1.75} />
-            <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>
+            <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>
               {String(category.label).toUpperCase()}
             </span>
           </div>
@@ -85,7 +85,7 @@ export function ItemCard({ item, shows, onOpen, INVENTORY_CATEGORIES }) {
         {item.name}
       </div>
 
-      <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle, marginTop: 6 }}>
+      <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 6 }}>
         {item.location}
       </div>
 
@@ -94,7 +94,7 @@ export function ItemCard({ item, shows, onOpen, INVENTORY_CATEGORIES }) {
           {conflicts.map((c, i) => (
             <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 5 }}>
               <AlertTriangle size={11} color={COLOR.amber} strokeWidth={2} style={{ flexShrink: 0, marginTop: 1 }} />
-              <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.amber, lineHeight: 1.4 }}>
+              <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber, lineHeight: 1.4 }}>
                 CONFLICT — {c.a.show.title} & {c.b.show.title} tech weeks overlap, need {c.a.qty + c.b.qty}, only {item.totalQty - outOfService} in stock
               </span>
             </div>
@@ -108,14 +108,14 @@ export function ItemCard({ item, shows, onOpen, INVENTORY_CATEGORIES }) {
             {item.assignments.map((a) => {
               const s = shows.find((sh) => sh.id === a.showId);
               return (
-                <span key={a.id} className="td-mono" style={{ fontSize: 9.5, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '2px 6px' }}>
+                <span key={a.id} className="td-mono" style={{ fontSize: 12, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '2px 6px' }}>
                   {s ? s.title : a.showId} ×{a.qty}
                 </span>
               );
             })}
           </div>
         ) : (
-          <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle }}>General stock — not assigned to a show</div>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>General stock — not assigned to a show</div>
         )}
       </div>
 
@@ -126,7 +126,7 @@ export function ItemCard({ item, shows, onOpen, INVENTORY_CATEGORIES }) {
       {condition === 'attention' && !hasConflict && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 10 }}>
           <AlertTriangle size={11} color={COLOR.amber} strokeWidth={2} />
-          <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.amber, letterSpacing: '0.03em' }}>
+          <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber, letterSpacing: '0.03em' }}>
             {outOfService > 0 ? 'Some units out of service' : 'None available'}
           </span>
         </div>
@@ -163,7 +163,7 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
     color: COLOR.textPrimary,
     fontSize: 12.5,
   };
-  const labelStyle = { fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
+  const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
 
   const checkedOut = itemCheckedOut(item);
   const outOfService = itemOutOfService(item);
@@ -234,7 +234,7 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
           <span className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, letterSpacing: '0.06em' }}>{item.assetNo}</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
             <Icon size={13} color={COLOR.textFaint} strokeWidth={1.75} />
-            <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>
+            <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>
               {String(category.label).toUpperCase()}
             </span>
           </div>
@@ -242,7 +242,7 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
         <button
           onClick={() => (editingInfo ? saveInfo() : (setInfoDraft({ name: item.name, location: item.location, totalQty: item.totalQty }), setEditingInfo(true)))}
           className="td-focusable"
-          style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textMuted, fontSize: 11, padding: '5px 10px', cursor: 'pointer' }}
+          style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textMuted, fontSize: 12, padding: '5px 10px', cursor: 'pointer' }}
         >
           <Pencil size={12} /> {editingInfo ? 'Save' : 'Edit'}
         </button>
@@ -273,7 +273,7 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
       ) : (
         <>
           <h2 className="td-display" style={{ fontSize: 22, color: COLOR.textPrimary, letterSpacing: '0.02em', margin: '10px 0 4px' }}>{item.name}</h2>
-          <div className="td-mono" style={{ fontSize: 11.5, color: COLOR.textSubtle }}>{item.location}</div>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>{item.location}</div>
         </>
       )}
 
@@ -282,7 +282,7 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
           {conflicts.map((c, i) => (
             <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}>
               <AlertTriangle size={13} color={COLOR.amber} strokeWidth={2} style={{ flexShrink: 0, marginTop: 1 }} />
-              <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.amber, lineHeight: 1.5 }}>
+              <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber, lineHeight: 1.5 }}>
                 CONFLICT — {c.a.show.title} & {c.b.show.title} tech weeks overlap ({c.a.range.start} to {c.a.range.end} vs {c.b.range.start} to {c.b.range.end}), need {c.a.qty + c.b.qty}, only {item.totalQty - outOfService} in stock
               </span>
             </div>
@@ -309,7 +309,7 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
                 <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber, flex: 1 }}>
                   {s ? s.title : a.showId}{c ? ` · ${c.label} · ${formatShortDate(c.date)}` : ' · whole run'}
                 </span>
-                <span className="td-mono" style={{ fontSize: 11, color: COLOR.textSubtle }}>×{a.qty}</span>
+                <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>×{a.qty}</span>
                 <button onClick={() => removeAssignment(a.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label="Remove assignment">
                   <X size={13} />
                 </button>
@@ -336,8 +336,8 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
             ))}
           </select>
           <input className="td-focusable" type="number" min="1" value={newQty} onChange={(e) => setNewQty(e.target.value)} style={{ ...inputStyle, width: 56 }} />
-          <button onClick={addAssignment} className="td-focusable" style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '7px 14px', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}>Add</button>
-          <button onClick={() => setAssigning(false)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer' }}>Cancel</button>
+          <button onClick={addAssignment} className="td-focusable" style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '7px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>Add</button>
+          <button onClick={() => setAssigning(false)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 12, cursor: 'pointer' }}>Cancel</button>
         </div>
       ) : (
         shows.length > 0 && (
@@ -354,11 +354,11 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
             const meta = UNIT_STATUS_META[u.status];
             return (
               <div key={u.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4 }}>
-                <span className="td-mono" style={{ fontSize: 10.5, color: meta.color, border: `1px solid ${meta.color}`, borderRadius: 3, padding: '2px 7px', flexShrink: 0 }}>
+                <span className="td-mono" style={{ fontSize: 12, color: meta.color, border: `1px solid ${meta.color}`, borderRadius: 3, padding: '2px 7px', flexShrink: 0 }}>
                   {meta.label.toUpperCase()}
                 </span>
                 <span className="td-body" style={{ fontSize: 12, color: COLOR.textMuted, flex: 1 }}>{u.note || '—'}</span>
-                <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }}>{formatShortDate(u.date)}</span>
+                <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>{formatShortDate(u.date)}</span>
                 <button onClick={() => removeUnit(u.id)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, cursor: 'pointer', display: 'flex' }} aria-label="Remove unit record">
                   <X size={13} />
                 </button>
@@ -379,8 +379,8 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
             ))}
           </select>
           <input className="td-focusable" value={unitNote} onChange={(e) => setUnitNote(e.target.value)} placeholder="What happened?" style={{ ...inputStyle, minWidth: 200 }} />
-          <button onClick={addUnit} className="td-focusable" style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '7px 14px', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}>Log it</button>
-          <button onClick={() => setAddingUnit(false)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer' }}>Cancel</button>
+          <button onClick={addUnit} className="td-focusable" style={{ background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '7px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>Log it</button>
+          <button onClick={() => setAddingUnit(false)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 12, cursor: 'pointer' }}>Cancel</button>
         </div>
       ) : (
         <button onClick={() => setAddingUnit(true)} className="td-focusable" style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '7px 14px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
@@ -389,11 +389,11 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
       )}
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 26 }}>
-        <div className="td-mono" style={{ fontSize: 11, color: COLOR.blueprint, letterSpacing: '0.1em' }}>COST & PURCHASE</div>
+        <div className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, letterSpacing: '0.1em' }}>COST & PURCHASE</div>
         <button
           onClick={() => (editingCost ? saveCost() : (setCostDraft({ costPerUnit: item.costPerUnit || 0, purchaseDate: item.purchaseDate || '', purchaseSource: item.purchaseSource || '', purchaseNotes: item.purchaseNotes || '' }), setEditingCost(true)))}
           className="td-focusable"
-          style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textMuted, fontSize: 11, padding: '5px 10px', cursor: 'pointer' }}
+          style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: `1px solid ${COLOR.line}`, borderRadius: 3, color: COLOR.textMuted, fontSize: 12, padding: '5px 10px', cursor: 'pointer' }}
         >
           <Pencil size={12} /> {editingCost ? 'Save' : 'Edit'}
         </button>
@@ -427,7 +427,7 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
               {item.costPerUnit ? ` · $${totalInvestment.toLocaleString()} total` : ''}
             </span>
           </div>
-          <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.textSubtle }}>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>
             {item.purchaseDate ? `Purchased ${formatShortDate(item.purchaseDate)}` : 'No purchase date on file'}
             {item.purchaseSource ? ` from ${item.purchaseSource}` : ''}
           </div>
@@ -454,7 +454,7 @@ export function NewItemForm({ show, locations, onAdd, onClose, INVENTORY_CATEGOR
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
   const sortedEntries = ((show && show.schedule) || []).slice().sort((a, b) => (a.date === b.date ? String(a.time || '').localeCompare(String(b.time || '')) : String(a.date).localeCompare(String(b.date))));
 
   return (
@@ -527,7 +527,7 @@ export function NewItemForm({ show, locations, onAdd, onClose, INVENTORY_CATEGOR
         </div>
       )}
 
-      <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, marginTop: 10 }}>
+      <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 10 }}>
         Gear can be assigned to more than one show later — this just sets its first assignment.
       </div>
 

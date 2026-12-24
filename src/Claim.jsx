@@ -153,7 +153,7 @@ export function ClaimBanner({ orgId }) {
           onClick={() => claim(p)}
           disabled={busy}
           className="td-focusable"
-          style={{ background: COLOR.amber, border: 'none', borderRadius: 3, color: COLOR.void, fontSize: 11.5, padding: '5px 12px', cursor: busy ? 'default' : 'pointer' }}
+          style={{ background: COLOR.amber, border: 'none', borderRadius: 3, color: COLOR.void, fontSize: 12, padding: '5px 12px', cursor: busy ? 'default' : 'pointer' }}
         >
           {candidates.length === 1 ? "Yes, that's me" : p.name}
         </button>

@@ -105,7 +105,7 @@ export function ReferenceImages({ orgId, showId, module, images, onChange, canEd
               {urls[img.id] ? (
                 <img src={urls[img.id]} alt={img.name || 'Reference'} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
               ) : (
-                <span className="td-mono" style={{ fontSize: 8, color: COLOR.textSubtle }}>…</span>
+                <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>…</span>
               )}
             </button>
             {canEdit && (
@@ -145,7 +145,7 @@ export function ReferenceImages({ orgId, showId, module, images, onChange, canEd
         )}
       </div>
 
-      {error && <div className="td-mono" style={{ fontSize: 10, color: COLOR.amber, marginTop: 5 }}>{error}</div>}
+      {error && <div className="td-mono" style={{ fontSize: 12, color: COLOR.amber, marginTop: 5 }}>{error}</div>}
 
       {zoomed && (
         <div

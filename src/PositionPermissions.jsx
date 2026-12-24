@@ -38,7 +38,7 @@ function Pill({ on, label, title, onClick }) {
         border: `1px solid ${on ? COLOR.amber : COLOR.line}`,
         borderRadius: 20,
         padding: '4px 10px',
-        fontSize: 11,
+        fontSize: 12,
         cursor: 'pointer',
         whiteSpace: 'nowrap',
       }}
@@ -126,16 +126,16 @@ function PositionRow({ orgId, kind, position, deptLabel, value, stockCategories,
         {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
         <span style={{ flex: 1 }}>{position}</span>
         {deptLabel && (
-          <span className="td-mono" title="The department this position belongs to" style={{ fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.08em' }}>
+          <span className="td-mono" title="The department this position belongs to" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.08em' }}>
             {deptLabel.toUpperCase()}
           </span>
         )}
         {draft.companyWide && (
-          <span className="td-mono" title="Writes on every production, assigned or not" style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 9.5, color: COLOR.blueprint, letterSpacing: '0.08em' }}>
+          <span className="td-mono" title="Writes on every production, assigned or not" style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: COLOR.blueprint, letterSpacing: '0.08em' }}>
             <Globe size={11} /> COMPANY-WIDE
           </span>
         )}
-        <span className="td-mono" style={{ fontSize: 10, color: untouched ? COLOR.textFaint : COLOR.amber }}>
+        <span className="td-mono" style={{ fontSize: 12, color: untouched ? COLOR.textFaint : COLOR.amber }}>
           {untouched ? 'READ ONLY' : `${draft.modules.length} ${draft.modules.length === 1 ? 'MODULE' : 'MODULES'}`}
           {draft.inventoryCategories.length > 0 ? ` + ${draft.inventoryCategories.length} STOCK` : ''}
         </span>
@@ -147,13 +147,13 @@ function PositionRow({ orgId, kind, position, deptLabel, value, stockCategories,
             <button
               onClick={applyDefault}
               className="td-focusable"
-              style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'transparent', border: `1px solid ${COLOR.blueprint}`, borderRadius: 3, color: COLOR.blueprint, fontSize: 11.5, padding: '5px 10px', cursor: 'pointer', marginBottom: 10 }}
+              style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'transparent', border: `1px solid ${COLOR.blueprint}`, borderRadius: 3, color: COLOR.blueprint, fontSize: 12, padding: '5px 10px', cursor: 'pointer', marginBottom: 10 }}
             >
               <Sparkles size={12} /> Use the usual permissions for a {position.toLowerCase()}
             </button>
           )}
 
-          <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.08em', marginBottom: 6 }}>CAN EDIT</div>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.08em', marginBottom: 6 }}>CAN EDIT</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
             {GRANTABLE_MODULES.map((m) => (
               <Pill
@@ -166,16 +166,16 @@ function PositionRow({ orgId, kind, position, deptLabel, value, stockCategories,
             ))}
           </div>
 
-          <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle, letterSpacing: '0.08em', marginBottom: 6 }}>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.08em', marginBottom: 6 }}>
             STOCK THEY LOOK AFTER
           </div>
-          <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, marginBottom: 6 }}>
+          <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginBottom: 6 }}>
             Inventory is company stock and is granted category by category. A props master
             keeps the Props shelves; that says nothing about the rest of the warehouse.
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
             {stockCategories.length === 0 ? (
-              <span className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle }}>
+              <span className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle }}>
                 No department keeps stock yet — tick STOCK on one under Departments above.
               </span>
             ) : (
@@ -258,7 +258,7 @@ export function PositionPermissionsPanel({ orgId, positions, inventoryCategories
         ['staff', 'crew', 'musician'].map((kind) =>
           positionList(positions?.[kind]).length === 0 ? null : (
             <div key={kind} style={{ marginBottom: 16 }}>
-              <div className="td-mono" style={{ fontSize: 10, color: COLOR.blueprint, letterSpacing: '0.08em', marginBottom: 7 }}>
+              <div className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, letterSpacing: '0.08em', marginBottom: 7 }}>
                 {(KIND_LABELS[kind] || kind).toUpperCase()} POSITIONS
               </div>
               {positionList(positions[kind]).map((position) => (

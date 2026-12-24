@@ -18,7 +18,7 @@ export default function InstallGuide({ compact = false }) {
 
   return (
     <section aria-label="Install the app">
-      <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.blueprint, letterSpacing: '0.08em', marginBottom: 6 }}>INSTALL THE APP</div>
+      <div className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, letterSpacing: '0.08em', marginBottom: 6 }}>INSTALL THE APP</div>
       {install.canPrompt && guide.kind !== 'inapp' && (
         <button
           type="button"

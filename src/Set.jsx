@@ -33,7 +33,7 @@ export function SetPieceForm({ show, inventory, setInventory, locations, initial
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   function addComponent() {
     setComponents((prev) => [...prev, { id: `spc${Date.now()}`, inventoryItemId: inventory[0]?.id || '', qtyPerUnit: 1 }]);
@@ -126,12 +126,12 @@ export function SetPieceForm({ show, inventory, setInventory, locations, initial
           <button
             onClick={addComponent}
             className="td-focusable"
-            style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '5px 10px', fontSize: 11, cursor: 'pointer' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '5px 10px', fontSize: 12, cursor: 'pointer' }}
           >
             <Plus size={12} /> Add component
           </button>
         </div>
-        <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, marginBottom: 10 }}>
+        <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginBottom: 10 }}>
           Qty is per unit — with {quantity > 1 ? `${quantity} needed, ` : ''}totals are shown once saved. Building something new? Add it to inventory right from here so it's tracked after the show.
         </div>
         {components.length > 0 && (
@@ -139,7 +139,7 @@ export function SetPieceForm({ show, inventory, setInventory, locations, initial
             {components.map((c) =>
               creatingItemFor === c.id ? (
                 <div key={c.id} style={{ background: COLOR.panel, border: `1px solid ${COLOR.lineBright}`, borderRadius: 4, padding: 12 }}>
-                  <div className="td-mono" style={{ fontSize: 9.5, color: COLOR.blueprint, letterSpacing: '0.04em', marginBottom: 8 }}>NEW INVENTORY ITEM</div>
+                  <div className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, letterSpacing: '0.04em', marginBottom: 8 }}>NEW INVENTORY ITEM</div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.6fr) minmax(0, 1fr) 90px minmax(0, 1fr)', gap: 12, marginBottom: 8 }}>
                     <input className="td-focusable" style={inputStyle} value={newItem.name} onChange={(e) => setNewItem({ ...newItem, name: e.target.value })} placeholder="e.g. Stair Unit, 3-step" />
                     <select className="td-focusable" style={inputStyle} value={newItem.category} onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}>
@@ -159,11 +159,11 @@ export function SetPieceForm({ show, inventory, setInventory, locations, initial
                       onClick={createAndLinkItem}
                       disabled={!newItem.name.trim() || !newItem.location.trim()}
                       className="td-focusable"
-                      style={{ background: newItem.name.trim() && newItem.location.trim() ? COLOR.amber : COLOR.slateDim, color: newItem.name.trim() && newItem.location.trim() ? COLOR.void : COLOR.textFaint, border: 'none', borderRadius: 3, padding: '6px 14px', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}
+                      style={{ background: newItem.name.trim() && newItem.location.trim() ? COLOR.amber : COLOR.slateDim, color: newItem.name.trim() && newItem.location.trim() ? COLOR.void : COLOR.textFaint, border: 'none', borderRadius: 3, padding: '6px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
                     >
                       Create & link
                     </button>
-                    <button onClick={() => setCreatingItemFor(null)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer' }}>
+                    <button onClick={() => setCreatingItemFor(null)} className="td-focusable" style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 12, cursor: 'pointer' }}>
                       Cancel
                     </button>
                   </div>
@@ -272,7 +272,7 @@ export function SetPieceCard({ piece, inventory, onEdit, onRemove, onStatusChang
             color: statusMeta.color,
             borderRadius: 20,
             padding: '4px 10px',
-            fontSize: 11,
+            fontSize: 12,
             fontFamily: "'IBM Plex Mono', monospace",
             letterSpacing: '0.04em',
             cursor: 'pointer',
@@ -291,10 +291,10 @@ export function SetPieceCard({ piece, inventory, onEdit, onRemove, onStatusChang
             const total = c.qtyPerUnit * piece.quantity;
             return (
               <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span className="td-mono" style={{ fontSize: 10.5, color: COLOR.blueprint, flex: 1 }}>
+                <span className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, flex: 1 }}>
                   {item ? `${item.assetNo} — ${item.name}` : 'Unknown item'}
                 </span>
-                <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }}>
+                <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>
                   {c.qtyPerUnit}{piece.quantity > 1 ? ` × ${piece.quantity} = ${total}` : ''}
                 </span>
               </div>
@@ -373,11 +373,11 @@ export function SetModule({ show, inventory, setInventory, locations, setShows, 
         />
       </div>
       <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', marginBottom: 18 }}>
-        <span className="td-mono" style={{ fontSize: 11, color: COLOR.textMuted }}>
+        <span className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted }}>
           <strong style={{ color: COLOR.amber }}>{pieces.length}</strong> pieces on the build list
         </span>
         {BUILD_STATUS_ORDER.map((s) => (
-          <span key={s} className="td-mono" style={{ fontSize: 11, color: COLOR.textMuted }}>
+          <span key={s} className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted }}>
             <strong style={{ color: BUILD_STATUSES[s].color }}>{counts[s]}</strong> {BUILD_STATUSES[s].label.toLowerCase()}
           </span>
         ))}

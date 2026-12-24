@@ -62,7 +62,7 @@ export function ReadOnlyBanner({ module, admin }) {
     >
       <Eye size={15} color={COLOR.blueprint} style={{ flexShrink: 0, marginTop: 1 }} />
       <div>
-        <div className="td-mono" style={{ fontSize: 10.5, color: COLOR.blueprint, letterSpacing: '0.08em', marginBottom: 3 }}>
+        <div className="td-mono" style={{ fontSize: 12, color: COLOR.blueprint, letterSpacing: '0.08em', marginBottom: 3 }}>
           READ ONLY
         </div>
         <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textMuted, lineHeight: 1.55 }}>

@@ -37,7 +37,7 @@ export function PropForm({ show, showActors, inventory, locations, characters, i
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   function pickInventoryItem(id) {
     setInventoryItemId(id);
@@ -165,11 +165,11 @@ export function PropForm({ show, showActors, inventory, locations, characters, i
       <div style={{ display: 'flex', gap: 20, marginTop: 12 }}>
         <label style={{ display: 'flex', alignItems: 'center', gap: 7, cursor: 'pointer' }}>
           <input type="checkbox" checked={acquired} onChange={(e) => setAcquired(e.target.checked)} />
-          <span className="td-mono" style={{ fontSize: 11, color: acquired ? COLOR.green : COLOR.textMuted }}>Acquired</span>
+          <span className="td-mono" style={{ fontSize: 12, color: acquired ? COLOR.green : COLOR.textMuted }}>Acquired</span>
         </label>
         <label style={{ display: 'flex', alignItems: 'center', gap: 7, cursor: 'pointer' }}>
           <input type="checkbox" checked={consumable} onChange={(e) => setConsumable(e.target.checked)} />
-          <span className="td-mono" style={{ fontSize: 11, color: consumable ? COLOR.amber : COLOR.textMuted }}>Consumable — restock each performance</span>
+          <span className="td-mono" style={{ fontSize: 12, color: consumable ? COLOR.amber : COLOR.textMuted }}>Consumable — restock each performance</span>
         </label>
       </div>
 
@@ -224,7 +224,7 @@ export function PropCard({ prop, show, showActors, inventory, onEdit, onRemove, 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
         <div>
           <div className="td-body" style={{ fontSize: 13, color: COLOR.textPrimary, fontWeight: 500 }}>{prop.description}</div>
-          <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, marginTop: 3 }}>
+          <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 3 }}>
             {usedBy ? `Used by ${usedBy.name}` : 'Set prop'}
           </div>
         </div>
@@ -241,30 +241,30 @@ export function PropCard({ prop, show, showActors, inventory, onEdit, onRemove, 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
         <span
           className="td-mono"
-          style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 9.5, color: prop.acquired ? COLOR.green : COLOR.amber, border: `1px solid ${prop.acquired ? COLOR.green : COLOR.amberDim}`, borderRadius: 3, padding: '2px 7px' }}
+          style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: prop.acquired ? COLOR.green : COLOR.amber, border: `1px solid ${prop.acquired ? COLOR.green : COLOR.amberDim}`, borderRadius: 3, padding: '2px 7px' }}
         >
           {prop.acquired ? <Check size={10} /> : <AlertTriangle size={10} />}
           {prop.acquired ? 'ACQUIRED' : 'STILL NEEDED'}
         </span>
-        <span className="td-mono" style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 9.5, color: COLOR.textSubtle }}>
+        <span className="td-mono" style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: COLOR.textSubtle }}>
           <SourceIcon size={10} /> {sourceMeta.label.toUpperCase()}
         </span>
         {prop.consumable && (
-          <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '2px 7px' }}>
+          <span className="td-mono" style={{ fontSize: 12, color: COLOR.amber, border: `1px solid ${COLOR.amberDim}`, borderRadius: 3, padding: '2px 7px' }}>
             CONSUMABLE
           </span>
         )}
-        {prop.location && <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle }}>· {prop.location}</span>}
-        {prop.cost > 0 && <span className="td-mono" style={{ fontSize: 9.5, color: COLOR.textSubtle }}>· ${prop.cost}</span>}
+        {prop.location && <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>· {prop.location}</span>}
+        {prop.cost > 0 && <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>· ${prop.cost}</span>}
       </div>
 
       {linkedItem && (
-        <div className="td-mono" style={{ fontSize: 10, color: COLOR.amber, marginTop: 6 }}>
+        <div className="td-mono" style={{ fontSize: 12, color: COLOR.amber, marginTop: 6 }}>
           {linkedItem.assetNo} — {linkedItem.name}
         </div>
       )}
 
-      {prop.notes && <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, marginTop: 6, lineHeight: 1.4 }}>{prop.notes}</div>}
+      {prop.notes && <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 6, lineHeight: 1.4 }}>{prop.notes}</div>}
       <ReferenceImages
         orgId={orgId}
         showId={show.id}
@@ -366,16 +366,16 @@ export function PropsModule({ show, actors, inventory, locations, setShows, char
         />
       </div>
       <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', marginBottom: 18 }}>
-        <span className="td-mono" style={{ fontSize: 11, color: COLOR.textMuted }}>
+        <span className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted }}>
           <strong style={{ color: COLOR.amber }}>{props_.length}</strong> prop needs
         </span>
-        <span className="td-mono" style={{ fontSize: 11, color: COLOR.textMuted }}>
+        <span className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted }}>
           <strong style={{ color: COLOR.green }}>{acquiredCount}</strong> acquired
         </span>
-        <span className="td-mono" style={{ fontSize: 11, color: COLOR.textMuted }}>
+        <span className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted }}>
           <strong style={{ color: COLOR.amber }}>{neededCount}</strong> still needed
         </span>
-        <span className="td-mono" style={{ fontSize: 11, color: COLOR.textMuted }}>
+        <span className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted }}>
           <strong style={{ color: COLOR.amber }}>{consumableCount}</strong> consumable
         </span>
       </div>

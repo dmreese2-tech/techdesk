@@ -69,7 +69,7 @@ export function LinkForm({ initial, onSave, onCancel }) {
     fontSize: 13,
     width: '100%',
   };
-  const labelStyle = { fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
+  const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 5, display: 'block' };
 
   function handleSave() {
     if (!label.trim() || !url.trim()) return;
@@ -192,7 +192,7 @@ export function LinkRow({ link, onEdit, onRemove }) {
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
           <span className="td-body" style={{ fontSize: 13.5, color: COLOR.textPrimary, fontWeight: 600 }}>{link.label}</span>
           {link.audience && link.audience !== 'everyone' && (
-            <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>{audience.label.toUpperCase()}</span>
+            <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>{audience.label.toUpperCase()}</span>
           )}
         </div>
         <a
@@ -200,7 +200,7 @@ export function LinkRow({ link, onEdit, onRemove }) {
           target="_blank"
           rel="noopener noreferrer"
           className="td-mono"
-          style={{ fontSize: 11.5, color: COLOR.blueprint, wordBreak: 'break-all', textDecoration: 'none' }}
+          style={{ fontSize: 12, color: COLOR.blueprint, wordBreak: 'break-all', textDecoration: 'none' }}
         >
           {link.url}
         </a>
@@ -309,7 +309,7 @@ export function LinksModule({ show, setShows }) {
       </div>
 
       <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', marginBottom: 18 }}>
-        <span className="td-mono" style={{ fontSize: 11, color: COLOR.textMuted }}>
+        <span className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted }}>
           <strong style={{ color: COLOR.amber }}>{links.length}</strong> link{links.length === 1 ? '' : 's'} for {show.title}
         </span>
       </div>
@@ -352,7 +352,7 @@ export function LinksModule({ show, setShows }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
           {grouped.map(({ cat, items }) => (
             <div key={cat}>
-              <div className="td-mono" style={{ fontSize: 11, color: LINK_CATEGORIES[cat].color, letterSpacing: '0.08em', marginBottom: 8 }}>
+              <div className="td-mono" style={{ fontSize: 12, color: LINK_CATEGORIES[cat].color, letterSpacing: '0.08em', marginBottom: 8 }}>
                 {LINK_CATEGORIES[cat].label.toUpperCase()}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

@@ -73,10 +73,10 @@ export function AvailabilityPanel({ entry, show, rosters, availability }) {
         style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', padding: '4px 0', cursor: 'pointer', width: '100%', textAlign: 'left', flexWrap: 'wrap' }}
       >
         <ChevronRight size={12} color={COLOR.textSubtle} style={{ transform: open ? 'rotate(90deg)' : 'none', transition: 'transform 120ms ease' }} />
-        <span className="td-mono" style={{ fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.04em' }}>AVAILABILITY</span>
-        {summary.length === 0 && <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }}>no one on this call yet</span>}
+        <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.04em' }}>AVAILABILITY</span>
+        {summary.length === 0 && <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>no one on this call yet</span>}
         {summary.map((s) => (
-          <span key={s.text} className="td-mono" style={{ fontSize: 10, color: s.color }}>{s.text}</span>
+          <span key={s.text} className="td-mono" style={{ fontSize: 12, color: s.color }}>{s.text}</span>
         ))}
       </button>
 
@@ -84,16 +84,16 @@ export function AvailabilityPanel({ entry, show, rosters, availability }) {
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 12 }}>
           {roll.conflict.length > 0 && (
             <div>
-              <div className="td-mono" style={{ fontSize: 9, color: COLOR.red, letterSpacing: '0.04em', marginBottom: 4 }}>CAN'T MAKE IT</div>
+              <div className="td-mono" style={{ fontSize: 12, color: COLOR.red, letterSpacing: '0.04em', marginBottom: 4 }}>CAN'T MAKE IT</div>
               {roll.conflict.map(({ person, conflicts, wholeCall }) => (
                 <div key={person.id} style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap', padding: '2px 0' }}>
                   {dot(COLOR.red)}
                   <span className="td-body" style={{ fontSize: 12.5, color: COLOR.textPrimary }}>{person.name}</span>
-                  <span className="td-mono" style={{ fontSize: 10, color: COLOR.textMuted }}>
+                  <span className="td-mono" style={{ fontSize: 12, color: COLOR.textMuted }}>
                     {wholeCall ? 'whole call' : 'part of the call'} · {conflicts.map((c) => describeRow(c.row)).join('; ')}
                   </span>
                   {conflicts.some((c) => c.row.reason) && (
-                    <span className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle }}>
+                    <span className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle }}>
                       “{conflicts.map((c) => c.row.reason).filter(Boolean).join('; ')}”
                     </span>
                   )}
@@ -104,41 +104,41 @@ export function AvailabilityPanel({ entry, show, rosters, availability }) {
 
           {roll.clear.length > 0 && (
             <div>
-              <div className="td-mono" style={{ fontSize: 9, color: COLOR.signal, letterSpacing: '0.04em', marginBottom: 4 }}>SAID THEY'RE FREE</div>
+              <div className="td-mono" style={{ fontSize: 12, color: COLOR.signal, letterSpacing: '0.04em', marginBottom: 4 }}>SAID THEY'RE FREE</div>
               <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textMuted }}>{roll.clear.map((x) => x.person.name).join(', ')}</div>
             </div>
           )}
 
           {roll.unknown.length > 0 && (
             <div>
-              <div className="td-mono" style={{ fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.04em', marginBottom: 4 }}>HAVEN'T ANSWERED</div>
+              <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.04em', marginBottom: 4 }}>HAVEN'T ANSWERED</div>
               <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textMuted }}>{roll.unknown.map((x) => x.person.name).join(', ')}</div>
             </div>
           )}
 
           {asks.length > 0 && (
             <div>
-              <div className="td-mono" style={{ fontSize: 9, color: COLOR.textSubtle, letterSpacing: '0.04em', marginBottom: 4 }}>WHO TO ASK FOR OPEN POSITIONS</div>
+              <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.04em', marginBottom: 4 }}>WHO TO ASK FOR OPEN POSITIONS</div>
               {asks.map(({ slot, list }) => (
                 <div key={slot.id} style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap', padding: '2px 0' }}>
                   <span className="td-body" style={{ fontSize: 12.5, color: COLOR.textMuted, minWidth: 110 }}>{slot.role || 'Unnamed position'}</span>
                   {list.length === 0 ? (
-                    <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }}>no one on the production is free for it</span>
+                    <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>no one on the production is free for it</span>
                   ) : (
                     <>
                       {list.slice(0, MAX_SUGGESTIONS).map(({ person, status }) => (
-                        <span key={person.id} className="td-mono" style={{ fontSize: 10.5, color: status === 'clear' ? COLOR.signal : COLOR.textMuted, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        <span key={person.id} className="td-mono" style={{ fontSize: 12, color: status === 'clear' ? COLOR.signal : COLOR.textMuted, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                           {dot(status === 'clear' ? COLOR.signal : COLOR.textFaint)}{person.name}
                         </span>
                       ))}
                       {list.length > MAX_SUGGESTIONS && (
-                        <span className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle }}>+{list.length - MAX_SUGGESTIONS} more</span>
+                        <span className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle }}>+{list.length - MAX_SUGGESTIONS} more</span>
                       )}
                     </>
                   )}
                 </div>
               ))}
-              <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, marginTop: 4 }}>
+              <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, marginTop: 4 }}>
                 Blue means they said they're free; grey means no answer yet. People with a conflict are left out.
               </div>
             </div>

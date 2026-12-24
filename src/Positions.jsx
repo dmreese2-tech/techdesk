@@ -24,7 +24,7 @@ const inputStyle = {
 };
 
 const sectionTitle = { fontSize: 13, color: COLOR.textPrimary, letterSpacing: '0.05em' };
-const sectionNote = { fontSize: 11.5, color: COLOR.textSubtle, marginTop: 4, marginBottom: 12, maxWidth: 720 };
+const sectionNote = { fontSize: 12, color: COLOR.textSubtle, marginTop: 4, marginBottom: 12, maxWidth: 720 };
 
 function smallButton(enabled) {
   return {
@@ -108,10 +108,10 @@ export function PositionsPanel({ positions, setPositions, departments = {}, depa
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 14, alignItems: 'start', maxWidth: 1642 }}>
         {POSITION_KINDS.map(({ key, label, note, placeholder }) => (
           <div key={key} style={{ background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4, padding: 14 }}>
-            <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>
+            <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>
               {label.toUpperCase()}
             </div>
-            <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, margin: '4px 0 10px' }}>{note}</div>
+            <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, margin: '4px 0 10px' }}>{note}</div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 10 }}>
               {list(key).length === 0 ? (
@@ -133,7 +133,7 @@ export function PositionsPanel({ positions, setPositions, departments = {}, depa
                         border: `1px solid ${COLOR.line}`,
                         borderRadius: 3,
                         color: position.dept && departments[position.dept] ? COLOR.textMuted : COLOR.textFaint,
-                        fontSize: 11.5,
+                        fontSize: 12,
                         padding: '4px 6px',
                         maxWidth: 132,
                       }}
@@ -181,10 +181,10 @@ export function PositionsPanel({ positions, setPositions, departments = {}, depa
             standing working group's. */}
         {castEditor && (
           <div style={{ background: COLOR.card, border: `1px solid ${COLOR.line}`, borderRadius: 4, padding: 14 }}>
-            <div className="td-mono" style={{ fontSize: 10, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>
+            <div className="td-mono" style={{ fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em' }}>
               CAST POSITIONS
             </div>
-            <div className="td-body" style={{ fontSize: 11.5, color: COLOR.textSubtle, margin: '4px 0 10px' }}>
+            <div className="td-body" style={{ fontSize: 12, color: COLOR.textSubtle, margin: '4px 0 10px' }}>
               How actors are grouped on a cast list: Lead, Ensemble, Understudy.
             </div>
             {castEditor}
