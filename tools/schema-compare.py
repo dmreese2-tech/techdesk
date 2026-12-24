@@ -6,7 +6,18 @@ Prints what only the live project has, what only the repo has, and what both
 have but defined differently. Exits 1 if anything differs.
 """
 import csv
+import re
 import sys
+
+
+def normalize(sql):
+    # Comments and layout differ between a file and what was pasted into the
+    # SQL editor; neither changes what the function does. A "--" inside a
+    # quoted string is rare enough in these files to accept the risk.
+    sql = re.sub(r'--[^\n]*', '', sql)
+    sql = ' '.join(sql.split())
+    # Spaces next to punctuation are layout too.
+    return re.sub(r'\s*([(),;=*+|<>])\s*', r'\1', sql)
 
 
 def load(path):
@@ -15,7 +26,7 @@ def load(path):
         for r in csv.DictReader(f):
             key = (r['kind'], r['name'])
             # Functions can be overloaded; keep every definition under one name.
-            rows.setdefault(key, set()).add(' '.join((r['definition'] or '').split()))
+            rows.setdefault(key, set()).add(normalize(r['definition'] or ''))
         return rows
 
 

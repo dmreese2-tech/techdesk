@@ -33,6 +33,10 @@ This is now a real multi-user tool backed by Supabase — every signed-in member
    - `29b-reminder-schedule.sql`: run it last, after deploying the `send-reminders` function, and put your own project's address in it first.
 
    `tools/fresh-db-test.sh` runs the same steps on an empty local PostgreSQL and stops at the first error, so a passing run means these steps work.
+
+   **Turn on invite-only sign-up.** `22-invite-gated-signup.sql` makes the check, but Supabase only uses it once you switch it on: Authentication → Hooks → add a **Before User Created** hook, type Postgres, function `public.hook_require_invite_code`. Without it, anyone can make an account and start a company of their own.
+
+   To see whether an existing project matches the repo, run `tools/schema-inventory.sql` in its SQL editor, download the result as CSV, and run `tools/fresh-db-test.sh that-file.csv`. It lists anything only one side has, and functions defined differently.
 3. **Copy your project's API values**: Project Settings → API, then:
    ```bash
    cp .env.example .env.local
