@@ -75,3 +75,26 @@ test('a guard refusal shows the database plain words', async () => {
   assert.equal(deniedText({ code: '42501' }), DENIED_GENERAL);
   assert.equal(deniedText(undefined), DENIED_GENERAL);
 });
+
+test('a removed cue is found on its own show, and Undo puts it back in place', async () => {
+  const { removedFromCueSheets, putBackInCueSheets } = await import('../src/undoRemovals.js');
+  const cue = (id, num) => ({ id, num, dept: 'LX', desc: '' });
+  const before = { show1: [cue('a', 1), cue('b', 2), cue('c', 3)], show2: [cue('d', 1)] };
+  const after = { ...before, show1: [cue('a', 1), cue('c', 3)] };
+  const found = removedFromCueSheets(before, after);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].showId, 'show1');
+  assert.deepEqual(found[0].gone.map((g) => g.item.id), ['b']);
+  const back = putBackInCueSheets(after, found[0]);
+  assert.deepEqual(back.show1.map((c) => c.id), ['a', 'b', 'c']);
+  assert.equal(back.show2, after.show2);
+});
+
+test('cue edits, new cues and a new sheet are not removals', async () => {
+  const { removedFromCueSheets } = await import('../src/undoRemovals.js');
+  const before = { show1: [{ id: 'a', num: 1 }] };
+  assert.deepEqual(removedFromCueSheets(before, { show1: [{ id: 'a', num: 2 }] }), []);
+  assert.deepEqual(removedFromCueSheets(before, { show1: [{ id: 'a', num: 1 }, { id: 'b', num: 2 }] }), []);
+  assert.deepEqual(removedFromCueSheets(before, { ...before, show2: [{ id: 'c', num: 1 }] }), []);
+  assert.deepEqual(removedFromCueSheets(before, before), []);
+});

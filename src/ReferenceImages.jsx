@@ -32,6 +32,7 @@ export function ReferenceImages({ orgId, showId, module, images, onChange, canEd
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [zoomed, setZoomed] = useState(null);
+  const [confirming, setConfirming] = useState(null);
   const inputRef = useRef(null);
 
   // Sign what we have whenever the set changes. One call for the batch rather
@@ -109,7 +110,7 @@ export function ReferenceImages({ orgId, showId, module, images, onChange, canEd
             </button>
             {canEdit && (
               <button
-                onClick={() => remove(img)}
+                onClick={() => setConfirming(img)}
                 className="td-focusable"
                 aria-label={`Remove ${img.name || 'image'}`}
                 style={{
@@ -143,6 +144,21 @@ export function ReferenceImages({ orgId, showId, module, images, onChange, canEd
           </>
         )}
       </div>
+
+      {confirming && (
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginTop: 6 }}>
+          {/* The file goes from storage straight away, so Undo can't bring it back. */}
+          <span className="td-mono" style={{ fontSize: 12, color: COLOR.red }}>
+            DELETE {(confirming.name || 'THIS IMAGE').toUpperCase()}? THIS CAN'T BE UNDONE
+          </span>
+          <button onClick={() => { const img = confirming; setConfirming(null); remove(img); }} className="td-focusable" style={{ background: COLOR.red, color: COLOR.void, border: 'none', borderRadius: 3, padding: '3px 9px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+            Delete
+          </button>
+          <button onClick={() => setConfirming(null)} className="td-focusable" style={{ background: 'transparent', color: COLOR.textMuted, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '3px 9px', fontSize: 12, cursor: 'pointer' }}>
+            Keep
+          </button>
+        </div>
+      )}
 
       {error && <div className="td-mono" style={{ fontSize: 12, color: COLOR.amber, marginTop: 5 }}>{error}</div>}
 

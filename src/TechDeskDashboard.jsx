@@ -231,7 +231,7 @@ import { clearSnapshot, loadSnapshot, saveSnapshot } from './pwa.js';
 import { StubPanel } from './ui.jsx';
 import { SaveProblemBanner, UndoToast } from './SaveNotices.jsx';
 import { deniedText } from './saveProblem.js';
-import { putBack, putBackInShows, removalMessage, removedFrom, removedFromShows } from './undoRemovals.js';
+import { putBack, putBackInCueSheets, putBackInShows, removalMessage, removedFrom, removedFromCueSheets, removedFromShows } from './undoRemovals.js';
 
 
 // ---------------------------------------------------------------------------
@@ -913,7 +913,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
   // server (which can drop rows someone else deleted) never offers Undo.
   const listsBefore = useRef(null);
   useEffect(() => {
-    const now = { shows, crew, actors, staff, musicians, inventory, writesOn };
+    const now = { shows, crew, actors, staff, musicians, inventory, cueSheets, writesOn };
     const before = listsBefore.current;
     listsBefore.current = now;
     // The load replaces the demo seed in the same render that turns writes
@@ -922,6 +922,9 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     const offers = [];
     removedFromShows(before.shows, shows).forEach((r) => {
       offers.push({ message: removalMessage(r.gone, r.noun), restore: () => setShows((l) => putBackInShows(l, r)) });
+    });
+    removedFromCueSheets(before.cueSheets, cueSheets).forEach((r) => {
+      offers.push({ message: removalMessage(r.gone, 'cue'), restore: () => setCueSheets((l) => putBackInCueSheets(l, r)) });
     });
     [
       ['crew', setCrew, 'crew member'],
@@ -944,14 +947,14 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
       restore: () => offers.forEach((o) => o.restore()),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shows, crew, actors, staff, musicians, inventory]);
+  }, [shows, crew, actors, staff, musicians, inventory, cueSheets]);
   // Runs after all six hooks above on the same render (hook effects fire in
   // declaration order), so by the time this clears the flag every one of them
   // has already seen it and resynced instead of diffing. Ordinary local edits
   // never touch this ref at all — it only ever gets set by the refetch above.
   useEffect(() => {
     remoteSyncRef.current = false;
-  }, [shows, crew, actors, staff, musicians, inventory]);
+  }, [shows, crew, actors, staff, musicians, inventory, cueSheets]);
 
   // Cue sheets: keyed by show, replaced wholesale per show on change —
   // simpler and safe since only one department is ever editing a given
