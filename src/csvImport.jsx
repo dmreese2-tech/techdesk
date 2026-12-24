@@ -28,7 +28,7 @@ export function parseCsv(text) {
   let row = [];
   let field = '';
   let quoted = false;
-  const src = text.replace(/^﻿/, ''); // Excel writes a BOM; it is not data
+  const src = text.replace(/^\uFEFF/, ''); // Excel writes a BOM; it is not data
 
   for (let i = 0; i < src.length; i += 1) {
     const c = src[i];

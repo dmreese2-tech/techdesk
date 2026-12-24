@@ -22,6 +22,7 @@ jobs:
       - run: npm ci
       - run: node tools/check-tokens.mjs
       - run: node tools/run-tests.mjs
+      - run: npm run lint
       - run: node tools/build-functions.mjs --check
       - run: npm run build
 
