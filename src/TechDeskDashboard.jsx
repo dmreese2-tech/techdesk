@@ -1368,34 +1368,30 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
               />
             )}
 
-            {editingShowId && (() => {
-          const editing = shows.find((s) => s.id === editingShowId);
-          if (!editing) return null;
-          return (
-            <EditShowForm
-              show={editing}
-              venues={venues}
-              onSave={(patch) => {
-                setShows((prev) => prev.map((s) => (s.id === editingShowId ? { ...s, ...patch } : s)));
-                setEditingShowId(null);
-              }}
-              onClose={() => setEditingShowId(null)}
-            />
-          );
-        })()}
-
         {/* Grid */}
             {filtered.length > 0 ? (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
-                {filtered.map((show) => (
+                {filtered.map((show) => (show.id === editingShowId ? (
+                  // The form takes the card's place, so it opens where it was tapped.
+                  <EditShowForm
+                    key={show.id}
+                    show={show}
+                    venues={venues}
+                    onSave={(patch) => {
+                      setShows((prev) => prev.map((s) => (s.id === editingShowId ? { ...s, ...patch } : s)));
+                      setEditingShowId(null);
+                    }}
+                    onClose={() => setEditingShowId(null)}
+                  />
+                ) : (
                   <ShowCard
                     key={show.id}
                     show={show}
                     isCurrent={show.id === currentShowId}
-              onEdit={() => setEditingShowId(show.id)}
+                    onEdit={() => setEditingShowId(show.id)}
                     onSetCurrent={() => setCurrentShowId(show.id)}
                   />
-                ))}
+                )))}
               </div>
             ) : (
               <StubPanel label="No productions in this phase" hint="No production is in this phase right now. Switch the filter above, or open a production and change its phase from the pencil on its card." />
