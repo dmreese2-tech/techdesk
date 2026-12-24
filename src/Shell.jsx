@@ -6,6 +6,7 @@ import { STATUS_META, byName, assignmentFor } from './shared.jsx';
 import { loadPositionPermissions } from './permissions.js';
 import { StubPanel } from './ui.jsx';
 import techdeskMark from './assets/brand/techdesk-mark-on-dark.svg';
+import { visibleNavGroups } from './navGroups.js';
 
 // SHELL — the frame around every section: sidebar rail, show switcher, house
 // clock, the members panel in Settings, and the no-show-selected gate.
@@ -916,27 +917,28 @@ export function Sidebar({ active, setActive, shows, currentShowId, setCurrentSho
     overflow: 'hidden',
     justifyContent: collapsed && !isNarrow ? 'center' : 'flex-start',
   };
-  const items = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
-    { id: 'schedule', label: 'Schedule', icon: CalendarDays },
-    { id: 'availability', label: 'Availability', icon: CalendarCheck },
-    { id: 'scenes', label: 'Scenes', icon: Clapperboard },
-    { id: 'characters', label: 'Characters', icon: Drama },
-    { id: 'crew', label: 'Crew', icon: Users },
-    { id: 'actors', label: 'Actors', icon: Star },
-    { id: 'musicians', label: 'Musicians', icon: Music },
-    { id: 'staff', label: 'Staff', icon: Briefcase },
-    { id: 'choreography', label: 'Choreography', icon: Footprints },
-    { id: 'costumes', label: 'Costumes', icon: Shirt },
-    { id: 'props', label: 'Props', icon: Package },
-    { id: 'audio', label: 'Audio', icon: Radio },
-    { id: 'inventory', label: 'Inventory', icon: Boxes },
-    { id: 'set', label: 'Set', icon: Box },
-    { id: 'runofshow', label: 'Run of Show', icon: ListChecks },
-    { id: 'script', label: 'Script', icon: FileText },
-    { id: 'links', label: 'Links', icon: Link2 },
-    { id: 'settings', label: 'Settings', icon: Settings },
-  ].filter((it) => !(hiddenSections || []).includes(it.id));
+  const NAV_ITEMS = {
+    dashboard: { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
+    schedule: { id: 'schedule', label: 'Schedule', icon: CalendarDays },
+    availability: { id: 'availability', label: 'Availability', icon: CalendarCheck },
+    scenes: { id: 'scenes', label: 'Scenes', icon: Clapperboard },
+    characters: { id: 'characters', label: 'Characters', icon: Drama },
+    crew: { id: 'crew', label: 'Crew', icon: Users },
+    actors: { id: 'actors', label: 'Actors', icon: Star },
+    musicians: { id: 'musicians', label: 'Musicians', icon: Music },
+    staff: { id: 'staff', label: 'Staff', icon: Briefcase },
+    choreography: { id: 'choreography', label: 'Choreography', icon: Footprints },
+    costumes: { id: 'costumes', label: 'Costumes', icon: Shirt },
+    props: { id: 'props', label: 'Props', icon: Package },
+    audio: { id: 'audio', label: 'Audio', icon: Radio },
+    inventory: { id: 'inventory', label: 'Inventory', icon: Boxes },
+    set: { id: 'set', label: 'Set', icon: Box },
+    runofshow: { id: 'runofshow', label: 'Run of Show', icon: ListChecks },
+    script: { id: 'script', label: 'Script', icon: FileText },
+    links: { id: 'links', label: 'Links', icon: Link2 },
+    settings: { id: 'settings', label: 'Settings', icon: Settings },
+  };
+  const groups = visibleNavGroups(hiddenSections);
   return (
     <div
       style={{
@@ -986,7 +988,18 @@ export function Sidebar({ active, setActive, shows, currentShowId, setCurrentSho
         )}
       </div>
       {(!collapsed || isNarrow) && <ShowSwitcher shows={shows} currentShowId={currentShowId} setCurrentShowId={setCurrentShowId} />}
-      {items.map((item) => {
+      <nav aria-label="Sections" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      {groups.map((group, gi) => (
+        <div key={group.label} role="group" aria-label={group.label} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          {collapsed && !isNarrow ? (
+            gi > 0 && <div aria-hidden="true" style={{ borderTop: `1px solid ${COLOR.line}`, margin: '6px 8px' }} />
+          ) : (
+            <div className="td-mono" style={{ color: COLOR.textSubtle, fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase', padding: gi > 0 ? '12px 10px 4px' : '6px 10px 4px' }}>
+              {group.label}
+            </div>
+          )}
+      {group.ids.map((id) => {
+        const item = NAV_ITEMS[id];
         const Icon = item.icon;
         const isActive = active === item.id;
         return (
@@ -996,6 +1009,7 @@ export function Sidebar({ active, setActive, shows, currentShowId, setCurrentSho
             className="td-focusable"
             title={collapsed && !isNarrow ? item.label : undefined}
             aria-label={item.label}
+            aria-current={isActive ? 'page' : undefined}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -1019,6 +1033,9 @@ export function Sidebar({ active, setActive, shows, currentShowId, setCurrentSho
           </button>
         );
         })}
+        </div>
+      ))}
+      </nav>
 
         <div style={{ flex: 1 }} />
 
