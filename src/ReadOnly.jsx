@@ -1,5 +1,5 @@
 import React from 'react';
-import { Eye, Lock } from 'lucide-react';
+import { Eye, Lock, RefreshCw } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { MODULE_LABELS } from './permissions.js';
 
@@ -121,7 +121,9 @@ export function ReadOnlyGate({ writable, module, admin, children }) {
 // A write the database refused. The debounced save has no idea which control
 // the person was touching by the time it fails, so this says what it can:
 // which section, and that it wasn't their mistake.
-export function PermissionDeniedToast({ message, onDismiss }) {
+// kind 'clash': someone else's newer edit won, so the icon is a refresh, not a lock.
+export function PermissionDeniedToast({ message, onDismiss, kind }) {
+  const Icon = kind === 'clash' ? RefreshCw : Lock;
   if (!message) return null;
   return (
     <div
@@ -141,7 +143,7 @@ export function PermissionDeniedToast({ message, onDismiss }) {
         maxWidth: 520,
       }}
     >
-      <Lock size={14} color={COLOR.amber} style={{ flexShrink: 0 }} />
+      <Icon size={14} color={COLOR.amber} style={{ flexShrink: 0 }} />
       <span className="td-body" style={{ fontSize: 12.5, color: COLOR.textPrimary }}>{message}</span>
       <button
         onClick={onDismiss}

@@ -1,5 +1,7 @@
 import { fetchAllRows } from './fetchAll.js';
 import { createCueSheetTracker } from './cueSheetSaves.js';
+import { createTrackerSet } from './rowDiff.js';
+import { writeRowChanges, SaveClash, isSaveClash } from './rowWrites.js';
 import { supabase } from './supabaseClient.js';
 import { DEFAULT_TIMEZONE } from './ics.js';
 import { OPTIONAL_SETTINGS_COLUMNS, missingOptionalColumn } from './settingsColumns.js';
@@ -66,6 +68,23 @@ const SHOW_MODULES = {
 // false negatives, because you cannot edit an array without replacing it.
 const savedModules = new Map();
 const moduleKey = (showId, module) => `${showId}:${module}`;
+
+// Every row as the database last had it, per list, so a save writes only the
+// rows that changed and notices rows somebody else changed first. See
+// rowDiff.js and rowWrites.js. Keys: 'shows', 'inventory', 'people:<kind>',
+// 'items:<show>:<module>', 'cues:<show>'.
+const rowTrackers = createTrackerSet();
+
+function moduleRows(showId, module, items, orgId) {
+  return (items || []).map((item, index) => ({
+    id: item.id,
+    org_id: orgId,
+    show_id: showId,
+    module,
+    data: item,
+    sort_order: index,
+  }));
+}
 
 function itemsToShowFields(rows) {
   const byShow = {};
@@ -252,6 +271,36 @@ export async function loadOrgData(orgId) {
   });
   const cueSheets = rowsToCueSheets(cueRows);
   cueSheetSaves.remember(cueSheets);
+
+  // The same rows as the trackers' baseline, each built the way a save builds
+  // it (row to app shape and back), so loading and then saving unchanged
+  // lists writes nothing.
+  rowTrackers.clear();
+  const stamps = (rows) => new Map(rows.map((r) => [r.id, r.updated_at ?? null]));
+  const showStamp = stamps(showRows);
+  rowTrackers.get('shows').reset(shows.map((show) => ({ row: showJsToRow(show, orgId), updatedAt: showStamp.get(show.id) })));
+  const itemStamp = stamps(showItemRows);
+  shows.forEach((show) => {
+    const modules = itemsByShow[show.id];
+    if (!modules) return; // Nothing in show_items yet: every item is new to the table.
+    Object.entries(SHOW_MODULES).forEach(([module]) => {
+      rowTrackers.get(`items:${show.id}:${module}`).reset(
+        moduleRows(show.id, module, modules[module], orgId).map((row) => ({ row, updatedAt: itemStamp.get(row.id) }))
+      );
+    });
+  });
+  const personStamp = stamps(peopleRows);
+  ['crew', 'actor', 'staff', 'musician'].forEach((kind) => {
+    rowTrackers.get(`people:${kind}`).reset(
+      people.filter((p) => p.kind === kind).map((p) => ({ row: personJsToRow(personRowToJs(p), kind, orgId), updatedAt: personStamp.get(p.id) }))
+    );
+  });
+  const itemRowStamp = stamps(itemRows);
+  rowTrackers.get('inventory').reset(itemRows.map((r) => ({ row: itemJsToRow(itemRowToJs(r), orgId), updatedAt: itemRowStamp.get(r.id) })));
+  const cueStamp = stamps(cueRows);
+  Object.entries(cueSheets).forEach(([showId, cues]) => {
+    rowTrackers.get(`cues:${showId}`).reset(cues.map((cue, i) => ({ row: cueJsToRow(cue, showId, orgId, i), updatedAt: cueStamp.get(cue.id) })));
+  });
   return {
     shows: shows,
     crew: people.filter((p) => p.kind === 'crew').map(personRowToJs),
@@ -271,40 +320,37 @@ export async function loadOrgData(orgId) {
 // its own debounced effect in TechDeskDashboard.jsx, only firing when that
 // specific slice of state actually changes.
 // ---------------------------------------------------------------------------
-// PostgREST wants a parenthesised, quoted list for `not.in`.
-function inList(ids) {
-  return `(${ids.map((id) => `"${String(id).replace(/"/g, '""')}"`).join(',')})`;
+// Save one module's items for one show: only the rows added, changed or
+// removed since the last load or save. Scoped to (show, module), so a props
+// edit never touches a costume row and the two can happen at the same time.
+function saveShowModule(showId, module, items, orgId) {
+  return writeRowChanges(supabase, 'show_items', rowTrackers.get(`items:${showId}:${module}`), moduleRows(showId, module, items, orgId));
 }
 
-// Replace one module's items for one show: upsert what's there now, delete
-// whatever used to be and isn't. Scoped to (show, module), so a props edit
-// never touches a costume row and the two can happen at the same time.
-async function saveShowModule(showId, module, items, orgId) {
-  const rows = items.map((item, index) => ({
-    id: item.id,
-    org_id: orgId,
-    show_id: showId,
-    module,
-    data: item,
-    sort_order: index,
-  }));
-
-  let del = supabase.from('show_items').delete().eq('show_id', showId).eq('module', module);
-  if (rows.length > 0) del = del.not('id', 'in', inList(rows.map((r) => r.id)));
-  const { error: delErr } = await del;
-  if (delErr) throw delErr;
-
-  if (rows.length === 0) return;
-  const { error } = await supabase.from('show_items').upsert(rows);
-  if (error) throw error;
+// Run every write, then report every row somebody else changed first in one
+// SaveClash. Anything else that failed is thrown as it was.
+async function settleWrites(writes) {
+  const results = await Promise.allSettled(writes);
+  const clashes = [];
+  for (const r of results) {
+    if (r.status === 'fulfilled') continue;
+    if (!isSaveClash(r.reason)) throw r.reason;
+    clashes.push(r.reason);
+  }
+  if (clashes.length > 0) throw new SaveClash(clashes[0].table, clashes.flatMap((c) => c.ids));
 }
 
+// Writes the shows that were added, changed or removed (a removed show takes
+// its items and cues with it), then the modules whose lists were replaced.
 export async function saveShows(shows, orgId) {
-  if (shows.length === 0) return;
-  const { error } = await supabase.from('shows').upsert(shows.map((s) => showJsToRow(s, orgId)));
-  if (error) throw error;
+  const writes = [writeRowChanges(supabase, 'shows', rowTrackers.get('shows'), shows.map((s) => showJsToRow(s, orgId)))];
+  // A new show's row has to exist before its items can.
+  try {
+    await writes[0];
+  } catch (error) {
+    if (!isSaveClash(error)) throw error;
+  }
 
-  const writes = [];
   shows.forEach((show) => {
     Object.entries(SHOW_MODULES).forEach(([module, field]) => {
       const items = show[field] || [];
@@ -317,23 +363,20 @@ export async function saveShows(shows, orgId) {
       );
     });
   });
-  await Promise.all(writes);
-}
-export async function deleteShows(ids) {
-  if (ids.length === 0) return;
-  const { error } = await supabase.from('shows').delete().in('id', ids);
-  if (error) throw error;
+  await settleWrites(writes);
 }
 
-export async function savePeople(kind, people, orgId) {
-  if (people.length === 0) return;
-  const { error } = await supabase.from('people').upsert(people.map((p) => personJsToRow(p, kind, orgId)));
-  if (error) throw error;
+// The server changed one schedule entry itself (a sign-up or withdrawal goes
+// through a function, not a save). Take the result as what the database has,
+// so the next schedule save doesn't write it back or call it someone else's.
+export function acceptShowModule(showId, module, items, orgId) {
+  rowTrackers.get(`items:${showId}:${module}`).accept(moduleRows(showId, module, items, orgId));
 }
-export async function deletePeople(ids) {
-  if (ids.length === 0) return;
-  const { error } = await supabase.from('people').delete().in('id', ids);
-  if (error) throw error;
+
+// One roster (crew, cast, staff or band): the people added, changed or
+// removed since the last load or save.
+export async function savePeople(kind, people, orgId) {
+  await writeRowChanges(supabase, 'people', rowTrackers.get(`people:${kind}`), people.map((p) => personJsToRow(p, kind, orgId)));
 }
 
 export async function saveCalls(calls, orgId) {
@@ -348,27 +391,32 @@ export async function deleteCalls(ids) {
 }
 
 export async function saveInventory(items, orgId) {
-  if (items.length === 0) return;
-  const { error } = await supabase.from('inventory_items').upsert(items.map((i) => itemJsToRow(i, orgId)));
-  if (error) throw error;
-}
-export async function deleteInventory(ids) {
-  if (ids.length === 0) return;
-  const { error } = await supabase.from('inventory_items').delete().in('id', ids);
-  if (error) throw error;
+  await writeRowChanges(supabase, 'inventory_items', rowTrackers.get('inventory'), items.map((i) => itemJsToRow(i, orgId)));
 }
 
-// cueSheets is { [showId]: cue[] } — flatten to rows, replacing each show's
-// cue set wholesale (simplest correct approach; cue sheets are edited by
-// one department at a time in practice, so wholesale replace-per-show
-// doesn't create the contention a wholesale replace of ALL shows would).
+// cueSheets is { [showId]: cue[] }. Each show's sheet saves only the cues
+// added, changed or removed. Cues gained updated_at in migration 36; until it
+// has run, the clash check is off for cues and the rest works the same.
+//
+// Renumbering can swap two cues' numbers, which (show, dept, num) being
+// unique refuses mid-statement until 36 makes that check wait for the end of
+// the statement. On that refusal, fall back to rewriting this one show's
+// sheet, which is what every save used to do.
 async function saveCueSheetForShow(showId, cues, orgId) {
-  const { error: delErr } = await supabase.from('cues').delete().eq('show_id', showId);
-  if (delErr) throw delErr;
-  if (cues.length === 0) return;
+  const tracker = rowTrackers.get(`cues:${showId}`);
   const rows = cues.map((c, i) => cueJsToRow(c, showId, orgId, i));
-  const { error } = await supabase.from('cues').insert(rows);
-  if (error) throw error;
+  try {
+    await writeRowChanges(supabase, 'cues', tracker, rows, { stamp: 'optional' });
+  } catch (error) {
+    if (error?.code !== '23505') throw error;
+    const { error: delErr } = await supabase.from('cues').delete().eq('show_id', showId);
+    if (delErr) throw delErr;
+    if (rows.length > 0) {
+      const { error: insErr } = await supabase.from('cues').insert(rows);
+      if (insErr) throw insErr;
+    }
+    tracker.reset(rows.map((row) => ({ row, updatedAt: null })));
+  }
 }
 
 // Remembers each show's cue list as last loaded or saved. See cueSheetSaves.js.
@@ -378,7 +426,7 @@ const cueSheetSaves = createCueSheetTracker();
 // no-op.
 export async function saveCueSheets(cueSheets, orgId) {
   const changed = cueSheetSaves.changed(cueSheets);
-  await Promise.all(
+  await settleWrites(
     changed.map(([showId, cues]) =>
       saveCueSheetForShow(showId, cues, orgId).then(() => {
         cueSheetSaves.markSaved(showId, cues);
