@@ -62,6 +62,46 @@ export function nextStage(stage) {
 
 export const isStruck = (show) => showStage(show) === 'struck';
 
+// What goes with a show when it is deleted, in words, for the question that
+// asks first. Only the lists that have something in them are named.
+const SHOW_CONTENTS = [
+  ['schedule', 'schedule entry', 'schedule entries'],
+  ['acts', 'act', 'acts'],
+  ['characters', 'character', 'characters'],
+  ['costumes', 'costume', 'costumes'],
+  ['props', 'prop', 'props'],
+  ['setPieces', 'set piece', 'set pieces'],
+  ['scriptVersions', 'script version', 'script versions'],
+];
+export function showContentsSummary(show, cueCount = 0) {
+  const parts = SHOW_CONTENTS.map(([field, one, many]) => {
+    const n = (show?.[field] || []).length;
+    return n ? `${n} ${n === 1 ? one : many}` : null;
+  }).filter(Boolean);
+  if (cueCount) parts.push(`${cueCount} ${cueCount === 1 ? 'cue' : 'cues'}`);
+  if (parts.length === 0) return 'Nothing has been added to it yet.';
+  const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+  return `This also deletes its ${list}.`;
+}
+
+// The database refuses to delete more than 1000 cues or 1000 show items in
+// one go (31-mass-delete-guard.sql), and a show's delete takes them all at
+// once. Say so up front rather than delete its files and then fail.
+export function showTooBigToDelete(show, cueCount = 0) {
+  const items = SHOW_CONTENTS.reduce((n, [field]) => n + (show?.[field] || []).length, 0);
+  return cueCount > 1000 || items > 1000;
+}
+
+// Everyone's assignments to a show go when the show does. People who had
+// none keep the same object, so only the changed people are saved.
+export function withoutShowAssignments(people, showId) {
+  return (people || []).map((p) => {
+    const list = p.assignments || [];
+    if (!list.some((a) => a.showId === showId)) return p;
+    return { ...p, assignments: list.filter((a) => a.showId !== showId) };
+  });
+}
+
 // Is this show finished but not struck yet? Yes once every schedule entry is
 // in the past. A show with nothing on its schedule counts as finished two
 // weeks after it opened. Returns the date it finished, or null.

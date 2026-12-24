@@ -483,6 +483,33 @@ export async function deleteScriptPdf(orgId, showId, versionId) {
   await supabase.storage.from(SCRIPTS_BUCKET).remove([path]);
 }
 
+// A show being deleted takes its files with it: every script version and
+// reference image stored under {orgId}/{showId}/. The rows go with the show
+// in the database (on delete cascade), but storage has no such link, so the
+// files would otherwise stay. Best effort: a file that can't be removed is
+// left, and the show is still deleted.
+const REFERENCES_BUCKET = 'references';
+
+async function removeFolder(bucket, folder) {
+  const { data, error } = await supabase.storage.from(bucket).list(folder, { limit: 1000 });
+  if (error || !data) return;
+  const files = data.filter((e) => e.id).map((e) => `${folder}/${e.name}`);
+  const folders = data.filter((e) => !e.id).map((e) => `${folder}/${e.name}`);
+  if (files.length) await supabase.storage.from(bucket).remove(files);
+  for (const sub of folders) await removeFolder(bucket, sub);
+}
+
+export async function deleteShowFiles(orgId, showId) {
+  if (!orgId || !showId) return;
+  for (const bucket of [SCRIPTS_BUCKET, REFERENCES_BUCKET]) {
+    try {
+      await removeFolder(bucket, `${orgId}/${showId}`);
+    } catch {
+      // Left behind; nothing in the app reads a deleted show's files.
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Realtime — subscribe to changes on the shared tables for this org and
 // call `onChange` (a simple "go refetch" signal, not a merge/diff) so

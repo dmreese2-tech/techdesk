@@ -36,3 +36,17 @@ test('with no schedule, a show is due two weeks after it opened', () => {
   assert.equal(strikeDueSince({ ...show, openDate: '2026-12-20' }, '2026-12-24'), null);
   assert.equal(strikeDueSince({ ...show, openDate: '' }, '2026-12-24'), null);
 });
+
+test('deleting a show names what goes with it and clears assignments', async () => {
+  const { showContentsSummary, withoutShowAssignments, showTooBigToDelete } = await import('../src/shared.jsx');
+  const show = { id: 's1', schedule: [{}, {}], props: [{}], scriptVersions: [] };
+  assert.equal(showContentsSummary(show, 3), 'This also deletes its 2 schedule entries, 1 prop and 3 cues.');
+  assert.equal(showContentsSummary({ id: 's2' }), 'Nothing has been added to it yet.');
+  const keep = { id: 'p2', assignments: [{ showId: 's2' }] };
+  const people = [{ id: 'p1', assignments: [{ showId: 's1' }, { showId: 's2' }] }, keep];
+  const out = withoutShowAssignments(people, 's1');
+  assert.deepEqual(out[0].assignments, [{ showId: 's2' }]);
+  assert.equal(out[1], keep);
+  assert.equal(showTooBigToDelete(show, 1001), true);
+  assert.equal(showTooBigToDelete(show, 3), false);
+});
