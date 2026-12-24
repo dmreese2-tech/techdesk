@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pencil, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
-import { PHASES, PHASE_LABELS, STATUS_META, daysUntil, formatShortDate, nextMilestone, venueNames } from './shared.jsx';
+import { STAGES, STAGE_LABELS, daysUntil, formatShortDate, nextMilestone, nextStage, showStage, stageFields, statusMetaFor, strikeDueSince, venueNames } from './shared.jsx';
 import { pastOpeningLabel } from './boardWords.js';
 
 // PRODUCTION BOARD — the dashboard cards, the add and edit production forms,
@@ -11,11 +11,11 @@ import { pastOpeningLabel } from './boardWords.js';
 // PHASE RULE — a tick-strip like a stage-measure, not decoration: it encodes
 // where each production actually sits in the build calendar.
 // ---------------------------------------------------------------------------
-export function PhaseRule({ phase }) {
-  const activeIndex = PHASES.indexOf(phase);
+export function PhaseRule({ stage }) {
+  const activeIndex = STAGES.indexOf(stage);
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 2, marginTop: 14 }}>
-      {PHASES.map((p, i) => (
+      {STAGES.map((p, i) => (
         <div key={p} style={{ flex: 1 }}>
           <div
             style={{
@@ -33,7 +33,7 @@ export function PhaseRule({ phase }) {
               letterSpacing: '0.05em',
             }}
           >
-            {PHASE_LABELS[p].slice(0, 3).toUpperCase()}
+            {STAGE_LABELS[p].slice(0, 3).toUpperCase()}
           </div>
         </div>
       ))}
@@ -43,8 +43,101 @@ export function PhaseRule({ phase }) {
 // ---------------------------------------------------------------------------
 // SHOW CARD
 // ---------------------------------------------------------------------------
-export function ShowCard({ show, isCurrent, onSetCurrent, onEdit }) {
-  const meta = STATUS_META[show.status];
+// The card's own way through the stages: one button to the next stage, and
+// once the schedule is over, a question whether to strike the show. Striking
+// asks first, because it takes the show off the board.
+const STRIKE_LATER_KEY = (id) => `td-strike-later-${id}`;
+
+function readStrikeLater(id) {
+  try {
+    return window.localStorage.getItem(STRIKE_LATER_KEY(id)) || '';
+  } catch {
+    return '';
+  }
+}
+
+function StageControls({ show, stage, onStage }) {
+  const [confirming, setConfirming] = useState(false);
+  const [laterFor, setLaterFor] = useState(() => readStrikeLater(show.id));
+  const dueSince = strikeDueSince(show);
+  const asking = !!dueSince && laterFor !== dueSince;
+  const next = nextStage(stage);
+
+  const later = () => {
+    try {
+      window.localStorage.setItem(STRIKE_LATER_KEY(show.id), dueSince);
+    } catch {
+      // Private browsing — the question just comes back next visit.
+    }
+    setLaterFor(dueSince);
+  };
+
+  const small = {
+    background: 'transparent',
+    border: `1px solid ${COLOR.line}`,
+    borderRadius: 3,
+    color: COLOR.textMuted,
+    fontSize: 12,
+    fontWeight: 600,
+    padding: '7px 12px',
+    minHeight: 36,
+    cursor: 'pointer',
+  };
+  const strikeBtn = { ...small, border: `1px solid ${COLOR.amber}`, color: COLOR.amber };
+
+  if (confirming) {
+    return (
+      <div role="group" aria-label="Strike this show" style={{ marginTop: 12, padding: '10px 12px', border: `1px solid ${COLOR.amberDim}`, borderRadius: 3 }}>
+        <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textPrimary, marginBottom: 8 }}>
+          Strike {show.title}? It moves to Past shows, and you can bring it back from there.
+        </div>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button className="td-focusable" style={strikeBtn} onClick={() => { setConfirming(false); onStage('struck'); }}>Strike</button>
+          <button className="td-focusable" style={small} onClick={() => setConfirming(false)}>Keep</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (stage === 'struck') {
+    return (
+      <div style={{ marginTop: 12 }}>
+        <button className="td-focusable" style={small} onClick={() => onStage('run')}>Bring back</button>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ marginTop: 12 }}>
+      {asking && (
+        <div style={{ marginBottom: 10, padding: '10px 12px', border: `1px solid ${COLOR.amberDim}`, borderRadius: 3 }}>
+          <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textPrimary, marginBottom: 8 }}>
+            {(show.schedule || []).length > 0
+              ? `Everything on the schedule finished ${formatShortDate(dueSince)}. Strike the show?`
+              : `It opened ${formatShortDate(dueSince)} and has nothing on the schedule. Strike the show?`}
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button className="td-focusable" style={strikeBtn} onClick={() => setConfirming(true)}>Strike</button>
+            <button className="td-focusable" style={small} onClick={later}>Not yet</button>
+          </div>
+        </div>
+      )}
+      {next && !asking && (
+        <button
+          className="td-focusable"
+          style={next === 'struck' ? strikeBtn : small}
+          onClick={() => (next === 'struck' ? setConfirming(true) : onStage(next))}
+        >
+          {next === 'struck' ? 'Strike show' : `Move to ${STAGE_LABELS[next]}`}
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function ShowCard({ show, isCurrent, onSetCurrent, onEdit, onStage }) {
+  const stage = showStage(show);
+  const meta = statusMetaFor(show);
   const dtOpen = daysUntil(show.openDate);
   const [hover, setHover] = useState(false);
   const schedule = show.schedule || [];
@@ -103,7 +196,8 @@ export function ShowCard({ show, isCurrent, onSetCurrent, onEdit }) {
         Directed by {show.director}
       </div>
 
-      <PhaseRule phase={show.phase} />
+      <PhaseRule stage={stage} />
+      {onStage && <StageControls show={show} stage={stage} onStage={onStage} />}
 
       <div style={{ marginTop: 14 }}>
         <span className="td-mono" style={{ fontSize: 12, color: next ? COLOR.amber : COLOR.textFaint, letterSpacing: '0.04em' }}>
@@ -236,8 +330,7 @@ export function EditShowForm({ show, venues, onSave, onClose }) {
   const [title, setTitle] = useState(show.title || '');
   const [venue, setVenue] = useState(show.venue || venueNames(venues)[0] || 'Mainstage');
   const [director, setDirector] = useState(show.director === 'Unassigned' ? '' : show.director || '');
-  const [phase, setPhase] = useState(show.phase || 'design');
-  const [status, setStatus] = useState(show.status || 'standby');
+  const [stage, setStage] = useState(showStage(show));
   const [openDate, setOpenDate] = useState(show.openDate || '');
 
   const inputStyle = {
@@ -287,24 +380,16 @@ export function EditShowForm({ show, venues, onSave, onClose }) {
         </div>
       </div>
 
-      <div className="td-form-grid" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 12 }}>
+      <div className="td-form-grid" style={{ display: 'grid', gridTemplateColumns: '2fr 2fr', gap: 12 }}>
         <div>
           <label className="td-mono" style={labelStyle}>DIRECTOR</label>
           <input className="td-focusable" style={inputStyle} value={director} onChange={(e) => setDirector(e.target.value)} placeholder="Unassigned" />
         </div>
         <div>
-          <label className="td-mono" style={labelStyle}>PHASE</label>
-          <select className="td-focusable" style={inputStyle} value={phase} onChange={(e) => setPhase(e.target.value)}>
-            {PHASES.map((p) => (
-              <option key={p} value={p}>{PHASE_LABELS[p]}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="td-mono" style={labelStyle}>STATUS</label>
-          <select className="td-focusable" style={inputStyle} value={status} onChange={(e) => setStatus(e.target.value)}>
-            {Object.entries(STATUS_META).map(([key, meta]) => (
-              <option key={key} value={key}>{meta.label}</option>
+          <label className="td-mono" style={labelStyle}>STAGE</label>
+          <select className="td-focusable" style={inputStyle} value={stage} onChange={(e) => setStage(e.target.value)}>
+            {STAGES.map((p) => (
+              <option key={p} value={p}>{STAGE_LABELS[p]}</option>
             ))}
           </select>
         </div>
@@ -318,8 +403,7 @@ export function EditShowForm({ show, venues, onSave, onClose }) {
             title: title.trim(),
             venue,
             director: director.trim() || 'Unassigned',
-            phase,
-            status,
+            ...stageFields(stage),
             openDate,
           });
         }}
