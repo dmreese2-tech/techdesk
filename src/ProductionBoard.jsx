@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Pencil, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { PHASES, PHASE_LABELS, STATUS_META, daysUntil, formatShortDate, nextMilestone, venueNames } from './shared.jsx';

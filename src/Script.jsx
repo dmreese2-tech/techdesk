@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronUp, Crosshair, Download, Eye, EyeOff, FileText, Footprints, Plus, StickyNote, Trash2, Upload } from 'lucide-react';
 import * as pdfjsLib from 'pdfjs-dist';
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
@@ -235,6 +235,8 @@ export function ScriptModule({ show, orgId, cueSheets, setShows, CUE_DEPTS, canE
     return () => {
       cancelled = true;
     };
+    // Reload only when a different file is chosen, not on every script edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orgId, show.id, script?.fileName]);
 
   // Render the current page to the canvas whenever the doc or page changes.

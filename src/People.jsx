@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { AlertTriangle, LayoutGrid, Mail, MailWarning, Mic, Pencil, Phone, Plus, Settings, Table2, Trash2, UserMinus, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { AlertTriangle, LayoutGrid, Mail, MailWarning, Pencil, Phone, Plus, Table2, Trash2, UserMinus, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { ExportCsvButton } from './csv.jsx';
 import { ImportCsvButton } from './csvImport.jsx';
@@ -679,7 +679,7 @@ export function PeopleRosterRow({ person, assignment: assignmentProp, show, show
   );
 }
 export function PeopleRosterGroups({ people, show, shows, categoryMap, categoryOrder, roleLabel, roleOptions, audioOptions, setPeople }) {
-  const onShow = show ? people.filter((p) => assignmentFor(p, show.id)) : [];
+  const onShow = useMemo(() => (show ? people.filter((p) => assignmentFor(p, show.id)) : []), [people, show]);
   const notOnShow = show ? people.filter((p) => !assignmentFor(p, show.id)) : people;
 
   // Grouped by assignment, not by person: someone playing a Lead and a

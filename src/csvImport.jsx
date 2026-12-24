@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { FileDown, Upload } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { downloadCsv } from './csv.jsx';

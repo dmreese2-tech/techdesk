@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AlertTriangle, Box, DollarSign, Maximize2, Pencil, Plus, Wrench, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { ExportCsvButton } from './csv.jsx';
@@ -165,9 +165,7 @@ export function ItemDetailPanel({ item, shows, locations, setInventory, onBack, 
   };
   const labelStyle = { fontSize: 12, color: COLOR.textSubtle, letterSpacing: '0.05em', marginBottom: 4, display: 'block' };
 
-  const checkedOut = itemCheckedOut(item);
   const outOfService = itemOutOfService(item);
-  const available = item.totalQty - checkedOut - outOfService;
   const conflicts = itemConflicts(item, shows);
   // Gear used to be pulled for a `call`; calls are schedule entries now, so
   // the picker reads the chosen show's own schedule rather than a second table.

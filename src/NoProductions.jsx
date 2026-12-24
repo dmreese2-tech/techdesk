@@ -1,4 +1,3 @@
-import React from 'react';
 import { CalendarOff, LogOut } from 'lucide-react';
 import { COLOR, FONTS } from './theme.jsx';
 import techdeskMark from './assets/brand/techdesk-mark-on-dark.svg';

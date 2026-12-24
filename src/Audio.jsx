@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Mic, Pencil, Plus, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Pencil, Plus, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { ExportCsvButton } from './csv.jsx';
 import { buildAudioPlot, OUTPUT_PORTS } from './shared.jsx';
@@ -593,7 +593,7 @@ export function AudioModule({ show, actors, musicians, setShows, CAST_TYPE_ORDER
   const [showMatrixForm, setShowMatrixForm] = useState(false);
   const plot = useMemo(() => buildAudioPlot(show, actors, musicians, CAST_TYPE_ORDER, MUSIC_SECTIONS), [show, actors, musicians, CAST_TYPE_ORDER, MUSIC_SECTIONS]);
   const effects = show.soundEffects || [];
-  const routing = show.audioRouting || [];
+  const routing = useMemo(() => show.audioRouting || [], [show.audioRouting]);
 
   const mixBuses = useMemo(() => routing.filter((r) => r.kind === 'bus').sort((a, b) => a.number - b.number), [routing]);
   const matrices = useMemo(() => routing.filter((r) => r.kind === 'matrix').sort((a, b) => a.number - b.number), [routing]);

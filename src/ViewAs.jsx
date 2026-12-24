@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Eye, Smartphone, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { viewAsMembers } from './persistence.js';

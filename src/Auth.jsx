@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { recallCompany, rememberCompany } from './lastCompany.js';
 import { supabase } from './supabaseClient.js';
 import { COLOR, FONTS } from './theme.jsx';

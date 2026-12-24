@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CalendarCheck, ChevronLeft, ChevronRight, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { TODAY_STR, attachedPersonIds, formatShortDate, formatTime12h } from './shared.jsx';

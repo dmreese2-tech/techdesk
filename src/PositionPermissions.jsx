@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, Globe, ShieldCheck, Sparkles } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import {
