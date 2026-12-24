@@ -6,7 +6,7 @@
 //
 // UndoToast: something was just removed. Undo puts it back. It goes away on
 // its own after a few seconds, or when the next removal replaces it.
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { saveProblemText } from './saveProblem.js';

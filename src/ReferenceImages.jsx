@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { supabase } from './supabaseClient.js';
@@ -68,7 +68,6 @@ export function ReferenceImages({ orgId, showId, module, images, onChange, canEd
     for (const file of files.slice(0, room)) {
       if (!/^image\//.test(file.type)) { setError('Only images can go here.'); continue; }
       const id = `ref-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-      // eslint-disable-next-line no-await-in-loop
       const { error: err } = await supabase.storage
         .from(BUCKET)
         .upload(pathFor(orgId, showId, module, id), file, { contentType: file.type, upsert: false });

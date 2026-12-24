@@ -1,4 +1,3 @@
-import React from 'react';
 import { Eye, Lock, RefreshCw } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { MODULE_LABELS } from './permissions.js';

@@ -876,16 +876,6 @@ export function SettingsModule({
   const PROSE = 720;
   const sectionNote = { fontSize: 12.5, color: COLOR.textSubtle, marginBottom: 14, maxWidth: PROSE };
 
-  const sectionHeader = (Icon, title, note) => (
-    <>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-        <Icon size={14} color={COLOR.textMuted} strokeWidth={1.75} />
-        <span className="td-display" style={sectionTitle}>{title}</span>
-      </div>
-      <div className="td-body" style={sectionNote}>{note}</div>
-    </>
-  );
-
   // Read-only is applied per section rather than as one wrapper around the
   // middle of the page, so Company can sit at the top and People can sit
   // between two admin-only sections without either being greyed out.

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Download } from 'lucide-react';
 import { COLOR } from './theme.jsx';
 import { installGuide, useInstall } from './pwa.js';

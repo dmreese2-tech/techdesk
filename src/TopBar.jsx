@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import InstallGuide from './InstallGuide.jsx';
 import CalendarSubscribe from './CalendarSubscribe.jsx';
 import NotificationPrefs from './NotificationPrefs.jsx';
