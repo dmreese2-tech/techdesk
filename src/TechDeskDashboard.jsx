@@ -13,13 +13,14 @@ import { Menu, Building2, LogOut, LayoutGrid, Users, Boxes, ListChecks, Settings
 // Script.jsx set its own and quietly put the CDN path back. Last write won,
 // so bundling the worker had no effect until this went.
 import {
-  loadOrgData, saveShows, deleteShows, savePeople, deletePeople,
+  loadOrgData, saveShows, acceptShowModule, savePeople,
   scheduleSignUp, scheduleWithdraw, viewAsSnapshot,
   loadAvailability, saveAvailabilityRow, deleteAvailabilityRow,
-  saveInventory, deleteInventory, saveCueSheets, saveSettings, subscribeToOrgChanges,
+  saveInventory, saveCueSheets, saveSettings, subscribeToOrgChanges,
   uploadScriptPdf, downloadScriptPdf, deleteScriptPdf,
 } from './persistence.js';
 import { supabase, setViewAsBlock } from './supabaseClient.js';
+import { isSaveClash } from './rowWrites.js';
 import { ViewAsPicker, ViewAsBanner, PhoneFrame } from './ViewAs.jsx';
 import { clearViewAs, readPhoneFrame, maskContacts, readViewAs, stateFromSnapshot, writePhoneFrame, writeViewAs, READ_ONLY_NOTICE } from './viewAs.js';
 import { CharactersPanel } from './Characters.jsx';
@@ -149,6 +150,7 @@ function deserializeTaxonomy(initialMap, fallbackIcon, labelMap) {
 // level rather than a ref: every synced collection in this window shares it.
 const localWrites = { inFlight: 0, lastFinishedAt: 0 };
 const SELF_ECHO_QUIET_MS = 2500;
+const CLASH_NOTE = "Someone else changed this a moment ago, so you're seeing their version.";
 function localWriteRecent() {
   return localWrites.inFlight > 0 || Date.now() - localWrites.lastFinishedAt < SELF_ECHO_QUIET_MS;
 }
@@ -161,36 +163,30 @@ function isPermissionDenial(error) {
   return error?.code === '42501' || /row-level security|permission denied/i.test(error?.message || '');
 }
 
-function useSyncedCollection(hydrated, items, getId, saveFn, deleteFn, setLastSavedAt, setPersistenceError, onDenied, remoteSyncRef) {
-  const prevIdsRef = useRef(null);
+// Saves one list after it changes. The save itself works out which rows were
+// added, changed or removed since the last load or save (rowDiff.js), so an
+// untouched list writes nothing and a removed row is deleted by its id alone.
+function useSyncedCollection(hydrated, items, saveFn, setLastSavedAt, setPersistenceError, onDenied, onClash, remoteSyncRef) {
   useEffect(() => {
     if (!hydrated) return undefined;
     // This change is the server's own answer replacing our state wholesale
     // (the realtime refetch below), not something a person did in the UI.
-    // Diffing it against what we last saved and deleting whatever's "missing"
-    // is exactly backwards here: if the fetch that produced this came back
-    // empty — a dropped connection, an auth token refreshing at the wrong
-    // moment, RLS transiently seeing no membership — this is the one place
-    // "the server says nothing exists" could get misread as "the user
-    // deleted everything," and turned into a real DELETE for every row this
-    // collection ever knew about. So a remote replacement only ever moves
-    // the baseline forward; it is never allowed to trigger a save or delete.
-    if (remoteSyncRef?.current) {
-      prevIdsRef.current = new Set(items.map(getId));
-      return undefined;
-    }
+    // The load already took the same rows as the baseline, so a save here
+    // would find nothing to write; skip it outright all the same, so a fetch
+    // that came back short can never be read as "the user deleted these".
+    if (remoteSyncRef?.current) return undefined;
     const timeout = setTimeout(() => {
-      const currentIds = new Set(items.map(getId));
-      const removed = prevIdsRef.current ? [...prevIdsRef.current].filter((id) => !currentIds.has(id)) : [];
       localWrites.inFlight += 1;
       Promise.resolve()
-        .then(() => (removed.length ? deleteFn(removed) : null))
         .then(() => saveFn(items))
         .then(() => {
-          prevIdsRef.current = currentIds;
           setLastSavedAt(new Date());
         })
         .catch((error) => {
+          if (isSaveClash(error) && onClash) {
+            onClash(error);
+            return;
+          }
           if (isPermissionDenial(error) && onDenied) {
             onDenied(error);
             return;
@@ -545,6 +541,8 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
   // useSyncedCollection below so that a server-driven replacement can never
   // be diffed against and turned into a delete. See useSyncedCollection.
   const remoteSyncRef = useRef(false);
+  // The realtime refresh, for a save that found someone else's newer edit.
+  const refetchRef = useRef(null);
   const [persistenceError, setPersistenceError] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState(null);
 
@@ -694,16 +692,20 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
         })
         .catch(() => setPersistenceError(true));
     };
-    const unsubscribe = subscribeToOrgChanges(orgId, () => {
+    const requestRefetch = () => {
       if (localWriteRecent()) {
         clearTimeout(retry);
-        retry = setTimeout(refetch, SELF_ECHO_QUIET_MS);
+        retry = setTimeout(requestRefetch, SELF_ECHO_QUIET_MS);
         return;
       }
       refetch();
-    });
+    };
+    // A save that found someone else's newer edit asks for the same refresh.
+    refetchRef.current = requestRefetch;
+    const unsubscribe = subscribeToOrgChanges(orgId, requestRefetch);
     return () => {
       clearTimeout(retry);
+      refetchRef.current = null;
       unsubscribe();
     };
   }, [hydrated, orgId]);
@@ -911,12 +913,19 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     () => setDeniedMessage("That change wasn't saved — this section isn't yours to edit. Reload to see where it stands."),
     []
   );
-  useSyncedCollection(writesOn, shows, (s) => s.id, (items) => saveShows(items, orgId), deleteShows, setLastSavedAt, setPersistenceError, reportDenied, remoteSyncRef);
-  useSyncedCollection(writesOn, crew, (p) => p.id, (items) => savePeople('crew', items, orgId), deletePeople, setLastSavedAt, setPersistenceError, reportDenied, remoteSyncRef);
-  useSyncedCollection(writesOn, actors, (p) => p.id, (items) => savePeople('actor', items, orgId), deletePeople, setLastSavedAt, setPersistenceError, reportDenied, remoteSyncRef);
-  useSyncedCollection(writesOn, staff, (p) => p.id, (items) => savePeople('staff', items, orgId), deletePeople, setLastSavedAt, setPersistenceError, reportDenied, remoteSyncRef);
-  useSyncedCollection(writesOn, musicians, (p) => p.id, (items) => savePeople('musician', items, orgId), deletePeople, setLastSavedAt, setPersistenceError, reportDenied, remoteSyncRef);
-  useSyncedCollection(writesOn, inventory, (i) => i.id, (items) => saveInventory(items, orgId), deleteInventory, setLastSavedAt, setPersistenceError, reportDenied, remoteSyncRef);
+  // Somebody else saved the same row after this screen loaded it. Their
+  // version stays, this one's other changes still saved, and the screen
+  // refreshes to show theirs.
+  const reportClash = React.useCallback(() => {
+    setDeniedMessage(CLASH_NOTE);
+    refetchRef.current?.();
+  }, []);
+  useSyncedCollection(writesOn, shows, (items) => saveShows(items, orgId), setLastSavedAt, setPersistenceError, reportDenied, reportClash, remoteSyncRef);
+  useSyncedCollection(writesOn, crew, (items) => savePeople('crew', items, orgId), setLastSavedAt, setPersistenceError, reportDenied, reportClash, remoteSyncRef);
+  useSyncedCollection(writesOn, actors, (items) => savePeople('actor', items, orgId), setLastSavedAt, setPersistenceError, reportDenied, reportClash, remoteSyncRef);
+  useSyncedCollection(writesOn, staff, (items) => savePeople('staff', items, orgId), setLastSavedAt, setPersistenceError, reportDenied, reportClash, remoteSyncRef);
+  useSyncedCollection(writesOn, musicians, (items) => savePeople('musician', items, orgId), setLastSavedAt, setPersistenceError, reportDenied, reportClash, remoteSyncRef);
+  useSyncedCollection(writesOn, inventory, (items) => saveInventory(items, orgId), setLastSavedAt, setPersistenceError, reportDenied, reportClash, remoteSyncRef);
   // Runs after all six hooks above on the same render (hook effects fire in
   // declaration order), so by the time this clears the flag every one of them
   // has already seen it and resynced instead of diffing. Ordinary local edits
@@ -934,9 +943,18 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
       // Only the shows whose cues changed since they were loaded or last
       // saved. This effect also runs on the load and on every refresh after
       // someone else's edit, and those must write nothing.
+      localWrites.inFlight += 1;
       saveCueSheets(cueSheets, orgId)
         .then((written) => { if (written) setLastSavedAt(new Date()); })
-        .catch(() => setPersistenceError(true));
+        .catch((error) => {
+          if (isSaveClash(error)) return reportClash(error);
+          if (isPermissionDenial(error)) return reportDenied(error);
+          return setPersistenceError(true);
+        })
+        .finally(() => {
+          localWrites.inFlight -= 1;
+          localWrites.lastFinishedAt = Date.now();
+        });
     }, AUTOSAVE_DEBOUNCE_MS);
     return () => clearTimeout(timeout);
   }, [writesOn, cueSheets, orgId]);
@@ -986,11 +1004,14 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     if (!entryData) return;
     remoteSyncRef.current = true;
     setShows((prev) =>
-      prev.map((s) =>
-        s.id !== showId
-          ? s
-          : { ...s, schedule: (s.schedule || []).map((e) => (e.id === entryData.id ? entryData : e)) }
-      )
+      prev.map((s) => {
+        if (s.id !== showId) return s;
+        const schedule = (s.schedule || []).map((e) => (e.id === entryData.id ? entryData : e));
+        // The database already holds this entry; the next schedule save
+        // shouldn't write it back.
+        acceptShowModule(showId, 'schedule', schedule, orgId);
+        return { ...s, schedule };
+      })
     );
   }
 
@@ -1182,7 +1203,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
         </button>
       )}
       {!viewing && <ClaimBanner orgId={orgId} />}
-      <PermissionDeniedToast message={deniedMessage} onDismiss={() => setDeniedMessage('')} />
+      <PermissionDeniedToast message={deniedMessage} kind={deniedMessage === CLASH_NOTE ? 'clash' : undefined} onDismiss={() => setDeniedMessage('')} />
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
       <Sidebar
         hiddenSections={hiddenSections}
