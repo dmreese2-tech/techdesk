@@ -236,6 +236,7 @@ import { crewBuckets, isCrewOnly, LIMITED_HIDDEN_SECTIONS, snapshotFromBuckets }
 import { clearSnapshot, loadSnapshot, saveSnapshot } from './pwa.js';
 import { StubPanel } from './ui.jsx';
 import { SaveProblemBanner, UndoToast } from './SaveNotices.jsx';
+import { deniedText } from './saveProblem.js';
 import { putBack, putBackInShows, removalMessage, removedFrom, removedFromShows } from './undoRemovals.js';
 
 
@@ -923,10 +924,9 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     return !!canWrite.byShow[currentShowId]?.has(sectionModule);
   })();
 
-  const reportDenied = React.useCallback(
-    () => setDeniedMessage("That change wasn't saved — this section isn't yours to edit. Reload to see where it stands."),
-    []
-  );
+  // The guards in the database say why in plain words; deniedText shows
+  // theirs and falls back to a general line for Postgres's own refusals.
+  const reportDenied = React.useCallback((error) => setDeniedMessage(deniedText(error)), []);
   // Somebody else saved the same row after this screen loaded it. Their
   // version stays, this one's other changes still saved, and the screen
   // refreshes to show theirs.
@@ -1055,7 +1055,7 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
         orgId
       )
         .then(() => { setLastSavedAt(new Date()); saveWorked('company settings')(); })
-        .catch(saveFailed('company settings'));
+        .catch((error) => (isPermissionDenial(error) ? reportDenied(error) : saveFailed('company settings')()));
     }, AUTOSAVE_DEBOUNCE_MS);
     return () => clearTimeout(timeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps

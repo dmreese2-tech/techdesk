@@ -16,6 +16,7 @@ import { OrgTimezoneContext } from './orgContext.js';
 import { buildCalendar, eventForEntry, icsFilename } from './ics.js';
 import { signupCheck, describeRow, formatRange } from './availability.js';
 import { AvailabilityPanel } from './AvailabilityPanel.jsx';
+import { rollOpen } from './rollDay.js';
 
 // SCHEDULE — load-in, rehearsals, tech week, performances and strike, and the
 // callboard that used to be a second module describing the same events.
@@ -1267,7 +1268,7 @@ function SignUpSheet({ entry, showId, rosters, actingIds, actingName, canManage,
                             ADDED BY {(nameForUserId(rosters, su.addedBy) || 'someone else').toUpperCase()}
                           </span>
                         )}
-                        {canTakeRoll && (
+                        {canTakeRoll && rollOpen(entry, TODAY_STR, mark) && (
                           <div style={{ display: 'flex', gap: 3 }}>
                             {ROLL_STATUS_ORDER.map((s) => (
                               <button
