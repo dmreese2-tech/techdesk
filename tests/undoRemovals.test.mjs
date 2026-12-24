@@ -58,3 +58,20 @@ test('the save banner names what did not save', () => {
   assert.match(saveProblemText({ kind: 'refresh' }), /latest changes/);
   assert.equal(saveProblemText(null), '');
 });
+
+test('a guard refusal shows the database plain words', async () => {
+  const { deniedText, DENIED_GENERAL } = await import('../src/saveProblem.js');
+  assert.equal(
+    deniedText({ code: '42501', message: 'You can only add crew to shows where you can edit the crew list.' }),
+    "That change wasn't saved. You can only add crew to shows where you can edit the crew list. Reload to see where it stands."
+  );
+  assert.equal(
+    deniedText({ code: '42501', message: 'Only an admin can link your own account to a roster entry' }),
+    "That change wasn't saved. Only an admin can link your own account to a roster entry. Reload to see where it stands."
+  );
+  // Postgres's own refusals, and nothing at all, get the general line.
+  assert.equal(deniedText({ code: '42501', message: 'new row violates row-level security policy for table "people"' }), DENIED_GENERAL);
+  assert.equal(deniedText({ code: '42501', message: 'permission denied for table people' }), DENIED_GENERAL);
+  assert.equal(deniedText({ code: '42501' }), DENIED_GENERAL);
+  assert.equal(deniedText(undefined), DENIED_GENERAL);
+});
