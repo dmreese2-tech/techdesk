@@ -6,7 +6,11 @@ create schema if not exists auth;
 
 create table if not exists auth.users (
   id uuid primary key default gen_random_uuid(),
-  email text
+  email text,
+  -- A few more of the columns Supabase's own auth.users has, for migrations that read them.
+  raw_user_meta_data jsonb,
+  created_at timestamptz default now(),
+  last_sign_in_at timestamptz
 );
 
 -- Supabase's auth.uid() reads the JWT claim of the current request. Locally,
@@ -25,7 +29,9 @@ create schema if not exists storage;
 create table if not exists storage.buckets (
   id text primary key,
   name text not null,
-  public boolean not null default false
+  public boolean not null default false,
+  file_size_limit bigint,
+  allowed_mime_types text[]
 );
 
 create table if not exists storage.objects (
@@ -40,6 +46,15 @@ language sql
 immutable
 as $$
   select string_to_array(name, '/');
+$$;
+
+-- storage.filename() — the last part of an object's path, as Supabase's own helper.
+create or replace function storage.filename(name text)
+returns text
+language sql
+immutable
+as $$
+  select (string_to_array(name, '/'))[array_length(string_to_array(name, '/'), 1)];
 $$;
 
 alter table storage.objects enable row level security;
