@@ -57,6 +57,22 @@ export function removedFromShows(prevShows, nextShows) {
   return out;
 }
 
+// What a person removed from the cue sheets, show by show. Cue sheets are
+// keyed by show id; a sheet that disappeared whole is not covered, since that
+// only happens when its show goes, which asks first.
+export function removedFromCueSheets(prevSheets, nextSheets) {
+  if (!prevSheets || !nextSheets || prevSheets === nextSheets) return [];
+  const out = [];
+  Object.keys(nextSheets).forEach((showId) => {
+    const was = prevSheets[showId];
+    const now = nextSheets[showId];
+    if (!was || was === now) return;
+    const gone = removedFrom(was, now);
+    if (gone.length) out.push({ showId, gone });
+  });
+  return out;
+}
+
 // Puts removed items back into `list`, each at the index it had, skipping any
 // that are already there again.
 export function putBack(list, gone) {
@@ -73,6 +89,11 @@ export function putBack(list, gone) {
 // Puts removed items back into one list of one show.
 export function putBackInShows(shows, { showId, field, gone }) {
   return (shows || []).map((s) => (s.id === showId ? { ...s, [field]: putBack(s[field], gone) } : s));
+}
+
+// Puts removed cues back into one show's cue sheet.
+export function putBackInCueSheets(sheets, { showId, gone }) {
+  return { ...(sheets || {}), [showId]: putBack((sheets || {})[showId], gone) };
 }
 
 function nameOf(item) {
