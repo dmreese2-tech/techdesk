@@ -166,7 +166,10 @@ function isPermissionDenial(error) {
 // Saves one list after it changes. The save itself works out which rows were
 // added, changed or removed since the last load or save (rowDiff.js), so an
 // untouched list writes nothing and a removed row is deleted by its id alone.
-function useSyncedCollection(hydrated, items, saveFn, setLastSavedAt, setPersistenceError, onDenied, onClash, remoteSyncRef) {
+// A save that fails for any other reason (the connection, the server) calls
+// onFailed and keeps the screen: the rows that didn't save stay unsaved in
+// the tracker, so bumping retryToken writes them again.
+function useSyncedCollection(hydrated, items, saveFn, setLastSavedAt, onFailed, onDenied, onClash, remoteSyncRef, retryToken, onSaved) {
   useEffect(() => {
     if (!hydrated) return undefined;
     // This change is the server's own answer replacing our state wholesale
@@ -181,6 +184,7 @@ function useSyncedCollection(hydrated, items, saveFn, setLastSavedAt, setPersist
         .then(() => saveFn(items))
         .then(() => {
           setLastSavedAt(new Date());
+          if (onSaved) onSaved();
         })
         .catch((error) => {
           if (isSaveClash(error) && onClash) {
@@ -191,7 +195,7 @@ function useSyncedCollection(hydrated, items, saveFn, setLastSavedAt, setPersist
             onDenied(error);
             return;
           }
-          setPersistenceError(true);
+          onFailed(error);
         })
         .finally(() => {
           localWrites.inFlight -= 1;
@@ -200,7 +204,7 @@ function useSyncedCollection(hydrated, items, saveFn, setLastSavedAt, setPersist
     }, AUTOSAVE_DEBOUNCE_MS);
     return () => clearTimeout(timeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, items]);
+  }, [hydrated, items, retryToken]);
 }
 
 // ---------------------------------------------------------------------------
@@ -231,6 +235,8 @@ import { DEFAULT_TIMEZONE } from './ics.js';
 import { crewBuckets, isCrewOnly, LIMITED_HIDDEN_SECTIONS, snapshotFromBuckets } from './crewHome.js';
 import { clearSnapshot, loadSnapshot, saveSnapshot } from './pwa.js';
 import { StubPanel } from './ui.jsx';
+import { SaveProblemBanner, UndoToast } from './SaveNotices.jsx';
+import { putBack, putBackInShows, removalMessage, removedFrom, removedFromShows } from './undoRemovals.js';
 
 
 // ---------------------------------------------------------------------------
@@ -543,7 +549,14 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
   const remoteSyncRef = useRef(false);
   // The realtime refresh, for a save that found someone else's newer edit.
   const refetchRef = useRef(null);
+  // persistenceError: the company's data could not be loaded at all, so the
+  // screen would show the demo seed; the offline call sheet takes over.
+  // saveProblem: a save or a refresh failed after a good load. The screen
+  // stays as it is, with a banner that names what didn't save and retries.
   const [persistenceError, setPersistenceError] = useState(false);
+  const [saveProblem, setSaveProblem] = useState(null); // { kind: 'save' | 'refresh', what }
+  const [retryToken, setRetryToken] = useState(0);
+  const [undoOffer, setUndoOffer] = useState(null); // { id, message, restore }
   const [lastSavedAt, setLastSavedAt] = useState(null);
 
   // Load this org's shared data from Supabase once, on mount. `currentShowId`
@@ -689,8 +702,9 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
           setMusicians(data.musicians);
           setInventory(data.inventory);
           setCueSheets(data.cueSheets);
+          setSaveProblem((p) => (p && p.kind === 'refresh' ? null : p));
         })
-        .catch(() => setPersistenceError(true));
+        .catch(() => setSaveProblem((p) => p || { kind: 'refresh' }));
     };
     const requestRefetch = () => {
       if (localWriteRecent()) {
@@ -920,12 +934,79 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
     setDeniedMessage(CLASH_NOTE);
     refetchRef.current?.();
   }, []);
-  useSyncedCollection(writesOn, shows, (items) => saveShows(items, orgId), setLastSavedAt, setPersistenceError, reportDenied, reportClash, remoteSyncRef);
-  useSyncedCollection(writesOn, crew, (items) => savePeople('crew', items, orgId), setLastSavedAt, setPersistenceError, reportDenied, reportClash, remoteSyncRef);
-  useSyncedCollection(writesOn, actors, (items) => savePeople('actor', items, orgId), setLastSavedAt, setPersistenceError, reportDenied, reportClash, remoteSyncRef);
-  useSyncedCollection(writesOn, staff, (items) => savePeople('staff', items, orgId), setLastSavedAt, setPersistenceError, reportDenied, reportClash, remoteSyncRef);
-  useSyncedCollection(writesOn, musicians, (items) => savePeople('musician', items, orgId), setLastSavedAt, setPersistenceError, reportDenied, reportClash, remoteSyncRef);
-  useSyncedCollection(writesOn, inventory, (items) => saveInventory(items, orgId), setLastSavedAt, setPersistenceError, reportDenied, reportClash, remoteSyncRef);
+  // One banner for every save that failed. Two different lists failing name
+  // neither, since the banner can only say so much.
+  const saveFailed = React.useCallback(
+    (what) => () => setSaveProblem((p) => (p && p.kind === 'save' && p.what !== what ? { kind: 'save', what: null } : { kind: 'save', what })),
+    []
+  );
+  const saveWorked = React.useCallback(
+    (what) => () => setSaveProblem((p) => (p && p.kind === 'save' && p.what === what ? null : p)),
+    []
+  );
+  const failShows = useMemo(() => saveFailed('productions'), [saveFailed]);
+  const failCrew = useMemo(() => saveFailed('the crew list'), [saveFailed]);
+  const failActors = useMemo(() => saveFailed('the cast list'), [saveFailed]);
+  const failStaff = useMemo(() => saveFailed('the staff list'), [saveFailed]);
+  const failMusicians = useMemo(() => saveFailed('the musicians list'), [saveFailed]);
+  const failInventory = useMemo(() => saveFailed('stock'), [saveFailed]);
+  useSyncedCollection(writesOn, shows, (items) => saveShows(items, orgId), setLastSavedAt, failShows, reportDenied, reportClash, remoteSyncRef, retryToken, saveWorked('productions'));
+  useSyncedCollection(writesOn, crew, (items) => savePeople('crew', items, orgId), setLastSavedAt, failCrew, reportDenied, reportClash, remoteSyncRef, retryToken, saveWorked('the crew list'));
+  useSyncedCollection(writesOn, actors, (items) => savePeople('actor', items, orgId), setLastSavedAt, failActors, reportDenied, reportClash, remoteSyncRef, retryToken, saveWorked('the cast list'));
+  useSyncedCollection(writesOn, staff, (items) => savePeople('staff', items, orgId), setLastSavedAt, failStaff, reportDenied, reportClash, remoteSyncRef, retryToken, saveWorked('the staff list'));
+  useSyncedCollection(writesOn, musicians, (items) => savePeople('musician', items, orgId), setLastSavedAt, failMusicians, reportDenied, reportClash, remoteSyncRef, retryToken, saveWorked('the musicians list'));
+  useSyncedCollection(writesOn, inventory, (items) => saveInventory(items, orgId), setLastSavedAt, failInventory, reportDenied, reportClash, remoteSyncRef, retryToken, saveWorked('stock'));
+
+  const retrySaves = React.useCallback(() => {
+    if (saveProblem && saveProblem.kind === 'refresh') refetchRef.current?.();
+    setSaveProblem(null);
+    setRetryToken((t) => t + 1);
+  }, [saveProblem]);
+  // Coming back online is the usual fix, so try again then without a tap.
+  useEffect(() => {
+    if (!saveProblem) return undefined;
+    window.addEventListener('online', retrySaves);
+    return () => window.removeEventListener('online', retrySaves);
+  }, [saveProblem, retrySaves]);
+
+  // Undo for removals: see undoRemovals.js. Compares each list with how it was
+  // on the last render and offers to put back what a person took out. Declared
+  // before the effect below that clears remoteSyncRef, so a refresh from the
+  // server (which can drop rows someone else deleted) never offers Undo.
+  const listsBefore = useRef(null);
+  useEffect(() => {
+    const now = { shows, crew, actors, staff, musicians, inventory, writesOn };
+    const before = listsBefore.current;
+    listsBefore.current = now;
+    // The load replaces the demo seed in the same render that turns writes
+    // on, and leaving view-as replaces the lists too; neither is a removal.
+    if (!before || !before.writesOn || !writesOn || remoteSyncRef.current) return;
+    const offers = [];
+    removedFromShows(before.shows, shows).forEach((r) => {
+      offers.push({ message: removalMessage(r.gone, r.noun), restore: () => setShows((l) => putBackInShows(l, r)) });
+    });
+    [
+      ['crew', setCrew, 'crew member'],
+      ['actors', setActors, 'cast member'],
+      ['staff', setStaff, 'staff member'],
+      ['musicians', setMusicians, 'musician'],
+      ['inventory', setInventory, 'item'],
+    ].forEach(([key, set, noun]) => {
+      // Someone moved to another list (crew to staff, say) wasn't removed.
+      const stillHere = new Set(['crew', 'actors', 'staff', 'musicians'].flatMap((k) => (now[k] || []).map((x) => x.id)));
+      const gone = removedFrom(before[key], now[key]).filter((g) => key === 'inventory' || !stillHere.has(g.item.id));
+      if (gone.length) offers.push({ message: removalMessage(gone, noun), restore: () => set((l) => putBack(l, gone)) });
+    });
+    if (offers.length === 0) return;
+    // One change removes from one list. If somehow it touched several, one
+    // Undo puts them all back.
+    setUndoOffer({
+      id: Date.now(),
+      message: offers.length === 1 ? offers[0].message : `Removed items from ${offers.length} lists.`,
+      restore: () => offers.forEach((o) => o.restore()),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shows, crew, actors, staff, musicians, inventory]);
   // Runs after all six hooks above on the same render (hook effects fire in
   // declaration order), so by the time this clears the flag every one of them
   // has already seen it and resynced instead of diffing. Ordinary local edits
@@ -945,11 +1026,11 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
       // someone else's edit, and those must write nothing.
       localWrites.inFlight += 1;
       saveCueSheets(cueSheets, orgId)
-        .then((written) => { if (written) setLastSavedAt(new Date()); })
+        .then((written) => { if (written) setLastSavedAt(new Date()); saveWorked('the cue sheet')(); })
         .catch((error) => {
           if (isSaveClash(error)) return reportClash(error);
           if (isPermissionDenial(error)) return reportDenied(error);
-          return setPersistenceError(true);
+          return saveFailed('the cue sheet')();
         })
         .finally(() => {
           localWrites.inFlight -= 1;
@@ -957,7 +1038,8 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
         });
     }, AUTOSAVE_DEBOUNCE_MS);
     return () => clearTimeout(timeout);
-  }, [writesOn, cueSheets, orgId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [writesOn, cueSheets, orgId, retryToken]);
 
   // Org settings — venues, locations, instruments, and every taxonomy —
   // one row, always upserted.
@@ -972,11 +1054,13 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
         },
         orgId
       )
-        .then(() => setLastSavedAt(new Date()))
-        .catch(() => setPersistenceError(true));
+        .then(() => { setLastSavedAt(new Date()); saveWorked('company settings')(); })
+        .catch(saveFailed('company settings'));
     }, AUTOSAVE_DEBOUNCE_MS);
     return () => clearTimeout(timeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
+    retryToken,
     writesOn, isAdmin, orgId, venues, locations, instruments, positions, orgLogo, timezone,
     departments, departmentOrder, castTypes, castTypeOrder,
   ]);
@@ -1204,6 +1288,8 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
       )}
       {!viewing && <ClaimBanner orgId={orgId} />}
       <PermissionDeniedToast message={deniedMessage} kind={deniedMessage === CLASH_NOTE ? 'clash' : undefined} onDismiss={() => setDeniedMessage('')} />
+      <SaveProblemBanner problem={saveProblem} onRetry={retrySaves} />
+      <UndoToast offer={undoOffer} onDone={() => setUndoOffer(null)} />
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
       <Sidebar
         hiddenSections={hiddenSections}
