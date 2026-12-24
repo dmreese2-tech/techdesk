@@ -14,6 +14,9 @@ for (const f of readdirSync('tests').filter((f) => f.endsWith('.test.mjs'))) {
     entryPoints: [join('tests', f)], bundle: true, platform: 'node', format: 'cjs', outfile, logLevel: 'error',
     loader: { '.jsx': 'jsx', '.js': 'jsx', '.png': 'dataurl', '.svg': 'dataurl', '.woff2': 'dataurl' },
     define: { 'import.meta.env': '{}' },
+    // The app's JSX uses React's automatic runtime (as Vite does), so files
+    // need no React import.
+    jsx: 'automatic',
   });
   const r = spawnSync(process.execPath, [outfile], { stdio: 'inherit' });
   if (r.status !== 0) failed++;
