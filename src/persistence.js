@@ -1,3 +1,5 @@
+import { fetchAllRows } from './fetchAll.js';
+import { createCueSheetTracker } from './cueSheetSaves.js';
 import { supabase } from './supabaseClient.js';
 import { DEFAULT_TIMEZONE } from './ics.js';
 import { OPTIONAL_SETTINGS_COLUMNS, missingOptionalColumn } from './settingsColumns.js';
@@ -219,23 +221,26 @@ function settingsRowToJs(row) {
 // Load everything for an org in one pass.
 // ---------------------------------------------------------------------------
 export async function loadOrgData(orgId) {
-  const [showsRes, showItemsRes, peopleRes, callsRes, itemsRes, cuesRes, settingsRes] = await Promise.all([
-    supabase.from('shows').select('*').eq('org_id', orgId),
-    supabase.from('show_items').select('*').eq('org_id', orgId),
+  // Every list is read in pages: one request stops at the project's Max rows
+  // (1,000 by default) without saying so, and the saves below treat what was
+  // loaded as everything there is. See fetchAll.js.
+  const all = (table) => fetchAllRows(() => supabase.from(table).select('*', { count: 'exact' }).eq('org_id', orgId).order('id'));
+  const [showRows, showItemRows, peopleRows, callRows, itemRows, cueRows, settingsRes] = await Promise.all([
+    all('shows'),
+    all('show_items'),
     // people_view, not people: same rows and the same policies, but the phone
     // and email columns come back null for cast. Writes still go to the table.
-    supabase.from('people_view').select('*').eq('org_id', orgId),
-    supabase.from('calls').select('*').eq('org_id', orgId),
-    supabase.from('inventory_items').select('*').eq('org_id', orgId),
-    supabase.from('cues').select('*').eq('org_id', orgId),
+    all('people_view'),
+    all('calls'),
+    all('inventory_items'),
+    all('cues'),
     supabase.from('org_settings').select('*').eq('org_id', orgId).maybeSingle(),
   ]);
-  const firstError = [showsRes, showItemsRes, peopleRes, callsRes, itemsRes, cuesRes, settingsRes].find((r) => r.error)?.error;
-  if (firstError) throw firstError;
+  if (settingsRes.error) throw settingsRes.error;
 
-  const people = peopleRes.data || [];
-  const itemsByShow = itemsToShowFields(showItemsRes.data);
-  const shows = (showsRes.data || []).map((row) => showRowToJs(row, itemsByShow[row.id]));
+  const people = peopleRows;
+  const itemsByShow = itemsToShowFields(showItemRows);
+  const shows = showRows.map((row) => showRowToJs(row, itemsByShow[row.id]));
 
   // A fresh load is the truth; forget anything we thought we had written, so
   // the next save compares against what the database actually holds.
@@ -245,15 +250,17 @@ export async function loadOrgData(orgId) {
       savedModules.set(moduleKey(show.id, module), show[field]);
     });
   });
+  const cueSheets = rowsToCueSheets(cueRows);
+  cueSheetSaves.remember(cueSheets);
   return {
     shows: shows,
     crew: people.filter((p) => p.kind === 'crew').map(personRowToJs),
     actors: people.filter((p) => p.kind === 'actor').map(personRowToJs),
     staff: people.filter((p) => p.kind === 'staff').map(personRowToJs),
     musicians: people.filter((p) => p.kind === 'musician').map(personRowToJs),
-    calls: (callsRes.data || []).map(callRowToJs),
-    inventory: (itemsRes.data || []).map(itemRowToJs),
-    cueSheets: rowsToCueSheets(cuesRes.data || []),
+    calls: callRows.map(callRowToJs),
+    inventory: itemRows.map(itemRowToJs),
+    cueSheets,
     settings: settingsRowToJs(settingsRes.data),
   };
 }
@@ -355,13 +362,30 @@ export async function deleteInventory(ids) {
 // cue set wholesale (simplest correct approach; cue sheets are edited by
 // one department at a time in practice, so wholesale replace-per-show
 // doesn't create the contention a wholesale replace of ALL shows would).
-export async function saveCueSheetForShow(showId, cues, orgId) {
+async function saveCueSheetForShow(showId, cues, orgId) {
   const { error: delErr } = await supabase.from('cues').delete().eq('show_id', showId);
   if (delErr) throw delErr;
   if (cues.length === 0) return;
   const rows = cues.map((c, i) => cueJsToRow(c, showId, orgId, i));
   const { error } = await supabase.from('cues').insert(rows);
   if (error) throw error;
+}
+
+// Remembers each show's cue list as last loaded or saved. See cueSheetSaves.js.
+const cueSheetSaves = createCueSheetTracker();
+
+// Returns how many shows it wrote, so the caller can tell a real save from a
+// no-op.
+export async function saveCueSheets(cueSheets, orgId) {
+  const changed = cueSheetSaves.changed(cueSheets);
+  await Promise.all(
+    changed.map(([showId, cues]) =>
+      saveCueSheetForShow(showId, cues, orgId).then(() => {
+        cueSheetSaves.markSaved(showId, cues);
+      })
+    )
+  );
+  return changed.length;
 }
 
 export async function saveSettings(settings, orgId) {

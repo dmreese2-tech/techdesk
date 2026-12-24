@@ -16,7 +16,7 @@ import {
   loadOrgData, saveShows, deleteShows, savePeople, deletePeople,
   scheduleSignUp, scheduleWithdraw, viewAsSnapshot,
   loadAvailability, saveAvailabilityRow, deleteAvailabilityRow,
-  saveInventory, deleteInventory, saveCueSheetForShow, saveSettings, subscribeToOrgChanges,
+  saveInventory, deleteInventory, saveCueSheets, saveSettings, subscribeToOrgChanges,
   uploadScriptPdf, downloadScriptPdf, deleteScriptPdf,
 } from './persistence.js';
 import { supabase, setViewAsBlock } from './supabaseClient.js';
@@ -931,8 +931,11 @@ export default function TechDeskDashboard({ orgId, onSignOut, onChangeCompany })
   useEffect(() => {
     if (!writesOn) return undefined;
     const timeout = setTimeout(() => {
-      Promise.all(Object.entries(cueSheets).map(([showId, cues]) => saveCueSheetForShow(showId, cues, orgId)))
-        .then(() => setLastSavedAt(new Date()))
+      // Only the shows whose cues changed since they were loaded or last
+      // saved. This effect also runs on the load and on every refresh after
+      // someone else's edit, and those must write nothing.
+      saveCueSheets(cueSheets, orgId)
+        .then((written) => { if (written) setLastSavedAt(new Date()); })
         .catch(() => setPersistenceError(true));
     }, AUTOSAVE_DEBOUNCE_MS);
     return () => clearTimeout(timeout);
