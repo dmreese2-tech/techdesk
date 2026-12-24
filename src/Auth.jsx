@@ -8,6 +8,26 @@ import upstageLockup from './assets/brand/lockup-horizontal-on-dark.svg';
 
 const inputStyle = { background: COLOR.void, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '10px 12px', color: COLOR.textPrimary, fontSize: 14, width: '100%', fontFamily: 'inherit' };
 const buttonStyle = { background: COLOR.amber, color: COLOR.void, border: 'none', borderRadius: 3, padding: '10px 16px', fontSize: 13, fontWeight: 600, cursor: 'pointer', width: '100%', fontFamily: 'inherit' };
+// New passwords must be at least this long. Sign-in takes any length, so an
+// account made when the rule was 6 still gets in. Supabase's own minimum (Auth
+// settings) should match; see docs.
+const MIN_PASSWORD = 8;
+const labelStyle = { color: COLOR.textMuted, fontSize: 12.5 };
+const hintStyle = { color: COLOR.textSubtle, fontSize: 12 };
+// A visible label above each box. A placeholder vanishes once you type and is
+// read unreliably by screen readers, so it only ever shows an example.
+function Field({ label, hint, children }) {
+  return (
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+      <span style={labelStyle}>{label}</span>
+      {children}
+      {hint && <span style={hintStyle}>{hint}</span>}
+    </label>
+  );
+}
+// Two side-by-side choices (Sign in / Create account). The chosen one is
+// marked for screen readers too, and the other stays readable.
+const tabStyle = (on) => ({ flex: 1, background: on ? COLOR.card : 'transparent', color: on ? COLOR.textPrimary : COLOR.textMuted, border: `1px solid ${on ? COLOR.lineBright : COLOR.line}`, borderRadius: 3, padding: '7px 0', fontSize: 12.5, cursor: 'pointer', fontFamily: 'inherit' });
 
 /**
  * Gates the whole app: renders sign-in/sign-up until there's a session,
@@ -237,6 +257,9 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
         <div style={{ textAlign: 'center', marginBottom: 18 }}>
           <img src={techdeskMark} alt="" width={45} height={43} style={{ display: 'block', margin: '0 auto 10px' }} />
           <div className="td-display" style={{ fontSize: 18, color: COLOR.textPrimary, letterSpacing: '0.08em' }}>TechDesk</div>
+          <div style={{ color: COLOR.textSubtle, fontSize: 12.5, marginTop: 6, lineHeight: 1.5 }}>
+            Shows, schedules, crew and stock for your theater company.
+          </div>
         </div>
         {children}
         {error && <div role="alert" style={{ color: COLOR.red, fontSize: 12.5, marginTop: 12, textAlign: 'center' }}>{error}</div>}
@@ -259,8 +282,12 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
     return wrap(
       <form onSubmit={handleSetNewPassword} style={{ background: COLOR.panel, border: `1px solid ${COLOR.line}`, borderRadius: 6, padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ color: COLOR.textMuted, fontSize: 13, textAlign: 'center', marginBottom: 4 }}>Set a new password</div>
-        <input type="password" required minLength={6} autoFocus placeholder="New password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} style={inputStyle} />
-        <input type="password" required minLength={6} placeholder="Confirm new password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} style={inputStyle} />
+        <Field label="New password" hint={`At least ${MIN_PASSWORD} characters.`}>
+          <input type="password" required minLength={MIN_PASSWORD} autoFocus autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} style={inputStyle} />
+        </Field>
+        <Field label="Confirm new password">
+          <input type="password" required minLength={MIN_PASSWORD} autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} style={inputStyle} />
+        </Field>
         <button type="submit" disabled={busy} style={{ ...buttonStyle, opacity: busy ? 0.6 : 1 }}>{busy ? 'Working…' : 'Set password'}</button>
       </form>
     );
@@ -285,7 +312,9 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
       return wrap(
         <form onSubmit={handleSendReset} style={{ background: COLOR.panel, border: `1px solid ${COLOR.line}`, borderRadius: 6, padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ color: COLOR.textMuted, fontSize: 13, textAlign: 'center', marginBottom: 4 }}>Reset your password</div>
-          <input type="email" required autoFocus placeholder="Email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} style={inputStyle} />
+          <Field label="Email">
+            <input type="email" required autoFocus autoComplete="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} style={inputStyle} />
+          </Field>
           <button type="submit" disabled={busy} style={{ ...buttonStyle, opacity: busy ? 0.6 : 1 }}>{busy ? 'Sending…' : 'Send reset link'}</button>
           <button type="button" onClick={() => setResetStage(null)} style={{ background: 'none', border: 'none', color: COLOR.textSubtle, fontSize: 11.5, cursor: 'pointer', textDecoration: 'underline' }}>
             Back to sign in
@@ -296,20 +325,35 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
 
     return wrap(
       <form onSubmit={handleAuth} style={{ background: COLOR.panel, border: `1px solid ${COLOR.line}`, borderRadius: 6, padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ display: 'flex', gap: 8, marginBottom: 4 }}>
-          <button type="button" onClick={() => setMode('signin')} style={{ flex: 1, background: mode === 'signin' ? COLOR.card : 'transparent', color: mode === 'signin' ? COLOR.textPrimary : COLOR.textFaint, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '7px 0', fontSize: 12.5, cursor: 'pointer' }}>Sign in</button>
-          <button type="button" onClick={() => setMode('signup')} style={{ flex: 1, background: mode === 'signup' ? COLOR.card : 'transparent', color: mode === 'signup' ? COLOR.textPrimary : COLOR.textFaint, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '7px 0', fontSize: 12.5, cursor: 'pointer' }}>Create account</button>
+        <div role="tablist" aria-label="Sign in or create an account" style={{ display: 'flex', gap: 8, marginBottom: 4 }}>
+          <button type="button" role="tab" aria-selected={mode === 'signin'} onClick={() => setMode('signin')} style={tabStyle(mode === 'signin')}>Sign in</button>
+          <button type="button" role="tab" aria-selected={mode === 'signup'} onClick={() => setMode('signup')} style={tabStyle(mode === 'signup')}>Create account</button>
         </div>
-        <input type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} />
-        <input type="password" required minLength={6} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} style={inputStyle} />
-        {mode === 'signup' && (
+        <Field label="Email">
+          <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} />
+        </Field>
+        <Field label="Password" hint={mode === 'signup' ? `At least ${MIN_PASSWORD} characters.` : undefined}>
           <input
+            type="password"
             required
-            placeholder="Invite code, e.g. K4TM-9QXB"
-            value={signupInviteCode}
-            onChange={(e) => setSignupInviteCode(e.target.value)}
+            minLength={mode === 'signup' ? MIN_PASSWORD : undefined}
+            autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             style={inputStyle}
           />
+        </Field>
+        {mode === 'signup' && (
+          <Field label="Invite code">
+            <input
+              required
+              placeholder="e.g. K4TM-9QXB"
+              autoComplete="off"
+              value={signupInviteCode}
+              onChange={(e) => setSignupInviteCode(e.target.value)}
+              style={inputStyle}
+            />
+          </Field>
         )}
         <button type="submit" disabled={busy} style={{ ...buttonStyle, opacity: busy ? 0.6 : 1 }}>
           {busy ? 'Working…' : mode === 'signup' ? 'Create account' : 'Sign in'}
@@ -322,6 +366,11 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
           >
             Forgot password?
           </button>
+        )}
+        {mode === 'signin' && (
+          <div style={{ color: COLOR.textSubtle, fontSize: 12, textAlign: 'center' }}>
+            Can't get in? Ask your TD or a company admin.
+          </div>
         )}
         {mode === 'signup' && (
           <div style={{ color: COLOR.textSubtle, fontSize: 11, textAlign: 'center' }}>
@@ -337,20 +386,24 @@ export default function Auth({ onReady: onReadyRaw, forcePicker = false }) {
   if (orgs.length === 0 || addMode) {
     return wrap(
       <div style={{ background: COLOR.panel, border: `1px solid ${COLOR.line}`, borderRadius: 6, padding: 24 }}>
-        <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-          <button type="button" onClick={() => setOrgMode('create')} style={{ flex: 1, background: orgMode === 'create' ? COLOR.card : 'transparent', color: orgMode === 'create' ? COLOR.textPrimary : COLOR.textFaint, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '7px 0', fontSize: 12.5, cursor: 'pointer' }}>New company</button>
-          <button type="button" onClick={() => setOrgMode('join')} style={{ flex: 1, background: orgMode === 'join' ? COLOR.card : 'transparent', color: orgMode === 'join' ? COLOR.textPrimary : COLOR.textFaint, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '7px 0', fontSize: 12.5, cursor: 'pointer' }}>Join existing</button>
+        <div role="tablist" aria-label="Start or join a company" style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+          <button type="button" role="tab" aria-selected={orgMode === 'create'} onClick={() => setOrgMode('create')} style={tabStyle(orgMode === 'create')}>New company</button>
+          <button type="button" role="tab" aria-selected={orgMode === 'join'} onClick={() => setOrgMode('join')} style={tabStyle(orgMode === 'join')}>Join existing</button>
         </div>
         {orgMode === 'create' ? (
           <form onSubmit={handleCreateOrg} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ color: COLOR.textSubtle, fontSize: 12 }}>Name your company or venue. You'll be its first admin.</div>
-            <input required placeholder="e.g. Riverside Community Theater" value={newOrgName} onChange={(e) => setNewOrgName(e.target.value)} style={inputStyle} />
+            <Field label="Company or venue name">
+              <input required placeholder="e.g. Riverside Community Theater" autoComplete="organization" value={newOrgName} onChange={(e) => setNewOrgName(e.target.value)} style={inputStyle} />
+            </Field>
             <button type="submit" disabled={busy} style={{ ...buttonStyle, opacity: busy ? 0.6 : 1 }}>{busy ? 'Creating…' : 'Create company'}</button>
           </form>
         ) : (
           <form onSubmit={handleJoinOrg} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ color: COLOR.textSubtle, fontSize: 12 }}>Ask your TD or another admin for your company’s invite code (Settings → Company) and enter it here.</div>
-            <input required placeholder="Invite code, e.g. K4TM-9QXB" value={joinOrgId} onChange={(e) => setJoinOrgId(e.target.value)} style={inputStyle} />
+            <Field label="Invite code">
+              <input required placeholder="e.g. K4TM-9QXB" autoComplete="off" value={joinOrgId} onChange={(e) => setJoinOrgId(e.target.value)} style={inputStyle} />
+            </Field>
             <button type="submit" disabled={busy} style={{ ...buttonStyle, opacity: busy ? 0.6 : 1 }}>{busy ? 'Joining…' : 'Join company'}</button>
           </form>
         )}

@@ -36,6 +36,8 @@ This is now a real multi-user tool backed by Supabase — every signed-in member
 
    **Turn on invite-only sign-up.** `22-invite-gated-signup.sql` makes the check, but Supabase only uses it once you switch it on: Authentication → Hooks → add a **Before User Created** hook, type Postgres, function `public.hook_require_invite_code`. Without it, anyone can make an account and start a company of their own.
 
+   **Match the password rule.** The app asks for at least 8 characters on new passwords. Set the same in Authentication → Sign In / Providers → Email → Minimum password length, so a request that skips the app can't use a shorter one. On a paid plan, also turn on leaked-password protection on the same screen.
+
    To see whether an existing project matches the repo, run `tools/schema-inventory.sql` in its SQL editor, download the result as CSV, and run `tools/fresh-db-test.sh that-file.csv`. It lists anything only one side has, and functions defined differently.
 3. **Copy your project's API values**: Project Settings → API, then:
    ```bash

@@ -840,15 +840,19 @@ export function SettingsModule({
     let cancelled = false;
     supabase
       .from('orgs')
-      .select('name, invite_code, invite_tier')
+      .select('name, invite_tier')
       .eq('id', orgId)
       .single()
       .then(({ data }) => {
         if (cancelled || !data) return;
         setOrgName(data.name);
-        setInviteCode(data.invite_code || '');
         setInviteTier(data.invite_tier || 'cast');
       });
+    // Only admins can read the code (38-invite-codes-and-image-reads.sql).
+    // Everyone else gets null and is told who to ask.
+    supabase.rpc('org_invite_code', { check_org_id: orgId }).then(({ data }) => {
+      if (!cancelled) setInviteCode(typeof data === 'string' ? data : '');
+    });
     return () => {
       cancelled = true;
     };
@@ -938,6 +942,12 @@ export function SettingsModule({
           </SettingCard>
 
           <SettingCard label="Invite code">
+            {isAdmin === false ? (
+              <div className="td-body" style={{ fontSize: 12.5, color: COLOR.textMuted, lineHeight: 1.5 }}>
+                Only admins can see the invite code. Ask an admin of <strong>{orgName}</strong> to share it.
+              </div>
+            ) : (
+            <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
               <code style={{ background: COLOR.void, border: `1px solid ${COLOR.line}`, borderRadius: 3, padding: '6px 10px', color: COLOR.textPrimary, fontSize: 12.5, letterSpacing: '0.08em', fontFamily: "'IBM Plex Mono', monospace" }}>
                 {inviteCode || '————'}
@@ -964,8 +974,10 @@ export function SettingsModule({
             </div>
             <div className="td-body" style={{ fontSize: 11, color: COLOR.textSubtle, marginTop: 8, lineHeight: 1.45 }}>
               Give this to teammates so they can join <strong>{orgName}</strong> from "Join existing". Rotating it stops
-              the old one working immediately, which is the point of having one.
+              the old one working immediately, which is the point of having one. Only admins can see it.
             </div>
+            </>
+            )}
           </SettingCard>
 
           <SettingCard label="Joins as">

@@ -1,5 +1,5 @@
 import { fetchAllRows } from './fetchAll.js';
-import { createCueSheetTracker } from './cueSheetSaves.js';
+import { createCueSheetTracker, writeCueSheet } from './cueSheetSaves.js';
 import { createTrackerSet } from './rowDiff.js';
 import { writeRowChanges, SaveClash, isSaveClash } from './rowWrites.js';
 import { supabase } from './supabaseClient.js';
@@ -395,28 +395,13 @@ export async function saveInventory(items, orgId) {
 }
 
 // cueSheets is { [showId]: cue[] }. Each show's sheet saves only the cues
-// added, changed or removed. Cues gained updated_at in migration 36; until it
-// has run, the clash check is off for cues and the rest works the same.
-//
-// Renumbering can swap two cues' numbers, which (show, dept, num) being
-// unique refuses mid-statement until 36 makes that check wait for the end of
-// the statement. On that refusal, fall back to rewriting this one show's
-// sheet, which is what every save used to do.
+// added, changed or removed, and never by deleting the whole sheet: see
+// writeCueSheet in cueSheetSaves.js. Cues gained updated_at in migration 36;
+// until it has run, the clash check is off for cues and the rest works the same.
 async function saveCueSheetForShow(showId, cues, orgId) {
   const tracker = rowTrackers.get(`cues:${showId}`);
   const rows = cues.map((c, i) => cueJsToRow(c, showId, orgId, i));
-  try {
-    await writeRowChanges(supabase, 'cues', tracker, rows, { stamp: 'optional' });
-  } catch (error) {
-    if (error?.code !== '23505') throw error;
-    const { error: delErr } = await supabase.from('cues').delete().eq('show_id', showId);
-    if (delErr) throw delErr;
-    if (rows.length > 0) {
-      const { error: insErr } = await supabase.from('cues').insert(rows);
-      if (insErr) throw insErr;
-    }
-    tracker.reset(rows.map((row) => ({ row, updatedAt: null })));
-  }
+  await writeCueSheet(supabase, tracker, rows);
 }
 
 // Remembers each show's cue list as last loaded or saved. See cueSheetSaves.js.
